@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import useOpenCreateForm from "../../hooks/useOpenCreateForm";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -1028,6 +1029,11 @@ export default function Expenses() {
             </button>
           ))}
         </div>
+        <p className="money-links">
+          <Link to="/challenges?tab=payments">🔔 Bill reminders (electricity, rent, Netflix, EMI) →</Link>
+          <Link to="/cards">💳 My Cards →</Link>
+          <Link to="/savings">🐷 Savings & Lending →</Link>
+        </p>
       </section>
 
       <CategoryBreakdown

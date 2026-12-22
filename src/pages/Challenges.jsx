@@ -176,7 +176,7 @@ const formatDay=value=>localDate(value)?.toLocaleDateString('en-IN',{day:'numeri
 export default function Challenges() {
   const {user}=useAuth();
   const [today,setToday]=useState(dayKey),[selectedDate,setSelectedDate]=useState(dayKey);
-  const [tab,setTab]=useState('21day'),[rules,setRules]=useState([]),[days,setDays]=useState([]),[payments,setPayments]=useState([]);
+  const [tab,setTab]=useState(()=>{const t=new URLSearchParams(window.location.search).get('tab');return ['21day','checklist','payments'].includes(t)?t:'21day';}),[rules,setRules]=useState([]),[days,setDays]=useState([]),[payments,setPayments]=useState([]);
   const [ready,setReady]=useState({}),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [draftRules,setDraftRules]=useState(null),[form,setForm]=useState(null),[filter,setFilter]=useState('unpaid');
   const [notificationMessage,setNotificationMessage]=useState(notificationStatus);

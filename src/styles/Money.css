@@ -961,3 +961,21 @@ html body .money-modal :is(.secondary-button, .taskbar-modal-close) {
   border: 1px solid var(--pm-border-strong, rgba(255, 255, 255, 0.16)) !important;
   border-radius: 12px !important;
 }
+
+.money-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+}
+
+.money-links a {
+  color: #ff6b63;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.money-links a:hover {
+  text-decoration: underline;
+}
