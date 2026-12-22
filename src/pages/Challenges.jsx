@@ -1,4 +1,5 @@
 import "../styles/Challenges.css";
+import TwentyOneDay from "../components/challenge/TwentyOneDay";
 import { useEffect, useState } from 'react';
 import { collection, doc, onSnapshot, runTransaction, deleteDoc } from 'firebase/firestore';
 import { Capacitor } from '@capacitor/core';
@@ -175,7 +176,7 @@ const formatDay=value=>localDate(value)?.toLocaleDateString('en-IN',{day:'numeri
 export default function Challenges() {
   const {user}=useAuth();
   const [today,setToday]=useState(dayKey),[selectedDate,setSelectedDate]=useState(dayKey);
-  const [tab,setTab]=useState('checklist'),[rules,setRules]=useState([]),[days,setDays]=useState([]),[payments,setPayments]=useState([]);
+  const [tab,setTab]=useState('21day'),[rules,setRules]=useState([]),[days,setDays]=useState([]),[payments,setPayments]=useState([]);
   const [ready,setReady]=useState({}),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [draftRules,setDraftRules]=useState(null),[form,setForm]=useState(null),[filter,setFilter]=useState('unpaid');
   const [notificationMessage,setNotificationMessage]=useState(notificationStatus);
@@ -228,12 +229,14 @@ export default function Challenges() {
   return <main className="challenge-page">
     <header className="challenge-heading"><div><p className="challenge-eyebrow">YOUR DAILY COMMITMENTS</p><h1>Challenges</h1><p>Follow your own rules and keep track of payment dates.</p></div></header>
     <nav className="challenge-tabs" aria-label="Challenge sections">
+      <button type="button" aria-pressed={tab==='21day'} onClick={()=>setTab('21day')}>🔥 21-Day Challenge</button>
       <button type="button" aria-pressed={tab==='checklist'} onClick={()=>setTab('checklist')}>Daily Checklist</button>
       <button type="button" aria-pressed={tab==='payments'} onClick={()=>setTab('payments')}>EMI & Payments</button>
     </nav>
     {error&&<p role="alert" className="challenge-error">{error}</p>}
     {message&&<p role="status" className="challenge-message">{message}</p>}
-    {loading&&<p role="status">Loading your records…</p>}
+    {tab==='21day'&&<TwentyOneDay />}
+    {loading&&tab!=='21day'&&<p role="status">Loading your records…</p>}
     {!loading&&tab==='checklist'&&<>
       <section className="challenge-card">
         <div className="challenge-row"><div><h2>{selectedDate===today ? 'Today’s checklist' : 'Daily record'}</h2><p>{formatDay(selectedDate)}</p></div>

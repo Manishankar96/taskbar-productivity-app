@@ -1,0 +1,458 @@
+/* 21-DAY CHALLENGE */
+
+.t21 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  --t21: #e2231a;
+}
+
+.t21-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.t21-intro h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.t21-intro h2 svg {
+  color: #f97316;
+}
+
+.t21-intro p {
+  margin: 0;
+}
+
+.t21 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.t21 .t21-primary {
+  background: linear-gradient(135deg, var(--pm-accent, #e2231a), #7a0d12) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  font-weight: 700;
+}
+
+.t21-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.t21-notice button {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 4px !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+}
+
+.t21-templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.t21-templates button {
+  padding: 8px 12px !important;
+  border-radius: 999px !important;
+  font-size: 13px;
+  min-height: 0 !important;
+}
+
+.t21-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.t21-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.t21-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.t21-pick button {
+  width: 38px;
+  height: 38px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border-radius: 12px !important;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+
+.t21-pick button.is-on {
+  border: 2px solid #fff !important;
+  transform: scale(1.06);
+}
+
+.t21-pick .t21-swatch {
+  border-radius: 999px !important;
+}
+
+.t21-pick .t21-swatch,
+.t21-pick .t21-swatch.is-on {
+  background: var(--swatch) !important;
+}
+
+.t21-tasks {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.t21-tasks legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.t21-task-row {
+  display: flex;
+  gap: 8px;
+}
+
+.t21-task-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.t21-task-row button {
+  width: 40px;
+  padding: 0 !important;
+}
+
+.t21-add-task {
+  align-self: flex-start;
+}
+
+.t21-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.t21-card {
+  position: relative;
+  overflow: hidden;
+  border-top: 3px solid var(--t21) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.t21-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  background: radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--t21) 28%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.t21-card-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.t21-emoji {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: color-mix(in srgb, var(--t21) 22%, rgba(255, 255, 255, 0.04));
+  border: 1px solid color-mix(in srgb, var(--t21) 45%, transparent);
+}
+
+.t21-card-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.t21-card-head h3 {
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.t21-card-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.t21-card-head b {
+  font-size: 15px;
+  color: #fff;
+}
+
+.t21-reminder {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.75;
+}
+
+.t21-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  color: #fdba74;
+  font-weight: 800;
+}
+
+.t21-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.t21-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--t21), color-mix(in srgb, var(--t21) 55%, #fff));
+  transition: width 0.4s ease;
+}
+
+.t21-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.t21-day {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.t21-day.is-done {
+  background: var(--t21);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--t21) 40%, transparent);
+}
+
+.t21-day.is-today {
+  border: 2px solid var(--t21);
+  color: #fff;
+  animation: t21-pulse 1.8s ease-in-out infinite;
+}
+
+.t21-day.is-missed {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+}
+
+.t21-day em {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  font-style: normal;
+  font-size: 12px;
+}
+
+@keyframes t21-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--t21) 25%, transparent);
+  }
+}
+
+.t21-today {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.t21-today-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.t21-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.t21-check.is-on {
+  background: color-mix(in srgb, var(--t21) 16%, transparent);
+  border-color: color-mix(in srgb, var(--t21) 50%, transparent);
+}
+
+.t21-check.is-on span {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.t21-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--t21);
+}
+
+.t21-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.t21-foot small {
+  flex: 1;
+  opacity: 0.75;
+}
+
+.t21-foot .challenge-actions {
+  margin: 0;
+}
+
+.t21-badges {
+  display: flex;
+  gap: 4px;
+  font-size: 20px;
+}
+
+.t21-badges span {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.t21-badges span.is-on {
+  filter: none;
+  opacity: 1;
+}
+
+.t21-history summary {
+  cursor: pointer;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.t21-history ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.t21-done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.t21-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid var(--t21);
+}
+
+.t21-done > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.t21-done small {
+  opacity: 0.75;
+}
+
+.t21-done-emoji {
+  font-size: 26px;
+}
+
+@media (max-width: 560px) {
+  .t21-list {
+    grid-template-columns: 1fr;
+  }
+
+  .t21-done {
+    flex-wrap: wrap;
+  }
+}
+
+/* Beat the page-wide label/button rules */
+html body .challenge-page .t21 .t21-check {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+
+html body .challenge-page .t21 .t21-check span {
+  flex: 1;
+}
+
+html body .challenge-page .t21 .t21-streak {
+  flex: none;
+  white-space: nowrap;
+}
+
+html body .challenge-page .t21 .t21-notice button {
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit !important;
+  width: auto !important;
+}

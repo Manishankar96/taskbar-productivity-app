@@ -535,3 +535,30 @@ html body .normal-route-active > .main-content {
     transform: none;
   }
 }
+
+/* Confetti (utils/confetti.js) */
+.tb-confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200000;
+  overflow: hidden;
+}
+
+.tb-confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: tb-confetti-fall;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes tb-confetti-fall {
+  to {
+    transform: translate(var(--x), 105vh) rotate(var(--r));
+    opacity: 0.2;
+  }
+}
