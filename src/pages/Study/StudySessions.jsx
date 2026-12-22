@@ -1,3 +1,4 @@
+import FocusTimer from "../../components/study/FocusTimer";
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -531,6 +532,17 @@ function StudySessions() {
 
       </div>
 
+
+      <FocusTimer
+        onSave={(session) =>
+          persistNewSession({
+            ...session,
+            id: String(Date.now()),
+            historyCategory: HISTORY_CATEGORY,
+            completedAt: new Date().toISOString(),
+          })
+        }
+      />
 
       {/* STATS */}
 
