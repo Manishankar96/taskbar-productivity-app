@@ -10,6 +10,8 @@ import { confetti } from "../utils/confetti";
 import { dueFollowUps } from "../components/career/JobBoard";
 import { daysToBirthday } from "../services/healthReminders";
 import { processRecurringTasks } from "../services/recurringTaskService";
+import ProgressPanel from "../components/today/ProgressPanel";
+import WeekPlanner from "../components/today/WeekPlanner";
 import "../styles/Today.css";
 
 // Short lines kept inside the app (no internet needed).
@@ -84,6 +86,8 @@ export default function Today() {
   const [countdowns] = useCollection(COUNTDOWN_COLLECTION);
   const [applications] = useCollection("applications");
   const [birthdays] = useCollection("birthdays");
+  const [sessions] = useCollection("studySessions");
+  const [healthLogs] = useCollection("healthLog");
 
   const [name, setName] = useState("");
   const [now, setNow] = useState(() => new Date());
@@ -335,6 +339,11 @@ export default function Today() {
             </ul>
           )}
         </section>
+      </div>
+
+      <div className="today-grid">
+        <WeekPlanner todos={todos} today={today} />
+        <ProgressPanel todos={todos} sessions={sessions} challenges={challenges} healthLogs={healthLogs} applications={applications} today={today} />
       </div>
     </div>
   );

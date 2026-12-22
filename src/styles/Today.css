@@ -68,7 +68,7 @@
 
 .today-countdowns {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
 }
 
@@ -102,9 +102,8 @@
 }
 
 .today-countdown strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .today-countdown small {
@@ -335,4 +334,219 @@ html body .today-page .today-check[aria-pressed="true"] {
 .today-emoji {
   flex: none;
   font-weight: 400;
+}
+
+/* Week planner */
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 120px;
+}
+
+.week-day.is-today {
+  border-color: rgba(226, 35, 26, 0.55);
+  background: rgba(226, 35, 26, 0.08);
+}
+
+.week-day header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.week-day header strong {
+  font-size: 13px;
+}
+
+.week-day header small {
+  font-size: 11px;
+  color: #a8aec0;
+}
+
+.week-day ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.week-day li {
+  font-size: 12.5px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow-wrap: anywhere;
+}
+
+.week-day li.is-done {
+  text-decoration: line-through;
+  color: #6f7689;
+}
+
+.week-day form {
+  display: flex;
+  gap: 4px;
+}
+
+html body .week-day input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px !important;
+  font-size: 12.5px !important;
+  border-radius: 8px !important;
+  min-height: 0 !important;
+}
+
+html body .week-day button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border-radius: 8px !important;
+  background: rgba(226, 35, 26, 0.3) !important;
+  border: 1px solid rgba(226, 35, 26, 0.5) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+/* Progress panel */
+.progress-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  color: #fdba74 !important;
+}
+
+.progress-level {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.progress-level-badge {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e2231a, #0b1f4b);
+  box-shadow: 0 8px 24px rgba(226, 35, 26, 0.3);
+}
+
+.progress-level-badge small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+.progress-level-badge strong {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.progress-level-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-level-body p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.progress-level-body small {
+  font-size: 11px;
+  color: #6f7689;
+}
+
+.progress-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 22px;
+}
+
+.progress-badges span {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.progress-badges span.is-on {
+  filter: none;
+  opacity: 1;
+  border-color: rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.progress-heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.progress-heat i,
+.progress-legend i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.progress-heat .lv-1,
+.progress-legend .lv-1 { background: rgba(226, 35, 26, 0.3); }
+.progress-heat .lv-2,
+.progress-legend .lv-2 { background: rgba(226, 35, 26, 0.5); }
+.progress-heat .lv-3,
+.progress-legend .lv-3 { background: rgba(226, 35, 26, 0.75); }
+.progress-heat .lv-4,
+.progress-legend .lv-4 { background: #ff3b30; }
+.progress-heat .lv-x { background: transparent; }
+
+.progress-legend {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #6f7689;
+}
+
+.progress-legend i {
+  width: 10px;
+  height: 10px;
 }
