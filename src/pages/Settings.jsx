@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import "./../styles/Settings.css";
 import { downloadBackup } from "../services/backupService";
+import { getColorMode, setColorMode } from "../utils/colorMode";
 import { useTheme } from "../context/ThemeContext";
 
 import {
@@ -277,6 +278,7 @@ function BackupOption() {
 }
 
 export default function Settings() {
+  const [colorMode, setColorModeState] = useState(getColorMode);
   const { theme, setTheme, themes } = useTheme();
 
   const [settings, setSettings] =
@@ -1396,7 +1398,7 @@ export default function Settings() {
       <div className="content-card settings-card">
         <div className="settings-section-header">
           <div className="settings-section-icon settings-icon-red">
-            {settings.darkMode ? (
+            {colorMode === "dark" ? (
               <Moon size={21} />
             ) : (
               <Sun size={21} />
@@ -1414,26 +1416,25 @@ export default function Settings() {
 
         <div className="settings-option settings-option-modern">
           <div className="settings-option-info">
-            <strong>Dark Mode</strong>
+            <strong>Light Mode</strong>
 
             <span>
-              Use a darker appearance for TASKBAR.
+              Use a bright look instead of the dark Spider-Man look (saved on this device).
             </span>
           </div>
 
           <label
             className="settings-toggle settings-toggle-modern"
-            aria-label="Enable dark mode"
+            aria-label="Enable light mode"
           >
             <input
               type="checkbox"
-              checked={settings.darkMode}
-              onChange={(event) =>
-                updateSetting(
-                  "darkMode",
-                  event.target.checked
-                )
-              }
+              checked={colorMode === "light"}
+              onChange={(event) => {
+                const mode = event.target.checked ? "light" : "dark";
+                setColorMode(mode);
+                setColorModeState(mode);
+              }}
             />
 
             <span className="settings-toggle-track">
@@ -1441,7 +1442,7 @@ export default function Settings() {
             </span>
 
             <span className="settings-toggle-state">
-              {settings.darkMode
+              {colorMode === "light"
                 ? "ON"
                 : "OFF"}
             </span>

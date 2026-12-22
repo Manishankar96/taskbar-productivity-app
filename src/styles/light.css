@@ -1,0 +1,378 @@
+/* =========================================================
+   LIGHT MODE
+   Turned on in Settings > Appearance > Light Mode.
+   Sets html[data-mode="light"]. Dark (Spider-Man) stays the default.
+   The doubled attribute gives these rules enough weight to beat
+   the older "html body ..." rules.
+   ========================================================= */
+
+html[data-mode="light"] {
+  color-scheme: light;
+  --pm-bg: #eef1f7;
+  --pm-glass: rgba(255, 255, 255, 0.86);
+  --pm-glass-strong: rgba(255, 255, 255, 0.97);
+  --pm-glass-hover: rgba(255, 255, 255, 0.95);
+  --pm-inner: rgba(15, 23, 42, 0.035);
+  --pm-border: rgba(15, 23, 42, 0.1);
+  --pm-border-strong: rgba(15, 23, 42, 0.18);
+  --pm-text: #0f172a;
+  --pm-muted: #475569;
+  --pm-faint: #64748b;
+  --pm-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --lm-text: #0f172a;
+  --lm-muted: #526079;
+  --lm-card: rgba(255, 255, 255, 0.88);
+  --lm-inner: #f4f6fa;
+  --lm-border: rgba(15, 23, 42, 0.1);
+}
+
+/* ---------- page + background ---------- */
+
+html[data-mode="light"][data-mode="light"] body {
+  background: var(--pm-bg) !important;
+  color: var(--lm-text) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .taskbar-spiderman-background {
+  background-color: var(--pm-bg) !important;
+}
+
+/* your Spider-Man image stays, softly behind a light veil */
+html[data-mode="light"][data-mode="light"] body .taskbar-spiderman-background::after {
+  background: linear-gradient(180deg, rgba(244, 246, 251, 0.86) 0%, rgba(238, 241, 247, 0.93) 100%) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .taskbar-spiderman-background::before {
+  opacity: 0.03 !important;
+  filter: invert(1);
+}
+
+/* ---------- header, sidebar, mobile nav ---------- */
+
+html[data-mode="light"][data-mode="light"] body :is(.taskbar-header, .sidebar, .mobile-bottom-navigation, .mobile-more-menu, .mobile-main-menu) {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: var(--lm-border) !important;
+  color: var(--lm-text) !important;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body :is(.taskbar-header, .sidebar) :is(h1, h2, strong, span, p, a, button):not(.active):not(.active *) {
+  color: var(--lm-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .sidebar :is(.sidebar-link, .sidebar-group-header) {
+  color: #334155 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .sidebar :is(.sidebar-link, .sidebar-group-header):hover {
+  background: rgba(226, 35, 26, 0.08) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .sidebar .sidebar-link.active,
+html[data-mode="light"][data-mode="light"] body .sidebar .sidebar-link.active * {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .mobile-bottom-navigation :is(a, button, span):not(.active):not(.mobile-bottom-add) {
+  color: #334155 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .taskbar-header .taskbar-header-search {
+  background: #fff !important;
+  border-color: var(--lm-border) !important;
+  color: var(--lm-text) !important;
+}
+
+/* ---------- cards ---------- */
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(
+  .section-card, .content-card, .home-card, .stat-card, .finance-card,
+  .report-card, .report-panel, .settings-card, .challenge-card,
+  .module-form-card, .learning-section, .finance-alert, .card,
+  .applications-stat-card, .interviews-stat-card, .projects-stat-card,
+  .applications-card, .applications-item, .cs-card, .pm-card, .datetime-card,
+  .today-card, .today-countdown, .health-card, .note-card, .jobs-column,
+  .sf-column, .sf-ideas, .t21-card, .cc-card-panel, .money-card,
+  .focus-timer, .notes-search, .global-search-card, .today-quote
+) {
+  background: var(--lm-card) !important;
+  background-image: none !important;
+  border-color: var(--lm-border) !important;
+  color: var(--lm-text) !important;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.07) !important;
+}
+
+/* coloured notes keep a light tint of their colour */
+html[data-mode="light"][data-mode="light"] body .main-content .note-card {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--note) 22%, #fff), #fff) !important;
+}
+
+/* inner rows */
+html[data-mode="light"][data-mode="light"] body .main-content :is(
+  .topic-row, .task-item, .challenge-row, .flow-box, .saved-jobs-meta-item, .learning-stat,
+  .today-list li, .health-list li, .week-day, .jobs-card, .sf-card, .sf-idea-list li,
+  .t21-check, .t21-day, .cat-row, .goal-card, .lend-row, .home-list-item, .assessment-item,
+  .progress-badges span, .cmdk-results li
+) {
+  background: var(--lm-inner) !important;
+  border-color: var(--lm-border) !important;
+  color: var(--lm-text) !important;
+}
+
+/* ---------- text ---------- */
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(h1, h2, h3, h4, h5, h6, p, li, label, td, th, dt, dd, legend, summary, blockquote, strong, b, span, em, a, div, small, figcaption):not(button):not(button *):not(.lm-keep):not(.lm-keep *) {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(h1, h2, h3, h4, h5, h6, p, li, label, td, th, dt, dd, legend, summary, blockquote, strong, b, span, em, div, figcaption):not(button):not(button *):not(.lm-keep):not(.lm-keep *) {
+  color: var(--lm-text) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(small, .stat-label, .flow-label, .form-label, label > span, .today-date, .page-header p, .home-subtitle, .section-description, .page-subtitle, .money-hint, .health-empty, .sf-empty, .jobs-empty, .notes-none):not(button *) {
+  color: var(--lm-muted) !important;
+}
+
+/* keep accent words coloured */
+html[data-mode="light"][data-mode="light"] body .main-content :is(.today-eyebrow, .home-greeting, .cs-eyebrow, .challenge-eyebrow, .page-title-accent) {
+  color: #c81e16 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content a:not(button *) {
+  color: #c81e16 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.today-links a, .sidebar-link) {
+  color: var(--lm-text) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .page-header h1::after,
+html[data-mode="light"][data-mode="light"] body .main-content h1.page-title::after {
+  opacity: 1;
+}
+
+/* white text that sits on a coloured fill stays white */
+html[data-mode="light"][data-mode="light"] body .main-content :is(
+  .t21-day.is-done, .t21-day.is-done *, .progress-level-badge, .progress-level-badge *,
+  .cc-card, .cc-card *, .stat-icon, .money-badge, .lm-keep, .lm-keep *
+) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .stat-icon {
+  color: var(--pm-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.stat-value, .flow-value) {
+  color: var(--lm-text) !important;
+  -webkit-text-fill-color: var(--lm-text) !important;
+}
+
+/* status chips */
+html[data-mode="light"][data-mode="light"] body .main-content :is(.today-tag, .health-list em, .t21-streak, .progress-streak) {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #334155 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.today-tag.is-late, .jobs-card em.is-due) {
+  background: rgba(220, 38, 38, 0.1) !important;
+  color: #b91c1c !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.sf-alert, .jobs-followups, .jobs-followups *, .sf-alert *) {
+  color: #854d0e !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.sf-alert, .jobs-followups) {
+  background: #fef9c3 !important;
+  border-color: #fde047 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.challenge-message, .today-win, .focus-message, .note-tick.is-on svg) {
+  color: #15803d !important;
+}
+
+/* ---------- buttons ---------- */
+
+/* see-through buttons become white buttons with dark text */
+html[data-mode="light"][data-mode="light"] body :is(.main-content, .money-modal, .cmdk, .home-customize-menu) :is(
+  .secondary-button, .secondary-btn, .view-button, .edit-button, .close-button, .icon-button, .pm-button,
+  .note-icon, .today-icon-button, .health-icon, .sf-next, .sf-alert button, .jobs-card-actions button,
+  .jobs-followups li button, .home-customize-button, .t21-templates button, .t21-pick button,
+  .focus-timer button:not(.focus-start):not(.is-on), .jobs-view-toggle button:not([aria-pressed="true"]),
+  .taskbar-modal-close, .t21-task-row button, .today-check, .note-tick, .cs-text-button
+) {
+  background: #fff !important;
+  color: var(--lm-text) !important;
+  -webkit-text-fill-color: var(--lm-text) !important;
+  border: 1px solid var(--pm-border-strong) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.today-check, .note-tick) {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .today-check[aria-pressed="true"] {
+  color: #16a34a !important;
+  -webkit-text-fill-color: #16a34a !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .note-icon.is-on {
+  background: rgba(226, 35, 26, 0.12) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .t21-pick .t21-swatch {
+  background: var(--swatch) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .t21-pick button.is-on {
+  border: 2px solid #0f172a !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .note-colors button {
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .note-colors button.is-on {
+  border-color: #0f172a !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .delete-button {
+  color: #dc2626 !important;
+  -webkit-text-fill-color: #dc2626 !important;
+}
+
+/* ---------- forms ---------- */
+
+html[data-mode="light"][data-mode="light"] body :is(.main-content, .taskbar-modal-overlay, .tb-create-dialog, .money-modal, .cmdk) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background: #fff !important;
+  color: var(--lm-text) !important;
+  -webkit-text-fill-color: var(--lm-text) !important;
+  border: 1px solid var(--pm-border-strong) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body :is(input, textarea)::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+html[data-mode="light"][data-mode="light"] body select option {
+  background: #fff !important;
+  color: var(--lm-text) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-mode="light"][data-mode="light"] body input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: none !important;
+}
+
+html[data-mode="light"][data-mode="light"] body :is(.notes-search, .cmdk-input) input {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* ---------- popups ---------- */
+
+html[data-mode="light"][data-mode="light"] body :is(.taskbar-modal-overlay, .money-modal-overlay, .cmdk-overlay) {
+  background: rgba(15, 23, 42, 0.35) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body :is(.taskbar-modal-overlay > div, .money-modal-overlay > .money-modal, .tb-create-dialog, .cmdk, .home-customize-menu) {
+  background: #fff !important;
+  color: var(--lm-text) !important;
+  border-color: var(--lm-border) !important;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.25) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body :is(.money-modal, .cmdk, .home-customize-menu, .taskbar-modal-overlay > div) :is(h2, h3, p, span, label, legend, strong, li):not(button *) {
+  color: var(--lm-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .cmdk-results li.is-active {
+  background: rgba(226, 35, 26, 0.1) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .cmdk-results li small {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #475569 !important;
+}
+
+/* ---------- charts, bars, misc ---------- */
+
+html[data-mode="light"][data-mode="light"] body .recharts-cartesian-grid line {
+  stroke: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .recharts-cartesian-axis-tick-value {
+  fill: #64748b !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: #fff !important;
+  color: var(--lm-text) !important;
+  border-color: var(--lm-border) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.progress-bar, .pm-progress, .today-progress, .t21-bar, progress) {
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content .progress-heat i.lv-0,
+html[data-mode="light"][data-mode="light"] body .main-content .progress-legend i.lv-0 {
+  background: rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .focus-ring > div {
+  background: #fff !important;
+}
+
+html[data-mode="light"][data-mode="light"] body ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.2) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .page-loading {
+  color: var(--lm-muted) !important;
+}
+
+/* The Profile page keeps its own video design. */
+html[data-mode="light"][data-mode="light"] body .profile-video-page :is(h1, h2, h3, p, span, label, strong) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .sidebar :is(.sidebar-link, .sidebar-group-header):not(.active) svg {
+  color: #475569 !important;
+  stroke: currentColor !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .sidebar .sidebar-group-header.has-active-item,
+html[data-mode="light"][data-mode="light"] body .sidebar .sidebar-group-header.has-active-item svg {
+  color: #c81e16 !important;
+}
+
+/* small see-through buttons on light cards */
+html[data-mode="light"][data-mode="light"] body .main-content :is(
+  .quick-add button, .health-mood button, .health-add, .money-chip, .settings-reset-button,
+  .sf-link, .water-remove-button, .water-reset-button
+) {
+  background: #fff !important;
+  color: var(--lm-text) !important;
+  -webkit-text-fill-color: var(--lm-text) !important;
+  border: 1px solid var(--pm-border-strong) !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.money-chip.is-on, .health-mood button.is-on) {
+  background: rgba(226, 35, 26, 0.12) !important;
+  border-color: #e2231a !important;
+}
+
+html[data-mode="light"][data-mode="light"] body .main-content :is(.settings-reset-button, .water-remove-button, .water-reset-button) {
+  color: #dc2626 !important;
+  -webkit-text-fill-color: #dc2626 !important;
+}
