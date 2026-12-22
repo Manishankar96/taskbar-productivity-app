@@ -42,6 +42,7 @@ import {
   Sun,
   Search,
   Stethoscope,
+  Star,
   PiggyBank,
 } from "lucide-react";
 
@@ -617,24 +618,27 @@ const navigation = [
   },
 
   {
-    type: "single",
-    label: "YouTube Studio",
-    path: "/youtube-studio",
+    type: "group",
+    id: "creative",
+    label: "Creative",
     icon: Clapperboard,
-  },
-
-  {
-    type: "single",
-    label: "Story Studio",
-    path: "/story-studio",
-    icon: BookOpen,
-  },
-
-  {
-    type: "single",
-    label: "Creative Calendar",
-    path: "/creative-calendar",
-    icon: CalendarDays,
+    items: [
+      {
+        label: "YouTube Studio",
+        path: "/youtube-studio",
+        icon: Clapperboard,
+      },
+      {
+        label: "Story Studio",
+        path: "/story-studio",
+        icon: BookOpen,
+      },
+      {
+        label: "Creative Calendar",
+        path: "/creative-calendar",
+        icon: CalendarDays,
+      },
+    ],
   },
 
   {
@@ -684,12 +688,40 @@ const mobilePrimaryNavigation = [
   },
 ];
 
-// Every page, for Ctrl+K search.
-const SEARCH_PAGES = navigation.flatMap((entry) =>
+// Every page, for Ctrl+K search and sidebar favourites.
+const ALL_PAGES = navigation.flatMap((entry) =>
   entry.type === "group"
-    ? entry.items.map(({ label, path }) => ({ label, path }))
-    : [{ label: entry.label, path: entry.path }]
+    ? entry.items.map(({ label, path, icon }) => ({ label, path, icon, groupId: entry.id }))
+    : [{ label: entry.label, path: entry.path, icon: entry.icon }]
 );
+
+const SEARCH_PAGES = ALL_PAGES.map(({ label, path }) => ({ label, path }));
+
+const FAVOURITES_KEY = "taskbar-nav-favourites";
+
+function useNavFavourites() {
+  const [favourites, setFavourites] = useState(() => {
+    try {
+      const value = JSON.parse(localStorage.getItem(FAVOURITES_KEY));
+      return Array.isArray(value) ? value : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(FAVOURITES_KEY, JSON.stringify(favourites));
+  }, [favourites]);
+
+  const toggle = (path) =>
+    setFavourites((list) =>
+      list.includes(path)
+        ? list.filter((item) => item !== path)
+        : [...list, path]
+    );
+
+  return [favourites, toggle];
+}
 
 const mobileMoreNavigation = [
   {
@@ -934,6 +966,8 @@ function SidebarGroup({
   isOpen,
   onToggle,
   onNavigate,
+  favourites = [],
+  onToggleFavourite,
 }) {
   const location = useLocation();
   const GroupIcon = group.icon;
@@ -954,7 +988,7 @@ function SidebarGroup({
           hasActiveItem ? "has-active-item" : ""
         }`}
         onClick={() => onToggle(group.id)}
-        aria-expanded={isOpen}
+        aria-expanded={Boolean(isOpen)}
       >
         <span className="sidebar-group-title">
           <GroupIcon size={19} />
@@ -989,6 +1023,21 @@ function SidebarGroup({
                 >
                   <Icon size={17} />
                   <span>{label}</span>
+                  {onToggleFavourite && (
+                    <button
+                      type="button"
+                      className={`sidebar-fav ${favourites.includes(path) ? "is-on" : ""}`}
+                      aria-label={`${favourites.includes(path) ? "Remove" : "Add"} ${label} ${favourites.includes(path) ? "from" : "to"} favourites`}
+                      title={favourites.includes(path) ? "Remove from favourites" : "Add to favourites"}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onToggleFavourite(path);
+                      }}
+                    >
+                      <Star size={13} />
+                    </button>
+                  )}
                 </NavLink>
               )
             )
@@ -1578,19 +1627,32 @@ function AppLayout() {
     wellness: false,
     finance: false,
     insights: false,
+    creative: false,
   });
 
   const [
     openGroups,
     setOpenGroups,
-  ] = useState({
-    study: true,
-    career: true,
-    productivity: true,
-    wellness: false,
-    finance: false,
-    insights: true,
+  ] = useState(() => {
+    const active = ALL_PAGES.find(
+      (page) => page.groupId && location.pathname.startsWith(page.path)
+    );
+    return active ? { [active.groupId]: true } : {};
   });
+
+  const [favourites, toggleFavourite] = useNavFavourites();
+
+  // Open the group of the page you are on; others stay as you left them.
+  useEffect(() => {
+    const active = ALL_PAGES.find(
+      (page) => page.groupId && location.pathname.startsWith(page.path)
+    );
+    if (active) {
+      setOpenGroups((previous) =>
+        previous[active.groupId] ? previous : { ...previous, [active.groupId]: true }
+      );
+    }
+  }, [location.pathname]);
 
   const isProfilePage =
     location.pathname === "/profile";
@@ -1607,6 +1669,7 @@ function AppLayout() {
       wellness: false,
       finance: false,
       insights: false,
+      creative: false,
     });
   }, [location.pathname]);
 
@@ -1718,6 +1781,30 @@ function AppLayout() {
           </div>
 
           <nav className="sidebar-nav">
+            {favourites.length > 0 && (
+              <div className="sidebar-favourites">
+                <p className="sidebar-favourites-title">
+                  <Star size={13} /> Favourites
+                </p>
+                {favourites
+                  .map((path) => ALL_PAGES.find((page) => page.path === path))
+                  .filter(Boolean)
+                  .map(({ label, path, icon: Icon }) => (
+                    <NavLink
+                      key={`fav-${path}`}
+                      to={path}
+                      className={({ isActive }) =>
+                        `sidebar-link sidebar-sub-link ${isActive ? "active" : ""}`
+                      }
+                      onClick={closeSidebar}
+                    >
+                      <Icon size={17} />
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+              </div>
+            )}
+
             {desktopNavigation.map((item) => {
               if (item.type === "single") {
                 const Icon = item.icon;
@@ -1747,6 +1834,8 @@ function AppLayout() {
                   isOpen={openGroups[item.id]}
                   onToggle={toggleGroup}
                   onNavigate={closeSidebar}
+                  favourites={favourites}
+                  onToggleFavourite={toggleFavourite}
                 />
               );
             })}
