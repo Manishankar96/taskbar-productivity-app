@@ -21,6 +21,7 @@ import {
 import {
   getTodayLocalDateKey,
   diffInLocalDays,
+  safeNumber,
 } from "./calculations";
 
 // ============================================================
@@ -83,16 +84,7 @@ function isNativeApp() {
 function safeArray(value) {
   return Array.isArray(value) ? value : [];
 }
-
-function safeNumber(value, fallback = 0) {
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) {
-    return fallback;
-  }
-
-  return number;
-}
+
 
 function getDateKey(value) {
   if (!value) return null;

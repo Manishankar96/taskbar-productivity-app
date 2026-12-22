@@ -20,14 +20,10 @@ import {
   deleteItemFromFirestore,
 } from "../../firebase/firestore";
 
+import { formatCurrency } from "../../utils/calculations";
 const BUDGET_COLLECTION = "budgets";
 const FINANCE_EVENT = "taskbar-finance-updated";
-
-function formatCurrency(amount) {
-  return `₹${Number(amount || 0).toLocaleString("en-IN", {
-    maximumFractionDigits: 2,
-  })}`;
-}
+
 
 function getCurrentMonth() {
   const now = new Date();

@@ -12,6 +12,11 @@ import {
 
 import Modal from "../../components/common/Modal";
 
+import {
+  getTodayLocalDateKey as getTodayDate,
+  createId,
+  formatDisplayDate,
+} from "../../utils/calculations";
 const APPLICATIONS_UPDATED_EVENT = "taskbarApplicationsUpdated";
 const HISTORY_CATEGORY = "Career Applications";
 
@@ -51,10 +56,7 @@ const EMPTY_FORM = {
   jobLink: "",
   notes: "",
 };
-
-function createId() {
-  return Date.now() + Math.floor(Math.random() * 1000);
-}
+
 
 export default function Applications() {
   const [applications, setApplications] = useState([]);
@@ -757,38 +759,6 @@ function FormField({ label, children }) {
     </label>
   );
 }
+
 
-function getTodayDate() {
-  const date = new Date();
-
-  const year = date.getFullYear();
-
-  const month = String(
-    date.getMonth() + 1
-  ).padStart(2, "0");
-
-  const day = String(
-    date.getDate()
-  ).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-function formatDate(dateString) {
-  const date = new Date(
-    `${dateString}T00:00:00`
-  );
-
-  if (Number.isNaN(date.getTime())) {
-    return dateString;
-  }
-
-  return date.toLocaleDateString(
-    "en-IN",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }
-  );
-}
+const formatDate = (value) => formatDisplayDate(value, "");

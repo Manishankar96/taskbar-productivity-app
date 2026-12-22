@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./styles/MobileFixes.css";
 
@@ -46,54 +46,55 @@ import "./styles/Study.css";
 import "./styles/Wellness.css";
 import "./styles/Productivity.css";
 
+// Pages load only when opened (faster start).
 // Home
-import Home from "./pages/Home";
+const Home = lazy(() => import("./pages/Home"));
 
 // Study
-import Learning from "./pages/Study/Learning";
-import Goals from "./pages/Study/Goals";
-import Assessments from "./pages/Study/Assessments";
-import StudySessions from "./pages/Study/StudySessions";
+const Learning = lazy(() => import("./pages/Study/Learning"));
+const Goals = lazy(() => import("./pages/Study/Goals"));
+const Assessments = lazy(() => import("./pages/Study/Assessments"));
+const StudySessions = lazy(() => import("./pages/Study/StudySessions"));
 
 // Wellness
-import Water from "./pages/Wellness/Water";
-import Activities from "./pages/Wellness/Activities";
-import Challenges from "./pages/Challenges";
+const Water = lazy(() => import("./pages/Wellness/Water"));
+const Activities = lazy(() => import("./pages/Wellness/Activities"));
+const Challenges = lazy(() => import("./pages/Challenges"));
 
 // Productivity
-import QuickTasks from "./pages/Productivity/QuickTasks";
-import QuickNotes from "./pages/Productivity/QuickNotes";
-import DailyTargets from "./pages/Productivity/DailyTargets";
-import Reminders from "./pages/Productivity/Reminders";
-import TodoList from "./pages/Productivity/TodoList";
-import Reports from "./pages/Productivity/Reports";
+const QuickTasks = lazy(() => import("./pages/Productivity/QuickTasks"));
+const QuickNotes = lazy(() => import("./pages/Productivity/QuickNotes"));
+const DailyTargets = lazy(() => import("./pages/Productivity/DailyTargets"));
+const Reminders = lazy(() => import("./pages/Productivity/Reminders"));
+const TodoList = lazy(() => import("./pages/Productivity/TodoList"));
+const Reports = lazy(() => import("./pages/Productivity/Reports"));
 
 // Reviews
-import DailyReview from "./pages/DailyReview";
-import WeeklyReview from "./pages/WeeklyReview";
+const DailyReview = lazy(() => import("./pages/DailyReview"));
+const WeeklyReview = lazy(() => import("./pages/WeeklyReview"));
 
 // Career
-import JobPreparation from "./pages/Career/JobPreparation";
-import Applications from "./pages/Career/Applications";
-import SavedJobs from "./pages/Career/SavedJobs";
-import Resumes from "./pages/Career/Resumes";
-import Interviews from "./pages/Career/Interviews";
-import Projects from "./pages/Career/Projects";
+const JobPreparation = lazy(() => import("./pages/Career/JobPreparation"));
+const Applications = lazy(() => import("./pages/Career/Applications"));
+const SavedJobs = lazy(() => import("./pages/Career/SavedJobs"));
+const Resumes = lazy(() => import("./pages/Career/Resumes"));
+const Interviews = lazy(() => import("./pages/Career/Interviews"));
+const Projects = lazy(() => import("./pages/Career/Projects"));
 
 // Finance
-import Income from "./pages/Finance/Income";
-import Expenses from "./pages/Finance/Expenses";
-import Budget from "./pages/Finance/Budget";
+const Income = lazy(() => import("./pages/Finance/Income"));
+const Expenses = lazy(() => import("./pages/Finance/Expenses"));
+const Budget = lazy(() => import("./pages/Finance/Budget"));
 
 // Profile and settings
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
+const Profile = lazy(() => import("./pages/Profile"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 // Calendars and creative studios
-import CalendarView from "./components/calendar/CalendarView";
-import CreativeCalendar from "./pages/CreativeCalendar";
-import YouTubeStudio from "./pages/YouTubeStudio";
-import StoryStudio from "./pages/StoryStudio";
+const CalendarView = lazy(() => import("./components/calendar/CalendarView"));
+const CreativeCalendar = lazy(() => import("./pages/CreativeCalendar"));
+const YouTubeStudio = lazy(() => import("./pages/YouTubeStudio"));
+const StoryStudio = lazy(() => import("./pages/StoryStudio"));
 
 // Authentication and PIN
 import Login from "./pages/Login";
@@ -102,6 +103,7 @@ import ForgotPin from "./pages/ForgotPin";
 import PinSetup from "./pages/PinSetup";
 
 import { useAuth } from "./context/AuthContext";
+import { getLocalDateKey } from "./utils/calculations";
 import { ThemeProvider } from "./context/ThemeContext";
 import { getPinStatus } from "./utils/pinLock";
 
@@ -111,7 +113,6 @@ import {
   createDailyReportForDate,
 } from "./utils/db";
 
-import { testFirestore } from "./firebase/firestoreTest";
 import { getItemsFromFirestore } from "./firebase/firestore";
 
 import {
@@ -120,37 +121,13 @@ import {
 } from "./utils/notificationService";
 
 /* =========================================================
-   FIRESTORE TEST
-========================================================= */
-
-function FirestoreTest() {
-  useEffect(() => {
-    testFirestore();
-  }, []);
-
-  return null;
-}
-
-/* =========================================================
    PREVIOUS LOCAL DATE
 ========================================================= */
 
 function getPreviousLocalDateKey() {
   const date = new Date();
-
   date.setDate(date.getDate() - 1);
-
-  const year = date.getFullYear();
-
-  const month = String(
-    date.getMonth() + 1
-  ).padStart(2, "0");
-
-  const day = String(
-    date.getDate()
-  ).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return getLocalDateKey(date);
 }
 
 /* =========================================================
@@ -1710,6 +1687,7 @@ function AppLayout() {
               : "normal-main-content"
           }`}
         >
+          <Suspense fallback={<div className="page-loading" role="status">Loading…</div>}>
           <Routes>
             {/* HOME */}
 
@@ -1911,6 +1889,7 @@ function AppLayout() {
               element={<Budget />}
             />
           </Routes>
+          </Suspense>
         </main>
       </div>
 
@@ -2040,7 +2019,6 @@ function PinGate() {
 
   return (
     <>
-      <FirestoreTest />
       <DailyReportManager />
       <SmartNotificationManager />
       <AppLayout />

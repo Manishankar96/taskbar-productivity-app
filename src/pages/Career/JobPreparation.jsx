@@ -18,6 +18,7 @@ import {
 
 import Modal from "../../components/common/Modal";
 
+import { createId } from "../../utils/calculations";
 const DEFAULT_DATA = {
   careerGoal: "Get a Java Full Stack Developer job",
   targetRole: "Java Full Stack Developer",
@@ -86,10 +87,7 @@ function normalizeData(saved) {
         : DEFAULT_DATA.notes,
   };
 }
-
-function createId() {
-  return Date.now() + Math.floor(Math.random() * 1000);
-}
+
 
 export default function JobPreparation() {
   const [data, setData] = useState(DEFAULT_DATA);

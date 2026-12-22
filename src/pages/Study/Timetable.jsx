@@ -18,6 +18,7 @@ import {
 
 import {
   getTodayLocalDateKey,
+  timeToMinutes,
 } from "../../utils/calculations";
 
 const DAY_NAMES = [
@@ -1108,30 +1109,7 @@ function Timetable() {
 
 /*
  * Convert HH:MM into minutes.
- */
-function timeToMinutes(
-  time
-) {
-  if (
-    typeof time !==
-      "string" ||
-    !time.includes(":")
-  ) {
-    return 0;
-  }
-
-  const [
-    hours,
-    minutes,
-  ] = time
-    .split(":")
-    .map(Number);
-
-  return (
-    hours * 60 +
-    minutes
-  );
-}
+ */
 
 function formatDateKey(date) {
   const year = date.getFullYear();

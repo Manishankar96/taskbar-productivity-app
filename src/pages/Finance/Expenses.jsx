@@ -21,6 +21,10 @@ import {
   deleteItemFromFirestore,
 } from "../../firebase/firestore";
 
+import {
+  formatCurrency,
+  formatDisplayDate,
+} from "../../utils/calculations";
 const EXPENSE_COLLECTION = "expenses";
 const FINANCE_EVENT = "taskbar-finance-updated";
 
@@ -45,22 +49,9 @@ const categories = [
   "Other",
   "Investment",
 ];
+
 
-function formatCurrency(amount) {
-  return `₹${Number(amount || 0).toLocaleString("en-IN", {
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-function formatDate(date) {
-  if (!date) return "-";
-
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
+const formatDate = (value) => formatDisplayDate(value, "-");
 
 export default function Expenses() {
   const [expenseList, setExpenseList] = useState([]);

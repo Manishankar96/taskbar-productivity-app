@@ -15,6 +15,7 @@ import {
 
 import { getItemsFromFirestore } from "../firebase/firestore";
 
+import { getLocalDateKey } from "../utils/calculations";
 const COLLECTIONS = [
   "todoList",
   "topics",
@@ -30,19 +31,7 @@ const COLLECTIONS = [
 /* =========================================================
    DATE HELPERS
 ========================================================= */
-
-function getLocalDateKey(date = new Date()) {
-  const value =
-    date instanceof Date
-      ? date
-      : new Date(date);
-
-  return `${value.getFullYear()}-${String(
-    value.getMonth() + 1
-  ).padStart(2, "0")}-${String(
-    value.getDate()
-  ).padStart(2, "0")}`;
-}
+
 
 function getStartOfWeek(date = new Date()) {
   const value = new Date(date);

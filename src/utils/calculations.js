@@ -207,3 +207,49 @@ export function groupByDate(list, dateField) {
   }
   return map;
 }
+
+// ========================================
+// SHARED FORMAT / PARSE HELPERS
+// One copy used by every page (was copied in many files).
+// ========================================
+
+// Turn any value into a number, or the fallback when it is not a number.
+export function safeNumber(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+// ₹1,23,456.78
+export function formatCurrency(amount) {
+  return `₹${Number(amount || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+// "YYYY-MM-DD" (or Date) → "05 Jan 2027". Shows emptyText when there is no date.
+export function formatDisplayDate(value, emptyText = "") {
+  if (!value) return emptyText;
+
+  const date =
+    value instanceof Date ? value : new Date(`${value}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// "HH:MM" → minutes since midnight.
+export function timeToMinutes(time) {
+  if (typeof time !== "string" || !time.includes(":")) return 0;
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+// Number id based on time (used for Career records).
+export function createId() {
+  return Date.now() + Math.floor(Math.random() * 1000);
+}

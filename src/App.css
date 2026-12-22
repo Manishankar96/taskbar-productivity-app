@@ -16667,3 +16667,12 @@ html body .main-content .home-page .datetime-card > div:last-child > span {
     padding: 14px 16px !important;
   }
 }
+/* Shown while a page is loading */
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+}

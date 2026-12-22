@@ -1,6 +1,8 @@
 # Taskbar – Feature Checklist
 
-Status: 📝 Planned only. **No work started.** Build only after the go-ahead to start.
+Status: 🚧 Step 1 of 6 done (cleanup and fixes). Work happens on branch `premium-upgrade`.
+
+Build order: 1) cleanup and fixes ✅ → 2) premium Spider-Man style → 3) money and cards → 4) studios → 5) 21-day challenge → 6) other features.
 
 Tick a box `[x]` when a feature is done.
 
@@ -8,14 +10,16 @@ Tick a box `[x]` when a feature is done.
 
 ## 1. 🔒 Safety & fixes (do first)
 
-- [ ] Move Firebase keys into `.env.local` (not on GitHub) and add them in Vercel settings
+- [x] Move Firebase keys into `.env.local` (not on GitHub) and add them in Vercel settings
 - [ ] Check Firebase rules: only you can see your own data
 - [ ] Restrict the Firebase API key to your website and Android app
-- [ ] Remove the Firestore test that runs on every unlock
-- [ ] Load pages only when opened (app opens faster)
+- [x] Remove the Firestore test that runs on every unlock
+- [x] Load pages only when opened (app opens faster)
 - [ ] Make big files smaller (`profile-video.mp4`, `icon.png`)
 - [ ] Stronger PIN protection (lock after many wrong tries)
-- [ ] Clean up the 3 duplicate data files into one
+- [x] Clean up the 3 duplicate data files into one
+- [x] Remove 14 unused files and merge copied helpers (dates, money, IDs) into `utils/calculations.js`
+- [ ] Merge repeated Career components (StatCard, FormField) → in styling step
 - [ ] Make the app work offline
 - [ ] Update the README
 
@@ -76,9 +80,21 @@ Tick a box `[x]` when a feature is done.
 - [ ] Date of each step saved by itself
 - [ ] "Story → Video" button: finished story becomes a new video idea
 
+Story steps: keep all 6 (Idea, Started, In Progress, Completed, Ready to Publish, Published).
+
 **Not adding:** titles, tags, descriptions, scripts, earnings, views, characters.
 
-## 6. 🏠 Other features
+## 6. 🔥 21-day challenge
+
+- [ ] Start a challenge: name, emoji, color, daily tasks, start date
+- [ ] "Day 8 of 21" and progress bar
+- [ ] 21-box calendar (✅ done, ❌ missed, ⬜ coming)
+- [ ] Missing a day restarts from Day 1 (strict)
+- [ ] Streak, badges at Day 7 / 14 / 21, confetti on Day 21
+- [ ] Daily reminder at your chosen time
+- [ ] Results and past challenges, "Do it again" button
+
+## 7. 🏠 Other features
 
 - [ ] Today page: all of today's tasks, reminders, study and interviews in one list
 - [ ] Ctrl+K search to find or add anything quickly
@@ -106,6 +122,7 @@ Tick a box `[x]` when a feature is done.
 
 ## ❓ Questions to answer before starting
 
-1. Story steps: keep all 6 (Idea, Started, In Progress, Completed, Ready to Publish, Published) or use the simple 4 (Idea → Writing → Completed → Published)?
+1. ~~Story steps~~ → keep all 6 ✅
 2. Old fields (editor name, notes, link): remove all, or keep only notes?
 3. Cards: send card details (no full number), or add them yourself in the app?
+4. 21-day challenge: one at a time or many? Keep the Daily Checklist separate? Also allow 7 / 30 / 60 days? Ready-made challenges?

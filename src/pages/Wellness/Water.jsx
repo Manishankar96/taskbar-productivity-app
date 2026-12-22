@@ -12,7 +12,10 @@ import {
   subscribeToFirestoreCollection,
 } from "../../firebase/firestore";
 
-import { calculateWaterPercentage } from "../../utils/calculations";
+import {
+  calculateWaterPercentage,
+  getTodayLocalDateKey as getToday,
+} from "../../utils/calculations";
 
 const WATER_COLLECTION = "water";
 
@@ -504,22 +507,7 @@ const waterGlassStyles = `
 /* =========================================================
    DATE
 ========================================================= */
-
-function getToday() {
-  const today = new Date();
-
-  const year = today.getFullYear();
-
-  const month = String(
-    today.getMonth() + 1
-  ).padStart(2, "0");
-
-  const day = String(
-    today.getDate()
-  ).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
+
 
 /* =========================================================
    DEFAULT RECORD

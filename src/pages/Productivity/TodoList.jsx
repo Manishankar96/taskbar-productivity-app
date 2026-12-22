@@ -31,7 +31,10 @@ import {
   subscribeToFirestoreCollection,
 } from "../../firebase/firestore";
 
-import { getTodayLocalDateKey } from "../../utils/calculations";
+import {
+  getTodayLocalDateKey,
+  formatDisplayDate,
+} from "../../utils/calculations";
 import Modal from "../../components/common/Modal";
 
 
@@ -43,21 +46,7 @@ const emptyForm = {
   date: getTodayLocalDateKey(),
 };
 
-function formatDate(date) {
-  if (!date) return "No date";
-
-  const parsed = new Date(`${date}T00:00:00`);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return date;
-  }
-
-  return parsed.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
+const formatDate = (value) => formatDisplayDate(value, "No date");
 
 function getDateStatus(date, today) {
   if (!date) return "no-date";

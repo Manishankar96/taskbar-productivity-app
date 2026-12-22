@@ -1,4 +1,5 @@
 // Shared workflows, date helpers, and calendar logic.
+import { getLocalDateKey } from "../utils/calculations";
 // This file does not write anything to Firebase.
 
 export const CHANNELS = [
@@ -33,11 +34,7 @@ export const COLLECTIONS = {
 };
 
 // Return a local date as YYYY-MM-DD.
-export const dateKey = (date = new Date()) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
-    2,
-    "0"
-  )}-${String(date.getDate()).padStart(2, "0")}`;
+export const dateKey = getLocalDateKey;
 
 // Read and validate a YYYY-MM-DD date.
 export function parseDay(value) {

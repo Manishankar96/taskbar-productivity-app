@@ -22,6 +22,7 @@ import {
   getLastNLocalDateKeys,
   getWeekdayLabel,
   sumBy,
+  timeToMinutes,
 } from "../../utils/calculations";
 
 const HISTORY_CATEGORY = "Study Sessions";
@@ -1242,27 +1243,7 @@ function TimePicker({
 
 /*
  * Convert HH:MM into minutes.
- */
-function timeToMinutes(time) {
-  if (
-    typeof time !== "string" ||
-    !time.includes(":")
-  ) {
-    return 0;
-  }
-
-  const [
-    hours,
-    minutes,
-  ] = time
-    .split(":")
-    .map(Number);
-
-  return (
-    hours * 60 +
-    minutes
-  );
-}
+ */
 
 
 /*

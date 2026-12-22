@@ -12,6 +12,7 @@ import {
 import { auth } from "../firebase/auth";
 import { db } from "../firebase/firestore";
 
+import { safeNumber } from "./calculations";
 const STORES = {
   topics: "topics", goals: "goals", diet: "diet",
   water: "water", screenTime: "screenTime", activities: "activities",
@@ -546,17 +547,7 @@ function itemMatchesDate(
     }
   );
 }
-
-function safeNumber(value) {
-  const number =
-    Number(value);
-
-  return Number.isFinite(
-    number
-  )
-    ? number
-    : 0;
-}
+
 
 /* =========================================================
    STUDY SESSION HELPERS

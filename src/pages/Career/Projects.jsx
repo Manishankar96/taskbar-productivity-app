@@ -16,6 +16,7 @@ import {
   deleteItemFromFirestore,
 } from "../../firebase/firestore";
 
+import { createId } from "../../utils/calculations";
 const PROJECTS_COLLECTION = "careerProjects";
 
 const STATUS_OPTIONS = [
@@ -34,10 +35,7 @@ const EMPTY_FORM = {
   status: "In Progress",
   notes: "",
 };
-
-function createId() {
-  return Date.now() + Math.floor(Math.random() * 1000);
-}
+
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);

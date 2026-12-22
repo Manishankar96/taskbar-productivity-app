@@ -6,6 +6,11 @@ import {
 } from "../../firebase/firestore";
 import { Plus, Repeat, Trash2, X } from "lucide-react";
 
+import { getTodayLocalDateKey as getTodayKey } from "../../utils/calculations";
+import {
+  addDays,
+  addMonths,
+} from "../../services/recurringTaskService";
 const RECURRING_TASKS_COLLECTION = "recurringTasks";
 
 const FREQUENCIES = [
@@ -64,51 +69,9 @@ function getNextDate(task) {
     year: "numeric",
   });
 }
-
-function getTodayKey() {
-  const now = new Date();
-
-  return `${now.getFullYear()}-${String(
-    now.getMonth() + 1
-  ).padStart(2, "0")}-${String(now.getDate()).padStart(
-    2,
-    "0"
-  )}`;
-}
-
-function addDays(dateKey, amount) {
-  const date = new Date(`${dateKey}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) {
-    return dateKey;
-  }
-
-  date.setDate(date.getDate() + amount);
-
-  return `${date.getFullYear()}-${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}-${String(date.getDate()).padStart(
-    2,
-    "0"
-  )}`;
-}
-
-function addMonths(dateKey, amount) {
-  const date = new Date(`${dateKey}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) {
-    return dateKey;
-  }
-
-  date.setMonth(date.getMonth() + amount);
-
-  return `${date.getFullYear()}-${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}-${String(date.getDate()).padStart(
-    2,
-    "0"
-  )}`;
-}
+
+
+
 
 function calculateNextDate(task) {
   const current =

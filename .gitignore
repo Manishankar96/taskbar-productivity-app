@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private keys and local backups
+.env
+.env.*.local
+android_backup/
+Microsoft/

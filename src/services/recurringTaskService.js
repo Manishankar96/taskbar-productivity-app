@@ -6,23 +6,14 @@ import {
   deleteItemFromFirestore,
 } from "../firebase/firestore";
 
+import { getLocalDateKey } from "../utils/calculations";
 const RECURRING_TASKS_COLLECTION = "recurringTasks";
 const TODO_COLLECTION = "todoList";
 
 /* =========================================================
    DATE HELPERS
 ========================================================= */
-
-export function getLocalDateKey(date = new Date()) {
-  const value = date instanceof Date ? date : new Date(date);
-
-  return `${value.getFullYear()}-${String(
-    value.getMonth() + 1
-  ).padStart(2, "0")}-${String(value.getDate()).padStart(
-    2,
-    "0"
-  )}`;
-}
+
 
 export function addDays(dateKey, days) {
   const date = new Date(`${dateKey}T00:00:00`);

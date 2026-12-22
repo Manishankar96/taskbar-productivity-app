@@ -5,11 +5,10 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { db } from '../firebase/firestore';
 import { useAuth } from '../context/AuthContext';
+import { getLocalDateKey } from "../utils/calculations";
 
 const REMINDER_DAYS = [15, 3, 2, 1, 0];
-function dayKey(date = new Date()) {
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-}
+const dayKey = getLocalDateKey;
 function localDate(value, time = '12:00') {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '') || !/^\d{2}:\d{2}$/.test(time || '')) return null;
   const [y,m,d] = value.split('-').map(Number), [h,min] = time.split(':').map(Number);

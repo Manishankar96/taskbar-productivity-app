@@ -45,19 +45,14 @@ import {
 } from "../../firebase/firestore";
 
 
+import {
+  getTodayLocalDateKey as getToday,
+  safeNumber,
+} from "../../utils/calculations";
 /* =========================================================
    HELPERS
 ========================================================= */
-
-function getToday() {
-  const date = new Date();
-
-  return `${date.getFullYear()}-${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}-${String(
-    date.getDate()
-  ).padStart(2, "0")}`;
-}
+
 
 
 function getDateDaysAgo(days) {
@@ -115,12 +110,7 @@ function weekday(dateString) {
   });
 }
 
-
-function safeNumber(value) {
-  const number = Number(value);
-
-  return Number.isFinite(number) ? number : 0;
-}
+
 
 
 function formatMinutes(minutes) {
