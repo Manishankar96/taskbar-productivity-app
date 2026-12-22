@@ -841,3 +841,91 @@ html body .focus-timer .focus-start {
     justify-content: center;
   }
 }
+
+/* Home: Customize cards */
+html body .home-page .home-header {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.home-customize {
+  position: relative;
+}
+
+html body .home-customize-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px !important;
+  min-height: 0 !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-customize-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  width: 240px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #0d0f18;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #f5f6fa;
+}
+
+.home-customize-menu p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a8aec0;
+}
+
+.home-customize-menu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.home-customize-menu label:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.home-customize-menu input {
+  width: 16px;
+  height: 16px;
+  accent-color: #e2231a;
+}
+
+html body .home-customize-reset {
+  margin-top: 6px;
+  padding: 7px !important;
+  min-height: 0 !important;
+  border-radius: 10px !important;
+  background: rgba(226, 35, 26, 0.2) !important;
+  border: 1px solid rgba(226, 35, 26, 0.45) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}

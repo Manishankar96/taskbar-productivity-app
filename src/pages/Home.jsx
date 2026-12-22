@@ -1,3 +1,4 @@
+import HomeCustomize, { useHiddenHomeCards } from "../components/home/HomeCustomize";
 import {
   useEffect,
   useMemo,
@@ -74,6 +75,8 @@ const INTERVIEWS_COLLECTION = "interviews";
 const REMINDERS_COLLECTION = "reminders";
 
 function Home() {
+  const [hiddenCards, setHiddenCards] = useHiddenHomeCards();
+  const show = (key) => !hiddenCards.includes(key);
   const {
     events: creativeEvents,
     error: creativeError,
@@ -1626,9 +1629,12 @@ function Home() {
             Here's your personal progress overview.
           </p>
         </div>
+
+        <HomeCustomize hidden={hiddenCards} onChange={setHiddenCards} />
       </header>
 
       {/* DATE AND TIME */}
+      {show("datetime") && (<>
 
       <section className="datetime-card" aria-label="Date and time">
         <div>
@@ -1641,8 +1647,10 @@ function Home() {
           <span>{time}</span>
         </div>
       </section>
+      </>)}
 
       {/* CREATIVE CALENDAR COUNTDOWNS */}
+      {show("countdowns") && (<>
 
       <section
         className="section-card"
@@ -1858,8 +1866,10 @@ function Home() {
           </div>
         )}
       </section>
+      </>)}
 
       {/* GLOBAL SEARCH */}
+      {show("search") && (<>
 
       <section
         className="section-card global-search-card"
@@ -1994,8 +2004,10 @@ function Home() {
           </div>
         )}
       </section>
+      </>)}
 
       {/* DAILY PLANNER */}
+      {show("planner") && (<>
 
       <TodayPlanner
         tasks={centralTasks}
@@ -2004,8 +2016,10 @@ function Home() {
         currentGoal={currentGoal}
         today={today}
       />
+      </>)}
 
       {/* EXISTING PERSONAL CALENDAR */}
+      {show("calendar") && (<>
 
       <section
         className="section-card home-calendar-section"
@@ -2020,8 +2034,10 @@ function Home() {
           today={today}
         />
       </section>
+      </>)}
 
       {/* FOCUS MODE */}
+      {show("focus") && (<>
 
       <FocusMode
         tasks={centralTasks}
@@ -2029,8 +2045,10 @@ function Home() {
           handleFocusSessionComplete
         }
       />
+      </>)}
 
       {/* SMART SUGGESTIONS */}
+      {show("suggestions") && (<>
 
       <section
         className="section-card smart-suggestions-card"
@@ -2197,8 +2215,10 @@ function Home() {
           </Link>
         </div>
       </section>
+      </>)}
 
       {/* SUMMARY CARDS */}
+      {show("summary") && (<>
 
       <section className="home-grid">
         <div className="home-card">
@@ -2244,8 +2264,10 @@ function Home() {
           </span>
         </div>
       </section>
+      </>)}
 
       {/* WATER AND CURRENT GOAL */}
+      {show("water") && (<>
 
       <section className="two-column">
         <div className="section-card">
@@ -2336,8 +2358,10 @@ function Home() {
           </Link>
         </div>
       </section>
+      </>)}
 
       {/* UPCOMING ASSESSMENTS */}
+      {show("assessments") && (<>
 
       <section className="two-column">
         <div className="section-card">
@@ -2388,8 +2412,10 @@ function Home() {
           </Link>
         </div>
       </section>
+      </>)}
 
       {/* ACTIVITY SUMMARY */}
+      {show("activity") && (<>
 
       <section className="two-column">
         <div className="section-card">
@@ -2418,8 +2444,10 @@ function Home() {
           </Link>
         </div>
       </section>
+      </>)}
 
       {/* WEEKLY ANALYTICS */}
+      {show("weekly") && (<>
 
       <section className="section-card">
         <div className="section-title">
@@ -2462,7 +2490,9 @@ function Home() {
             </LineChart>
           </ResponsiveContainer>
         </div>
-      </section>
+      </section>      </>)}
+
+
     </div>
   );
 }
