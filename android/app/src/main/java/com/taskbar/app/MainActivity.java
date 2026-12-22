@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
 
         // Register custom Google Auth plugin BEFORE Capacitor starts
         registerPlugin(GoogleAuthPlugin.class);
+        registerPlugin(TaskbarWidgetPlugin.class);
 
         super.onCreate(savedInstanceState);
     }

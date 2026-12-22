@@ -4,4 +4,5 @@
     <string name="title_activity_main">Taskbar</string>
     <string name="package_name">com.taskbar.app</string>
     <string name="custom_url_scheme">com.taskbar.app</string>
+    <string name="widget_description">Tasks, water and 21-day challenge for today</string>
 </resources>

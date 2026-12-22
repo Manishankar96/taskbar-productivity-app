@@ -95,6 +95,7 @@ const Budget = lazy(() => import("./pages/Finance/Budget"));
 const Cards = lazy(() => import("./pages/Finance/Cards"));
 const Today = lazy(() => import("./pages/Today"));
 import CommandPalette, { OPEN_SEARCH_EVENT } from "./components/common/CommandPalette";
+import HomeWidgetSync from "./components/common/HomeWidgetSync";
 const Savings = lazy(() => import("./pages/Finance/Savings"));
 
 // Profile and settings
@@ -2076,6 +2077,8 @@ function AppLayout() {
       </div>
 
       <CommandPalette pages={SEARCH_PAGES} />
+
+      <HomeWidgetSync />
 
       <MobileBottomNavigation
         onMore={toggleMobileMore}
