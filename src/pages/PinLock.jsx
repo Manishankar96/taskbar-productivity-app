@@ -14,6 +14,23 @@ import {
 
 import { verifyPin } from "../utils/pinLock";
 
+// Slow down guessing: after 5 wrong PINs wait 30s, doubling each time (max 15 min).
+const ATTEMPTS_KEY = "taskbar-pin-attempts";
+const FREE_TRIES = 5;
+
+function readAttempts() {
+  try {
+    const value = JSON.parse(localStorage.getItem(ATTEMPTS_KEY));
+    return value && typeof value === "object" ? value : { count: 0, lockedUntil: 0 };
+  } catch {
+    return { count: 0, lockedUntil: 0 };
+  }
+}
+
+function saveAttempts(value) {
+  localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(value));
+}
+
 const PinLock = ({
   onSuccess,
   onForgotPin,
@@ -26,6 +43,24 @@ const PinLock = ({
     useState(false);
 
   const inputRef = useRef(null);
+  const [lockedUntil, setLockedUntil] = useState(() => readAttempts().lockedUntil || 0);
+  const [clock, setClock] = useState(Date.now());
+  const lockSeconds = Math.max(0, Math.ceil((lockedUntil - clock) / 1000));
+  const locked = lockSeconds > 0;
+
+  useEffect(() => {
+    if (!locked) return undefined;
+    const timer = setInterval(() => setClock(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [locked]);
+
+  // When the wait ends, let the person type again.
+  useEffect(() => {
+    if (!locked && lockedUntil) {
+      setError((current) => (current === "Too many wrong tries." ? "You can try again now." : current));
+      inputRef.current?.focus();
+    }
+  }, [locked, lockedUntil]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -42,6 +77,11 @@ const PinLock = ({
   ) => {
     if (checking) return;
 
+    if (readAttempts().lockedUntil > Date.now()) {
+      setPin("");
+      return;
+    }
+
     setChecking(true);
     setError("");
 
@@ -50,11 +90,23 @@ const PinLock = ({
         await verifyPin(value);
 
       if (valid) {
+        saveAttempts({ count: 0, lockedUntil: 0 });
         setPin("");
         onSuccess?.();
       } else {
+        const count = (readAttempts().count || 0) + 1;
+        const wait =
+          count >= FREE_TRIES
+            ? Math.min(30000 * 2 ** (count - FREE_TRIES), 15 * 60000)
+            : 0;
+        const until = wait ? Date.now() + wait : 0;
+        saveAttempts({ count, lockedUntil: until });
+        setLockedUntil(until);
+        setClock(Date.now());
         setError(
-          "Incorrect PIN. Try again."
+          wait
+            ? "Too many wrong tries."
+            : `Incorrect PIN. ${FREE_TRIES - count} tr${FREE_TRIES - count === 1 ? "y" : "ies"} left before a short wait.`
         );
 
         setPin("");
@@ -80,7 +132,7 @@ const PinLock = ({
   };
 
   const handleDigit = (digit) => {
-    if (checking) return;
+    if (checking || locked) return;
 
     setError("");
 
@@ -228,6 +280,7 @@ const PinLock = ({
             autoComplete="off"
             maxLength={4}
             value={pin}
+            disabled={locked}
             onChange={
               handleInputChange
             }
@@ -239,9 +292,11 @@ const PinLock = ({
           />
         </div>
 
-        {error && (
-          <div style={styles.error}>
-            {error}
+        {(error || locked) && (
+          <div style={styles.error} role="alert">
+            {locked
+              ? `Too many wrong tries. Try again in ${lockSeconds}s.`
+              : error}
           </div>
         )}
 
@@ -253,7 +308,7 @@ const PinLock = ({
               onClick={() =>
                 handleDigit(digit)
               }
-              disabled={checking}
+              disabled={checking || locked}
               style={styles.key}
             >
               {digit}
@@ -277,7 +332,7 @@ const PinLock = ({
             onClick={() =>
               handleDigit("0")
             }
-            disabled={checking}
+            disabled={checking || locked}
             style={styles.key}
           >
             0
@@ -303,7 +358,7 @@ const PinLock = ({
           type="button"
           onClick={onForgotPin}
           style={styles.forgotButton}
-          disabled={checking}
+          disabled={checking || locked}
         >
           <KeyRound size={16} />
           Forgot PIN?
