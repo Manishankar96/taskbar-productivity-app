@@ -1,3 +1,4 @@
+import { CHART, CHART_TOOLTIP } from "../../utils/chartTheme";
 import "../../styles/MobileFixes.css";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -2487,26 +2488,26 @@ function Reports() {
 
                   <YAxis />
 
-                  <Tooltip />
+                  <Tooltip contentStyle={CHART_TOOLTIP} />
 
                   <Legend />
 
                   <Bar
                     dataKey="studyTime"
                     name="Study Time (h)"
-                    fill="#9333ea"
+                    fill={CHART.one}
                   />
 
                   <Bar
                     dataKey="activity"
                     name="Activity (h)"
-                    fill="#22c55e"
+                    fill={CHART.two}
                   />
 
                   <Bar
                     dataKey="water"
                     name="Water (L)"
-                    fill="#06b6d4"
+                    fill={CHART.three}
                   />
 
                 </BarChart>
@@ -2665,7 +2666,7 @@ function Reports() {
 
                 <YAxis />
 
-                <Tooltip />
+                <Tooltip contentStyle={CHART_TOOLTIP} />
 
                 <Legend />
 
@@ -2673,7 +2674,7 @@ function Reports() {
                   type="monotone"
                   dataKey="studyTime"
                   name="Study Time (h)"
-                  stroke="#9333ea"
+                  stroke={CHART.one}
                   strokeWidth={3}
                 />
 
@@ -2681,7 +2682,7 @@ function Reports() {
                   type="monotone"
                   dataKey="activity"
                   name="Activity (h)"
-                  stroke="#22c55e"
+                  stroke={CHART.two}
                   strokeWidth={3}
                 />
 
@@ -2689,7 +2690,7 @@ function Reports() {
                   type="monotone"
                   dataKey="water"
                   name="Water (L)"
-                  stroke="#06b6d4"
+                  stroke={CHART.three}
                   strokeWidth={3}
                 />
 
@@ -2785,20 +2786,20 @@ function Reports() {
 
                 <YAxis />
 
-                <Tooltip />
+                <Tooltip contentStyle={CHART_TOOLTIP} />
 
                 <Legend />
 
                 <Bar
                   dataKey="studyTime"
                   name="Study Time (min)"
-                  fill="#9333ea"
+                  fill={CHART.one}
                 />
 
                 <Bar
                   dataKey="activity"
                   name="Activity (min)"
-                  fill="#22c55e"
+                  fill={CHART.two}
                 />
 
               </BarChart>

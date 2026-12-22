@@ -5,6 +5,7 @@ import GlassModal from "../../components/common/GlassModal";
 import { deleteMoneyItem as deleteItem, saveMoneyItem as saveItem, useMoneyCollection as useCollection } from "../../services/moneyStore";
 import { daysToBirthday, enableHealthReminders, syncHealthReminders } from "../../services/healthReminders";
 import { getLocalDateKey } from "../../utils/calculations";
+import { CHART, CHART_TOOLTIP } from "../../utils/chartTheme";
 import "../../styles/Health.css";
 
 const LOG = "healthLog";
@@ -19,7 +20,7 @@ const MOODS = [
   { value: 5, emoji: "😄", label: "Great" },
 ];
 
-const tooltipStyle = { background: "#0d0f18", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 12, color: "#fff" };
+const tooltipStyle = CHART_TOOLTIP;
 
 function lastDays(count, today) {
   const [y, m, d] = today.split("-").map(Number);
@@ -146,7 +147,7 @@ export default function Health() {
                 <XAxis dataKey="day" stroke="#6f7689" fontSize={11} tickLine={false} />
                 <YAxis stroke="#6f7689" fontSize={11} width={28} domain={[0, 12]} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} h`, "Sleep"]} />
-                <Bar dataKey="sleep" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="sleep" fill={CHART.two} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -164,7 +165,7 @@ export default function Health() {
                 <XAxis dataKey="day" stroke="#6f7689" fontSize={11} tickLine={false} />
                 <YAxis stroke="#6f7689" fontSize={11} width={34} domain={["dataMin - 2", "dataMax + 2"]} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} kg`, "Weight"]} />
-                <Line dataKey="weight" stroke="#e2231a" strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
+                <Line dataKey="weight" stroke={CHART.one} strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>

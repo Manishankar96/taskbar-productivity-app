@@ -929,3 +929,18 @@ html body .home-customize-reset {
   box-shadow: none !important;
   cursor: pointer;
 }
+
+/* Chart colours follow the theme */
+:root {
+  --chart-1: var(--taskbar-theme-primary, #e2231a);
+  --chart-2: #3b82f6;
+  --chart-3: #f59e0b;
+}
+
+html body .recharts-cartesian-grid line {
+  stroke: rgba(255, 255, 255, 0.07);
+}
+
+html body .recharts-cartesian-axis-tick-value {
+  fill: #a8aec0;
+}

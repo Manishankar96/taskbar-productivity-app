@@ -1,3 +1,4 @@
+import { CHART, CHART_TOOLTIP } from "../utils/chartTheme";
 import HomeCustomize, { useHiddenHomeCards } from "../components/home/HomeCustomize";
 import {
   useEffect,
@@ -2472,20 +2473,20 @@ function Home() {
 
               <YAxis />
 
-              <Tooltip />
+              <Tooltip contentStyle={CHART_TOOLTIP} />
 
               <Line
                 type="monotone"
                 dataKey="studyTimeHrs"
                 name="Study time (h)"
-                stroke="#9333ea"
+                stroke={CHART.one}
               />
 
               <Line
                 type="monotone"
                 dataKey="activityHrs"
                 name="Activity (h)"
-                stroke="#16a34a"
+                stroke={CHART.two}
               />
             </LineChart>
           </ResponsiveContainer>
