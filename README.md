@@ -1,16 +1,44 @@
-# React + Vite
+# Taskbar
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A personal dashboard for study, career, money, health, creative work and daily habits.
+Built with React 19, Vite, Firebase (Google sign-in + Firestore) and Capacitor for Android.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Copy `.env.example` to `.env.local` and fill in your Firebase web keys (`VITE_FIREBASE_*`).
+   `.env.local` is ignored by git, so the keys never go to GitHub.
+2. Install and start:
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+3. Build for the web: `npm run build`. For Android: `npm run build`, then `npx cap sync android`.
 
-## Expanding the Oxlint configuration
+On Vercel (or any host), add the same `VITE_FIREBASE_*` values in the project's environment settings.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Firestore rules
+
+All data lives under `users/{uid}/...`. Your rules should let each person read and write only their own folder, for example:
+
+```
+match /users/{uid}/{document=**} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
+```
+
+## What's inside
+
+- **Today**: greeting, daily quote, countdowns, today's tasks and reminders, week planner, points, levels, badges, streak calendar
+- **Ctrl + K search**: jump to any page, find saved items, or add a task
+- **Study**: learning topics, assessments, study sessions with a focus timer, goals
+- **Career**: applications with a job board and follow-up reminders, saved jobs, resumes, interviews, projects
+- **Money**: expenses with categories, budgets per category, charts, filters, CSV download; My Cards (last 4 digits only) with bill reminders; savings goals; lend and borrow
+- **Productivity**: to-do with repeat tasks, quick notes (pin, colours, checklists), reminders, reports
+- **Health**: mood, sleep and weight log, medicine and birthday reminders, water, activities
+- **Challenges**: 21-day challenge (strict: a missed day restarts), daily checklist, EMI and payment reminders
+- **Creative**: YouTube and Story studios (ideas box and flow board), creative calendar
+- **Settings**: themes, backgrounds, PIN lock (waits after too many wrong tries), backup download
+
+Data is cached on the device, so the app opens offline and syncs when you are back online.
