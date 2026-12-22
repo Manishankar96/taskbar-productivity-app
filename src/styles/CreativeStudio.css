@@ -1521,3 +1521,288 @@ html body .cs-scope.cs-scope button:disabled {
   filter: none !important;
   box-shadow: none !important;
 }
+/* =========================================================
+   IDEAS BOX + FLOW BOARD
+   ========================================================= */
+
+.sf-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.sf-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(245, 183, 10, 0.1);
+  border: 1px solid rgba(245, 183, 10, 0.35);
+  color: #fde68a;
+  font-size: 14px;
+}
+
+.sf-alert span {
+  flex: 1;
+}
+
+.sf-alert button,
+.sf-start,
+.sf-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f6fa;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.sf-alert button:hover,
+.sf-start:hover,
+.sf-next:hover {
+  background: color-mix(in srgb, var(--pm-accent, #e2231a) 22%, transparent);
+  border-color: var(--pm-accent, #e2231a);
+}
+
+.sf-alert button:disabled,
+.sf-start:disabled,
+.sf-next:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sf-ideas {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #fbbf24;
+}
+
+.sf-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #fff;
+}
+
+.sf-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--pm-muted, #a8aec0);
+}
+
+.sf-idea-form {
+  display: flex;
+  gap: 10px;
+}
+
+.sf-idea-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+}
+
+.sf-idea-form button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sf-idea-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-idea-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sf-link {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #f5f6fa;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.sf-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.sf-start {
+  background: var(--pm-accent, #e2231a);
+  border-color: transparent;
+}
+
+.sf-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pm-faint, #6f7689);
+}
+
+.sf-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+}
+
+.sf-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(10, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  scroll-snap-align: start;
+  min-height: 140px;
+}
+
+.sf-column-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.sf-column-head b {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sf-card:hover {
+  border-color: color-mix(in srgb, var(--pm-accent, #e2231a) 50%, transparent);
+  transform: translateY(-1px);
+}
+
+.sf-card.is-stuck {
+  border-color: rgba(245, 183, 10, 0.5);
+  box-shadow: inset 3px 0 0 #f5b70a;
+}
+
+.sf-card small {
+  font-size: 12px;
+  color: var(--pm-muted, #a8aec0);
+}
+
+.sf-card .sf-next {
+  align-self: flex-start;
+}
+
+.sf-video {
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+.sf-done {
+  color: #86efac !important;
+}
+
+@media (max-width: 720px) {
+  .sf-idea-form {
+    flex-direction: column;
+  }
+
+  .sf-board {
+    grid-auto-columns: 78%;
+  }
+}
+
+/* Flow buttons keep their own look (beat the studio-wide red button rule) */
+html body .cs-scope.cs-scope .sf-wrap .sf-link {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #f5f6fa !important;
+  -webkit-text-fill-color: #f5f6fa !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+}
+
+html body .cs-scope.cs-scope .sf-wrap :is(.sf-next, .sf-alert button) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+}
+
+html body .cs-scope.cs-scope .sf-wrap :is(.sf-next, .sf-alert button):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pm-accent, #e2231a) 22%, transparent) !important;
+  border-color: var(--pm-accent, #e2231a) !important;
+  filter: none;
+}
+
+html body .cs-scope.cs-scope .sf-wrap .sf-video {
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+html body .cs-scope.cs-scope .sf-wrap .sf-start {
+  min-height: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 12.5px !important;
+}

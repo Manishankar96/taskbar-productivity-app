@@ -31,6 +31,7 @@ import {
 } from "../../services/creativeStore";
 
 import CreativeDialog from "./CreativeDialog";
+import StudioFlow from "./StudioFlow";
 
 import "../../styles/CreativeStudio.css";
 
@@ -466,6 +467,15 @@ export default function StudioPage({ kind }) {
           Publishing. It is the same story, saved once.
         </p>
       )}
+
+      <StudioFlow
+        kind={kind}
+        items={items}
+        stages={stages}
+        channel={channel}
+        onOpen={openItem}
+        onNotice={setNotice}
+      />
 
       <section className="cs-summary">
         <div>
