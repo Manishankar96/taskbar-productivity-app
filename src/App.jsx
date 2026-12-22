@@ -38,6 +38,8 @@ import {
   Plus,
   MoreHorizontal,
   Clapperboard,
+  CreditCard,
+  PiggyBank,
 } from "lucide-react";
 
 import "./styles/Career.css";
@@ -85,6 +87,8 @@ const Projects = lazy(() => import("./pages/Career/Projects"));
 const Income = lazy(() => import("./pages/Finance/Income"));
 const Expenses = lazy(() => import("./pages/Finance/Expenses"));
 const Budget = lazy(() => import("./pages/Finance/Budget"));
+const Cards = lazy(() => import("./pages/Finance/Cards"));
+const Savings = lazy(() => import("./pages/Finance/Savings"));
 
 // Profile and settings
 const Profile = lazy(() => import("./pages/Profile"));
@@ -557,6 +561,16 @@ const navigation = [
         path: "/budget",
         icon: Wallet,
       },
+      {
+        label: "My Cards",
+        path: "/cards",
+        icon: CreditCard,
+      },
+      {
+        label: "Savings & Lending",
+        path: "/savings",
+        icon: PiggyBank,
+      },
     ],
   },
 
@@ -717,6 +731,16 @@ const mobileMoreNavigation = [
     label: "Budget",
     path: "/budget",
     icon: Wallet,
+  },
+  {
+    label: "My Cards",
+    path: "/cards",
+    icon: CreditCard,
+  },
+  {
+    label: "Savings & Lending",
+    path: "/savings",
+    icon: PiggyBank,
   },
   {
     label: "Reports",
@@ -1330,6 +1354,8 @@ function AppHeader({
     "/income": "Income",
     "/expenses": "Expenses",
     "/budget": "Budget",
+    "/cards": "My Cards",
+    "/savings": "Savings & Lending",
     "/reports": "Reports",
     "/daily-review": "Daily Review",
     "/weekly-review": "Weekly Review",
@@ -1887,6 +1913,16 @@ function AppLayout() {
             <Route
               path="/budget"
               element={<Budget />}
+            />
+
+            <Route
+              path="/cards"
+              element={<Cards />}
+            />
+
+            <Route
+              path="/savings"
+              element={<Savings />}
             />
           </Routes>
           </Suspense>

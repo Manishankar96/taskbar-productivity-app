@@ -21,6 +21,8 @@ import {
 } from "../../firebase/firestore";
 
 import { formatCurrency } from "../../utils/calculations";
+import CategoryBudgets from "../../components/money/CategoryBudgets";
+import "../../styles/Money.css";
 const BUDGET_COLLECTION = "budgets";
 const FINANCE_EVENT = "taskbar-finance-updated";
 
@@ -1107,6 +1109,10 @@ export default function Budget() {
         )}
 
       </div>
+
+      {/* BUDGET FOR EACH CATEGORY */}
+
+      <CategoryBudgets monthKey={selectedMonth} />
 
       {/* =====================================================
           SET / UPDATE BUDGET MODAL

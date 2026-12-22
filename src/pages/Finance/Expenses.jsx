@@ -1,6 +1,9 @@
 import useOpenCreateForm from "../../hooks/useOpenCreateForm";
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Search,
+  Download,
+  CreditCard,
   WalletCards,
   Plus,
   Edit3,
@@ -25,6 +28,21 @@ import {
   formatCurrency,
   formatDisplayDate,
 } from "../../utils/calculations";
+import {
+  MONEY_COLLECTIONS,
+  PAYMENT_METHODS,
+  QUICK_ADD,
+  CATEGORY_COLORS,
+  cardLabel,
+  categoryMeta,
+  downloadCsv,
+  mergeCategories,
+  saveMoneyItem,
+  useMoneyCollection,
+} from "../../services/moneyStore";
+import CategoryBreakdown from "../../components/money/CategoryBreakdown";
+import SpendingCharts from "../../components/money/SpendingCharts";
+import "../../styles/Money.css";
 const EXPENSE_COLLECTION = "expenses";
 const FINANCE_EVENT = "taskbar-finance-updated";
 
@@ -36,19 +54,12 @@ const emptyForm = {
   notes: "",
   investmentFrequency: "Monthly",
   recurringMonthly: false,
+  paymentMethod: "UPI",
+  cardId: "",
 };
 
-const categories = [
-  "Food",
-  "Travel",
-  "Shopping",
-  "Education",
-  "Bills",
-  "Health",
-  "Entertainment",
-  "Other",
-  "Investment",
-];
+const CATEGORY_EMOJIS = ["⛽", "🏋️", "🎁", "🐶", "👕", "💇", "🍺", "🏥", "📱", "🧸", "🏠", "🔧"];
+
 
 
 const formatDate = (value) => formatDisplayDate(value, "-");
@@ -64,6 +75,20 @@ export default function Expenses() {
   const [editingId, setEditingId] = useState(null);
 
   const [loading, setLoading] = useState(true);
+
+  // Your own categories, cards, budgets and list filters
+  const [customCategories] = useMoneyCollection(MONEY_COLLECTIONS.categories);
+  const [cards] = useMoneyCollection(MONEY_COLLECTIONS.cards);
+  const [budgetDocs] = useMoneyCollection(MONEY_COLLECTIONS.categoryBudgets);
+  const [search, setSearch] = useState("");
+  const [filterCategory, setFilterCategory] = useState("All");
+  const [filterPayment, setFilterPayment] = useState("All");
+  const [newCategory, setNewCategory] = useState({ name: "", emoji: "⛽" });
+  const allCategories = useMemo(() => mergeCategories(customCategories), [customCategories]);
+  const categoryBudgets = useMemo(
+    () => Object.fromEntries(budgetDocs.map((b) => [b.category, Number(b.limit) || 0])),
+    [budgetDocs]
+  );
 
   // ONE shared month for the entire Expenses page.
   // Investment, income, expenses, overview, history and forms
@@ -345,6 +370,93 @@ export default function Expenses() {
      ADD FORM
      ========================================================= */
 
+  /* =========================================================
+     FILTERED LIST (search, category, payment)
+     ========================================================= */
+
+  const filteredExpenses = useMemo(() => {
+    const text = search.trim().toLowerCase();
+    return sortedExpenses.filter((item) => {
+      if (filterCategory !== "All" && (item.category || "Other") !== filterCategory) return false;
+      if (filterPayment !== "All") {
+        if (filterPayment.startsWith("card:")) {
+          if (item.cardId !== filterPayment.slice(5)) return false;
+        } else if ((item.paymentMethod || "") !== filterPayment) return false;
+      }
+      if (!text) return true;
+      return [item.name, item.notes, item.category].some((v) => String(v || "").toLowerCase().includes(text));
+    });
+  }, [sortedExpenses, search, filterCategory, filterPayment]);
+
+  const paymentLabel = (item) => {
+    if (item.paymentMethod === "Card") {
+      const card = cards.find((c) => c.id === item.cardId);
+      return card ? cardLabel(card) : "Card";
+    }
+    return item.paymentMethod || "";
+  };
+
+  /* =========================================================
+     QUICK ADD (one tap)
+     ========================================================= */
+
+  async function quickAdd(preset) {
+    const today = new Date();
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    await persistExpenses([
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: preset.name,
+        amount: preset.amount,
+        date,
+        category: preset.category,
+        notes: "",
+        investmentFrequency: null,
+        recurringMonthly: false,
+        recurringStartDate: null,
+        monthlyInvestment: 0,
+        annualInvestment: 0,
+        paymentMethod: "Cash",
+        cardId: null,
+        createdAt: new Date().toISOString(),
+      },
+      ...expenseList,
+    ]);
+  }
+
+  /* =========================================================
+     YOUR OWN CATEGORIES
+     ========================================================= */
+
+  async function addCategory() {
+    const name = newCategory.name.trim();
+    if (!name) return;
+    if (allCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      setForm((prev) => ({ ...prev, category: allCategories.find((c) => c.name.toLowerCase() === name.toLowerCase()).name }));
+      return;
+    }
+    await saveMoneyItem(MONEY_COLLECTIONS.categories, {
+      name,
+      emoji: newCategory.emoji,
+      color: CATEGORY_COLORS[customCategories.length % CATEGORY_COLORS.length],
+    });
+    setForm((prev) => ({ ...prev, category: name }));
+    setNewCategory({ name: "", emoji: newCategory.emoji });
+  }
+
+  /* =========================================================
+     DOWNLOAD MONTH REPORT (CSV opens in Excel)
+     ========================================================= */
+
+  function downloadReport() {
+    const rows = [["Date", "Name", "Category", "Amount (INR)", "Paid with", "Notes"]];
+    for (const item of filteredExpenses) {
+      rows.push([item.date, item.name, item.category, Number(item.amount || 0), paymentLabel(item), item.notes || ""]);
+    }
+    rows.push([], ["", "Total", "", filteredExpenses.reduce((t, i) => t + Number(i.amount || 0), 0)]);
+    downloadCsv(`expenses-${selectedMonthKey}.csv`, rows);
+  }
+
   useOpenCreateForm(openAddForm);
 
   function openAddForm() {
@@ -378,6 +490,8 @@ export default function Expenses() {
       investmentFrequency:
         item.investmentFrequency || "Monthly",
       recurringMonthly: Boolean(item.recurringMonthly),
+      paymentMethod: item.paymentMethod || "UPI",
+      cardId: item.cardId || "",
     });
 
     setShowForm(true);
@@ -438,6 +552,16 @@ export default function Expenses() {
       return;
     }
 
+    if (form.paymentMethod === "Card" && !form.cardId) {
+      alert("Please choose which card you paid with.");
+      return;
+    }
+
+    const paymentFields = {
+      paymentMethod: form.paymentMethod || "UPI",
+      cardId: form.paymentMethod === "Card" ? form.cardId : null,
+    };
+
     /* =======================================================
        UPDATE
        ======================================================= */
@@ -478,6 +602,7 @@ export default function Expenses() {
                       ? Number(form.amount)
                       : Number(form.amount) * 12
                     : 0,
+                ...paymentFields,
                 updatedAt:
                   new Date().toISOString(),
               }
@@ -536,6 +661,8 @@ export default function Expenses() {
               ? Number(form.amount)
               : Number(form.amount) * 12
             : 0,
+
+        ...paymentFields,
 
         createdAt:
           new Date().toISOString(),
@@ -878,6 +1005,41 @@ export default function Expenses() {
       </div>
 
       {/* =====================================================
+          MONEY SUMMARY + QUICK ADD
+          ===================================================== */}
+
+      <section className="pm-card money-chart">
+        <div className="money-summary">
+          <div><small>Income ({selectedMonthLabel})</small><strong>{formatCurrency(currentMonthIncome)}</strong></div>
+          <div><small>Spent</small><strong>{formatCurrency(currentMonthExpenses)}</strong></div>
+          <div>
+            <small>Saved</small>
+            <strong className={currentMonthBalance >= 0 ? "pm-text-ok" : "pm-text-over"}>
+              {formatCurrency(currentMonthBalance)}
+              {currentMonthIncome > 0 ? ` (${Math.round((currentMonthBalance / currentMonthIncome) * 100)}%)` : ""}
+            </strong>
+          </div>
+        </div>
+        <div className="quick-add" style={{ marginTop: 14 }}>
+          <span className="quick-add-label">Quick add today:</span>
+          {QUICK_ADD.map((preset) => (
+            <button key={preset.name} type="button" onClick={() => quickAdd(preset)} aria-label={`Add ${preset.name} ${preset.amount} rupees`}>
+              <span aria-hidden="true">{preset.emoji}</span> {preset.name} ₹{preset.amount}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <CategoryBreakdown
+        expenses={selectedMonthExpenses}
+        categories={allCategories}
+        budgets={categoryBudgets}
+        title={`Where your money goes (${selectedMonthLabel})`}
+      />
+
+      <SpendingCharts expenses={expenseList} categories={allCategories} monthKey={selectedMonthKey} />
+
+      {/* =====================================================
           EXPENSE HISTORY
           ===================================================== */}
 
@@ -1025,6 +1187,32 @@ export default function Expenses() {
           </button>
         </div>
 
+        <div className="money-filters">
+          <label style={{ position: "relative" }}>
+            <Search size={16} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", opacity: 0.6 }} aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search Swiggy, rent, notes…"
+              aria-label="Search expenses"
+              style={{ width: "100%", paddingLeft: 36 }}
+            />
+          </label>
+          <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} aria-label="Filter by category">
+            <option value="All">All categories</option>
+            {allCategories.map((c) => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
+          </select>
+          <select value={filterPayment} onChange={(e) => setFilterPayment(e.target.value)} aria-label="Filter by payment">
+            <option value="All">All payments</option>
+            {PAYMENT_METHODS.filter((m) => m !== "Card").map((m) => <option key={m} value={m}>{m}</option>)}
+            {cards.map((c) => <option key={c.id} value={`card:${c.id}`}>{cardLabel(c)}</option>)}
+          </select>
+          <button type="button" className="secondary-button" onClick={downloadReport} disabled={!filteredExpenses.length}>
+            <Download size={16} /> CSV
+          </button>
+        </div>
+
         {loading ? (
 
           <div className="empty-state">
@@ -1041,6 +1229,15 @@ export default function Expenses() {
               Fetching your finance data from Firebase.
             </p>
 
+          </div>
+
+        ) : sortedExpenses.length > 0 && filteredExpenses.length === 0 ? (
+
+          <div className="empty-state">
+            <h3 className="empty-state-title">No expenses match your search</h3>
+            <button type="button" className="secondary-button" onClick={() => { setSearch(""); setFilterCategory("All"); setFilterPayment("All"); }}>
+              Clear filters
+            </button>
           </div>
 
         ) : sortedExpenses.length === 0 ? (
@@ -1075,7 +1272,7 @@ export default function Expenses() {
 
           <div className="finance-list expense-list">
 
-            {sortedExpenses.map((item) => (
+            {filteredExpenses.map((item) => (
 
               <div
                 className="finance-list-item expense-item"
@@ -1097,8 +1294,15 @@ export default function Expenses() {
                     <div className="item-meta expense-meta">
 
                       <span className="category-badge">
-                        {item.category}
+                        {categoryMeta(item.category, allCategories).emoji} {item.category}
                       </span>
+
+                      {paymentLabel(item) && (
+                        <span className="money-pay-badge">
+                          {item.paymentMethod === "Card" && <CreditCard size={12} />}
+                          {paymentLabel(item)}
+                        </span>
+                      )}
 
                       <span>•</span>
 
@@ -1324,19 +1528,67 @@ export default function Expenses() {
                   onChange={handleChange}
                 >
 
-                  {categories.map(
+                  {allCategories.map(
                     (category) => (
                       <option
-                        key={category}
-                        value={category}
+                        key={category.name}
+                        value={category.name}
                       >
-                        {category}
+                        {category.emoji} {category.name}
                       </option>
                     )
                   )}
 
                 </select>
 
+                <div className="quick-add" style={{ marginTop: 8 }}>
+                  <select
+                    aria-label="New category icon"
+                    value={newCategory.emoji}
+                    onChange={(e) => setNewCategory((prev) => ({ ...prev, emoji: e.target.value }))}
+                    style={{ width: 70, padding: "8px" }}
+                  >
+                    {CATEGORY_EMOJIS.map((emoji) => <option key={emoji} value={emoji}>{emoji}</option>)}
+                  </select>
+                  <input
+                    aria-label="New category name"
+                    placeholder="New category, like Petrol"
+                    value={newCategory.name}
+                    maxLength={30}
+                    onChange={(e) => setNewCategory((prev) => ({ ...prev, name: e.target.value }))}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCategory(); } }}
+                    style={{ flex: 1, minWidth: 140, padding: "8px 10px" }}
+                  />
+                  <button type="button" onClick={addCategory}>+ Add</button>
+                </div>
+
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Paid with</label>
+                <div className="quick-add">
+                  {PAYMENT_METHODS.map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      className={form.paymentMethod === method ? "money-chip is-active" : "money-chip"}
+                      aria-pressed={form.paymentMethod === method}
+                      onClick={() => setForm((prev) => ({ ...prev, paymentMethod: method, cardId: method === "Card" ? prev.cardId || cards[0]?.id || "" : "" }))}
+                    >
+                      {method}
+                    </button>
+                  ))}
+                </div>
+                {form.paymentMethod === "Card" && (
+                  cards.length ? (
+                    <select name="cardId" value={form.cardId} onChange={handleChange} style={{ marginTop: 8 }} aria-label="Which card">
+                      <option value="">Choose card…</option>
+                      {cards.map((card) => <option key={card.id} value={card.id}>{cardLabel(card)}</option>)}
+                    </select>
+                  ) : (
+                    <p className="money-hint" style={{ marginTop: 8 }}>Add your cards on the My Cards page first.</p>
+                  )
+                )}
               </div>
 
               {form.category === "Investment" && (
