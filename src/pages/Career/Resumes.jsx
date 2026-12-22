@@ -33,8 +33,8 @@ const EMPTY_FORM = {
   link: "",
   notes: "",
 };
-
-
+
+
 
 const formatDate = (value) => formatDisplayDate(value, "Date not set");
 
@@ -401,7 +401,7 @@ m && (
                     e.target.value
                   )
                 }
-                placeholder="Example: Java Full Stack Resume"
+                placeholder="Example: Java Resume"
                 className="resumes-input"
               />
             </FormField>

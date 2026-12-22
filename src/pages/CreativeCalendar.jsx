@@ -492,7 +492,7 @@ export default function CreativeCalendar() {
           <input
             type="search"
             value={query}
-            placeholder="Title, editor, or activity…"
+            placeholder="Search title…"
             onChange={(event) =>
               setQuery(event.target.value)
             }

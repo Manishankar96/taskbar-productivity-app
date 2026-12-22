@@ -36,7 +36,7 @@ const EMPTY_FORM = {
   status: "In Progress",
   notes: "",
 };
-
+
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -473,7 +473,7 @@ export default function Projects() {
                     e.target.value
                   )
                 }
-                placeholder="Java, Spring Boot, React, MySQL"
+                placeholder="Java, React, MySQL"
                 className="projects-input"
               />
             </FormField>

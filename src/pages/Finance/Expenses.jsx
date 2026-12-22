@@ -61,7 +61,7 @@ const emptyForm = {
 
 const CATEGORY_EMOJIS = ["⛽", "🏋️", "🎁", "🐶", "👕", "💇", "🍺", "🏥", "📱", "🧸", "🏠", "🔧"];
 
-
+
 
 const formatDate = (value) => formatDisplayDate(value, "-");
 
@@ -1200,7 +1200,7 @@ export default function Expenses() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Swiggy, rent, notes…"
+              placeholder="Search expenses…"
               aria-label="Search expenses"
               style={{ width: "100%", paddingLeft: 36 }}
             />
