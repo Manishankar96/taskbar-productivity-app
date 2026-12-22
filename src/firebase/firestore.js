@@ -1,5 +1,8 @@
 import {
   getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   collection,
   doc,
   getDocs,
@@ -12,7 +15,22 @@ import {
 import { auth } from "./auth";
 import app from "./firebaseConfig";
 
-const db = getFirestore(app);
+// Keep a copy of your data on this device so the app opens offline.
+// Changes made offline are sent when the internet comes back.
+function createDb() {
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch (error) {
+    console.warn("Offline cache not available, using online only:", error);
+    return getFirestore(app);
+  }
+}
+
+const db = createDb();
 
 const getUserId = () => {
   const user = auth.currentUser;
