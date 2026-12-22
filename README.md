@@ -36,9 +36,11 @@ match /users/{uid}/{document=**} {
 - **Career**: applications with a job board and follow-up reminders, saved jobs, resumes, interviews, projects
 - **Money**: expenses with categories, budgets per category, charts, filters, CSV download; My Cards (last 4 digits only) with bill reminders; savings goals; lend and borrow
 - **Productivity**: to-do with repeat tasks, quick notes (pin, colours, checklists), reminders, reports
-- **Health**: mood, sleep and weight log, medicine and birthday reminders, water, activities
+- **Health**: mood, sleep and weight log, medicine and birthday reminders, water with reminders, activities
 - **Challenges**: 21-day challenge (strict: a missed day restarts), daily checklist, EMI and payment reminders
 - **Creative**: YouTube and Story studios (ideas box and flow board), creative calendar
-- **Settings**: themes, backgrounds, PIN lock (waits after too many wrong tries), backup download
+- **Settings**: themes, light mode, backgrounds, PIN lock (waits after too many wrong tries), backup download
+- **Sidebar**: star pages to pin them in Favourites
+- **Android widget**: "Taskbar Today" on the home screen (tasks, water, 21-day challenge). After changing the web app, run `npm run build` then `npx cap sync android` before building the Android app
 
 Data is cached on the device, so the app opens offline and syncs when you are back online.

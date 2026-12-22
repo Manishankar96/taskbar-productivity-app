@@ -15,7 +15,7 @@ Tick a box `[x]` when a feature is done.
 - [ ] Restrict the Firebase API key to your website and Android app
 - [x] Remove the Firestore test that runs on every unlock
 - [x] Load pages only when opened (app opens faster)
-- [ ] Make big files smaller (`profile-video.mp4`, `icon.png`) – not done: you asked not to change photos and videos
+- [x] Make big files smaller – tab icon now uses a 64 KB copy (`icon-192.png`); your `icon.png` and `profile-video.mp4` are unchanged (making the video smaller needs a video tool such as ffmpeg)
 - [x] Stronger PIN protection (lock after many wrong tries)
 - [x] Clean up the 3 duplicate data files into one
 - [x] Remove 14 unused files and merge copied helpers (dates, money, IDs) into `utils/calculations.js`
@@ -25,13 +25,13 @@ Tick a box `[x]` when a feature is done.
 
 ## 2. 🎨 Styling
 
-- [ ] Split the big `App.css` into small files per page
-- [ ] Make all colors follow the theme
-- [ ] Light mode (skipped for now: the app is built dark around the Spider-Man look; the old Dark Mode switch in Settings does nothing yet)
+- [x] Split the big `App.css` into 12 ordered files in `src/styles/app/` (looks exactly the same)
+- [ ] Make all colors follow the theme (partly: new parts and charts do; some old styles still use fixed red)
+- [x] Light mode – Settings > Appearance > Light Mode (dark Spider-Man look stays the default)
 - [x] Nice loading screens
 - [x] Friendly empty pages with an "Add" button
-- [ ] Charts use theme colors (new charts do; older Home and Reports charts still use their old colours)
-- [ ] Shorter sidebar (pin favourites, one "Creative" group)
+- [x] Charts use theme colors (Home, Reports and Health charts too)
+- [x] Shorter sidebar (star pages into Favourites, one "Creative" group, groups open only when needed)
 
 ## 3. 💰 Money / Expenses
 
@@ -110,12 +110,12 @@ Story steps: kept all 6 (Idea, Started, In Progress, Completed, Ready to Publish
 - [x] Week planner
 - [x] Notes: pin, colors, checklists
 - [x] Sleep tracker, mood tracker, weight tracker (Health page)
-- [ ] Water reminders
+- [x] Water reminders (every 1–3 hours between two times, on the Android app)
 - [x] Medicine reminders, birthday reminders
 - [x] Choose which cards show on Home
 - [x] Daily quote (stored in the app)
 - [x] Backup: download all data as a file
-- [ ] Android home-screen widget (needs native Android code)
+- [x] Android home-screen widget "Taskbar Today" (tasks, water, 21-day challenge; tap opens the app)
 
 **Not adding:** AI summary or any AI API.
 
