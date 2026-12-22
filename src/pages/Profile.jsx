@@ -771,7 +771,7 @@ function Profile() {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
           >
             <source src="/profile-video.mp4" type="video/mp4" />
           </video>
