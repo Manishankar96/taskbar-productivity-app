@@ -9,7 +9,7 @@ import {
 } from "../../services/moneyStore";
 import { formatCurrency, formatDisplayDate, getTodayLocalDateKey } from "../../utils/calculations";
 import "../../styles/Money.css";
-import Modal from "../../components/money/MoneyModal";
+import Modal from "../../components/common/GlassModal";
 
 const GOAL_EMOJIS = ["📱", "💻", "🏍️", "🚗", "🏠", "✈️", "🎓", "💍", "🎁", "🛡️"];
 const emptyGoal = { name: "", emoji: "📱", target: "", saved: "", deadline: "" };

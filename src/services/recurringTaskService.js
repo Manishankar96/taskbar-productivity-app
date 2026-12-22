@@ -453,14 +453,18 @@ export async function processRecurringTask(
     nextDate <= today &&
     safetyCounter < 365
   ) {
-    const result =
-      await generateRecurringTodo(
-        recurringTask,
-        nextDate
-      );
+    // Only make today's task. Days the app was not opened are skipped,
+    // so old repeats do not pile up as overdue tasks.
+    if (nextDate === today) {
+      const result =
+        await generateRecurringTodo(
+          recurringTask,
+          nextDate
+        );
 
-    if (result.created) {
-      createdAny = true;
+      if (result.created) {
+        createdAny = true;
+      }
     }
 
     const followingDate =

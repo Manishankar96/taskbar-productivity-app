@@ -1,3 +1,5 @@
+import RecurringTask from "../../components/tasks/RecurringTask";
+import { processRecurringTasks } from "../../services/recurringTaskService";
 import useOpenCreateForm from "../../hooks/useOpenCreateForm";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -426,6 +428,13 @@ function TodoList() {
    */
 
   useOpenCreateForm(openAddForm);
+
+  // Make today's repeat tasks (daily / weekly / monthly).
+  useEffect(() => {
+    processRecurringTasks().catch((error) =>
+      console.error("Repeat tasks failed:", error)
+    );
+  }, []);
 
   function openAddForm() {
     setEditingTodo(null);
@@ -1394,8 +1403,7 @@ function TodoList() {
         </div>
       </section>
 
-
-
+      <RecurringTask />
     </div>
   );
 }

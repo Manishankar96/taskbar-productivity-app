@@ -7,6 +7,7 @@ import { getLocalDateKey, formatCurrency, formatDisplayDate } from "../utils/cal
 import { cardLabel, cardUsage, daysUntil, nextDueDate, saveMoneyItem as saveItem, deleteMoneyItem as deleteItem, useMoneyCollection as useCollection } from "../services/moneyStore";
 import { CHALLENGE_COLLECTION, runStatus } from "../services/challenge21";
 import { confetti } from "../utils/confetti";
+import { processRecurringTasks } from "../services/recurringTaskService";
 import "../styles/Today.css";
 
 // Short lines kept inside the app (no internet needed).
@@ -90,6 +91,7 @@ export default function Today() {
     getProfile()
       .then((profile) => setName((Array.isArray(profile) ? profile[0] : profile)?.name || ""))
       .catch(() => {});
+    processRecurringTasks().catch(() => {});
     const timer = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);

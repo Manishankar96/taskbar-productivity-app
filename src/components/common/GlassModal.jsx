@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import "../../styles/Money.css";
 
 // Popup drawn on top of the whole app (outside the page layout).
-export default function MoneyModal({ title, onClose, onSubmit, children, error, small = false, submitLabel = "Save" }) {
+export default function GlassModal({ title, onClose, onSubmit, children, error, small = false, submitLabel = "Save" }) {
   useEffect(() => {
     const onKey = (event) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

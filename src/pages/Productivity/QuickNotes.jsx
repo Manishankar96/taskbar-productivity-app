@@ -1,740 +1,246 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-
-import {
-  StickyNote,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Search,
-} from "lucide-react";
-
-import Modal from "../../components/common/Modal";
-
-import {
-  getItemsFromFirestore,
-  saveItemToFirestore,
-  deleteItemFromFirestore,
-  subscribeToFirestoreCollection,
-} from "../../firebase/firestore";
+import { useCallback, useMemo, useState } from "react";
+import { CheckSquare, Pencil, Pin, PinOff, Plus, Search, Square, StickyNote, Trash2, X } from "lucide-react";
+import GlassModal from "../../components/common/GlassModal";
+import { deleteItemFromFirestore, saveItemToFirestore } from "../../firebase/firestore";
+import { useMoneyCollection as useCollection } from "../../services/moneyStore";
+import useOpenCreateForm from "../../hooks/useOpenCreateForm";
+import "../../styles/Notes.css";
 
 const QUICK_NOTES_COLLECTION = "quickNotes";
 
-const emptyForm = {
-  title: "",
-  content: "",
-};
+const NOTE_COLORS = [
+  { id: "none", label: "Default", value: "rgba(255,255,255,0.06)" },
+  { id: "red", label: "Red", value: "#7f1d1d" },
+  { id: "blue", label: "Blue", value: "#1e3a8a" },
+  { id: "green", label: "Green", value: "#14532d" },
+  { id: "yellow", label: "Yellow", value: "#713f12" },
+  { id: "purple", label: "Purple", value: "#581c87" },
+  { id: "pink", label: "Pink", value: "#831843" },
+];
 
-function QuickNotes() {
-  const [notes, setNotes] = useState([]);
-  const [loading, setLoading] = useState(true);
+const colorValue = (id) => (NOTE_COLORS.find((c) => c.id === id) || NOTE_COLORS[0]).value;
+const newItemId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+const emptyForm = () => ({ title: "", content: "", color: "none", checklist: [] });
 
-  const [showForm, setShowForm] =
-    useState(false);
+function NoteCard({ note, onSave, onEdit, onRemove }) {
+  const list = note.checklist || [];
+  const doneCount = list.filter((i) => i.done).length;
+  return (
+    <article className="note-card" style={{ "--note": colorValue(note.color) }}>
+      <header>
+        <h3>{note.title}</h3>
+        <button
+          type="button"
+          className={`note-icon ${note.pinned ? "is-on" : ""}`}
+          aria-label={note.pinned ? "Unpin note" : "Pin note"}
+          title={note.pinned ? "Unpin" : "Pin to top"}
+          onClick={() => onSave({ ...note, pinned: !note.pinned })}
+        >
+          {note.pinned ? <PinOff size={15} /> : <Pin size={15} />}
+        </button>
+      </header>
+      {note.content && <p className="note-text">{note.content}</p>}
+      {list.length > 0 && (
+        <>
+          <ul className="note-checklist">
+            {list.map((item) => (
+              <li key={item.id}>
+                <button type="button" className={`note-tick ${item.done ? "is-on" : ""}`} aria-pressed={item.done === true} onClick={() => onSave({ ...note, checklist: list.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)) })}>
+                  {item.done ? <CheckSquare size={16} /> : <Square size={16} />}
+                  <span>{item.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <small className="note-count">
+            {doneCount}/{list.length} done
+          </small>
+        </>
+      )}
+      <footer>
+        <small>{note.updatedAt ? new Date(note.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : ""}</small>
+        <div>
+          <button type="button" className="note-icon" aria-label={`Edit ${note.title}`} onClick={() => onEdit(note)}>
+            <Pencil size={15} />
+          </button>
+          <button type="button" className="note-icon note-delete" aria-label={`Delete ${note.title}`} onClick={() => onRemove(note)}>
+            <Trash2 size={15} />
+          </button>
+        </div>
+      </footer>
+    </article>
+  );
+}
 
-  const [editingNote, setEditingNote] =
-    useState(null);
 
-  const [form, setForm] =
-    useState(emptyForm);
+export default function QuickNotes() {
+  const [notes, loading] = useCollection(QUICK_NOTES_COLLECTION);
+  const [form, setForm] = useState(null);
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
 
-  const [search, setSearch] =
-    useState("");
+  const openNew = useCallback(() => setForm(emptyForm()), []);
+  useOpenCreateForm(openNew);
 
-  /* =========================================================
-     LOAD FIRESTORE DATA
-  ========================================================= */
+  const shown = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return notes
+      .filter((note) => {
+        if (!query) return true;
+        const text = [note.title, note.content, ...(note.checklist || []).map((i) => i.text)].join(" ").toLowerCase();
+        return text.includes(query);
+      })
+      .sort((a, b) => Number(b.pinned === true) - Number(a.pinned === true) || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+  }, [notes, search]);
 
-  useEffect(() => {
-    let mounted = true;
-    let unsubscribe = null;
+  const pinned = shown.filter((n) => n.pinned);
+  const others = shown.filter((n) => !n.pinned);
 
-    async function loadNotes() {
-      try {
-        const cloudNotes =
-          await getItemsFromFirestore(
-            QUICK_NOTES_COLLECTION
-          );
-
-        if (!mounted) return;
-
-        const normalizedNotes =
-          Array.isArray(cloudNotes)
-            ? cloudNotes
-                .filter(
-                  (item) =>
-                    item?.id !== undefined &&
-                    item?.id !== null
-                )
-                .map((item) => ({
-                  ...item,
-                  id: String(item.id),
-                }))
-            : [];
-
-        setNotes(normalizedNotes);
-
-        /* =====================================================
-           REAL-TIME FIRESTORE SYNC
-        ===================================================== */
-
-        unsubscribe =
-          subscribeToFirestoreCollection(
-            QUICK_NOTES_COLLECTION,
-            (cloudItems) => {
-              if (!mounted) return;
-
-              const normalizedItems =
-                Array.isArray(cloudItems)
-                  ? cloudItems
-                      .filter(
-                        (item) =>
-                          item?.id !== undefined &&
-                          item?.id !== null
-                      )
-                      .map((item) => ({
-                        ...item,
-                        id: String(item.id),
-                      }))
-                  : [];
-
-              setNotes(normalizedItems);
-            },
-            (error) => {
-              console.error(
-                "Quick Notes real-time sync error:",
-                error
-              );
-            }
-          );
-      } catch (error) {
-        console.error(
-          "Failed to load Quick Notes:",
-          error
-        );
-
-        if (mounted) {
-          setNotes([]);
-        }
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadNotes();
-
-    return () => {
-      mounted = false;
-
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
-  }, []);
-
-  /* =========================================================
-     ADD FORM
-  ========================================================= */
-
-  function openAddForm() {
-    setEditingNote(null);
-
-    setForm({
-      title: "",
-      content: "",
-    });
-
-    setShowForm(true);
-  }
-
-  /* =========================================================
-     EDIT FORM
-  ========================================================= */
-
-  function openEditForm(note) {
-    setEditingNote(note);
-
-    setForm({
-      title: note.title || "",
-      content: note.content || "",
-    });
-
-    setShowForm(true);
-  }
-
-  /* =========================================================
-     CLOSE FORM
-  ========================================================= */
-
-  function closeForm() {
-    setShowForm(false);
-    setEditingNote(null);
-
-    setForm({
-      title: "",
-      content: "",
-    });
-  }
-
-  /* =========================================================
-     SAVE NOTE
-  ========================================================= */
-
-  async function persistNote(
-    updatedNotes,
-    changedNote
-  ) {
-    setNotes(updatedNotes);
-
+  async function save(note) {
+    setError("");
     try {
-      await saveItemToFirestore(
-        QUICK_NOTES_COLLECTION,
-        String(changedNote.id),
-        {
-          ...changedNote,
-          id: String(changedNote.id),
-        }
-      );
-
+      const id = String(note.id || Date.now());
+      await saveItemToFirestore(QUICK_NOTES_COLLECTION, id, { ...note, id, updatedAt: new Date().toISOString() });
       return true;
-    } catch (error) {
-      console.error(
-        "Failed to save Quick Note:",
-        error
-      );
-
-      alert(
-        "Failed to save note. Please try again."
-      );
-
+    } catch (err) {
+      setError(err.message || "Could not save the note.");
       return false;
     }
   }
 
-  /* =========================================================
-     SUBMIT
-  ========================================================= */
-
   async function handleSubmit(event) {
     event.preventDefault();
-
-    if (
-      !form.title.trim() &&
-      !form.content.trim()
-    ) {
+    const checklist = (form.checklist || []).map((i) => ({ ...i, text: i.text.trim() })).filter((i) => i.text);
+    if (!form.title.trim() && !form.content.trim() && !checklist.length) {
+      setError("Write something first.");
       return;
     }
-
-    const now =
-      new Date().toISOString();
-
-    /* =======================================================
-       EDIT EXISTING NOTE
-    ======================================================= */
-
-    if (editingNote) {
-      const updatedNote = {
-        ...editingNote,
-
-        id: String(editingNote.id),
-
-        title:
-          form.title.trim() ||
-          "Untitled Note",
-
-        content:
-          form.content.trim(),
-
-        updatedAt: now,
-      };
-
-      const updatedNotes =
-        notes.map((item) =>
-          String(item.id) ===
-          String(editingNote.id)
-            ? updatedNote
-            : item
-        );
-
-      const success =
-        await persistNote(
-          updatedNotes,
-          updatedNote
-        );
-
-      if (success) {
-        closeForm();
-      }
-
-      return;
-    }
-
-    /* =======================================================
-       CREATE NEW NOTE
-    ======================================================= */
-
-    const newNote = {
-      id: String(Date.now()),
-
-      title:
-        form.title.trim() ||
-        "Untitled Note",
-
-      content:
-        form.content.trim(),
-
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    const updatedNotes = [
-      newNote,
-      ...notes,
-    ];
-
-    const success =
-      await persistNote(
-        updatedNotes,
-        newNote
-      );
-
-    if (success) {
-      closeForm();
-    }
+    const ok = await save({
+      ...form,
+      title: form.title.trim() || "Untitled Note",
+      content: form.content.trim(),
+      checklist,
+      createdAt: form.createdAt || new Date().toISOString(),
+    });
+    if (ok) setForm(null);
   }
 
-  /* =========================================================
-     DELETE NOTE
-  ========================================================= */
-
-  async function deleteNote(note) {
-    const confirmed =
-      window.confirm(
-        `Delete "${note.title}"?`
-      );
-
-    if (!confirmed) {
-      return;
-    }
-
+  async function remove(note) {
+    if (!window.confirm(`Delete "${note.title}"?`)) return;
     try {
-      await deleteItemFromFirestore(
-        QUICK_NOTES_COLLECTION,
-        String(note.id)
-      );
-
-      setNotes((previous) =>
-        previous.filter(
-          (item) =>
-            String(item.id) !==
-            String(note.id)
-        )
-      );
-    } catch (error) {
-      console.error(
-        "Failed to delete Quick Note:",
-        error
-      );
-
-      alert(
-        "Failed to delete note. Please try again."
-      );
+      await deleteItemFromFirestore(QUICK_NOTES_COLLECTION, String(note.id));
+    } catch (err) {
+      setError(err.message || "Could not delete the note.");
     }
   }
 
-  /* =========================================================
-     SEARCH
-  ========================================================= */
+  const edit = (note) => setForm({ ...emptyForm(), ...note, checklist: [...(note.checklist || [])] });
 
-  const filteredNotes =
-    useMemo(() => {
-      const query =
-        search
-          .trim()
-          .toLowerCase();
-
-      if (!query) {
-        return notes;
-      }
-
-      return notes.filter(
-        (note) =>
-          String(
-            note.title || ""
-          )
-            .toLowerCase()
-            .includes(query) ||
-
-          String(
-            note.content || ""
-          )
-            .toLowerCase()
-            .includes(query)
-      );
-    }, [notes, search]);
-
-  /* =========================================================
-     LOADING
-  ========================================================= */
-
-  if (loading) {
-    return (
-      <div className="module-page">
-        <h1>
-          📝 Quick Notes
-        </h1>
-
-        <p>
-          Loading notes...
-        </p>
-      </div>
-    );
-  }
-
-  /* =========================================================
-     UI
-  ========================================================= */
+  const setItem = (itemId, patch) =>
+    setForm((f) => ({ ...f, checklist: f.checklist.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) }));
 
   return (
-    <div className="module-page">
-
-      {/* =====================================================
-          HEADER
-      ===================================================== */}
-
+    <div className="module-page notes-page">
       <div className="page-header">
-
         <div>
-
-          <h1>
-            📝 Quick Notes
-          </h1>
-
-          <p>
-            Save useful information without
-            turning it into a task.
-          </p>
-
+          <h1>📝 Quick Notes</h1>
+          <p>Pin important notes, colour them, and keep small checklists.</p>
         </div>
-
-        <button
-          type="button"
-          className="add-topic-button"
-          onClick={openAddForm}
-        >
-          <Plus size={18} />
-          New Note
+        <button type="button" className="add-topic-button" onClick={() => setForm({ ...emptyForm() })}>
+          <Plus size={18} /> New Note
         </button>
-
       </div>
 
-      {/* =====================================================
-          NOTE COUNT
-      ===================================================== */}
+      <label className="notes-search">
+        <Search size={18} aria-hidden="true" />
+        <input type="text" placeholder="Search notes…" aria-label="Search notes" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <span>{shown.length} of {notes.length}</span>
+      </label>
 
-      <section className="stat-grid">
+      {error && !form && <p className="money-error" role="alert">{error}</p>}
+      {loading && <p role="status">Loading notes…</p>}
 
-        <div className="stat-card">
-
-          <StickyNote size={25} />
-
-          <span>
-            Total Notes
-          </span>
-
-          <strong>
-            {notes.length}
-          </strong>
-
+      {!loading && notes.length === 0 && (
+        <div className="notes-empty">
+          <StickyNote size={34} />
+          <p>No notes yet.</p>
+          <button type="button" className="add-topic-button" onClick={() => setForm({ ...emptyForm() })}>
+            <Plus size={16} /> Write your first note
+          </button>
         </div>
+      )}
+      {!loading && notes.length > 0 && shown.length === 0 && <p className="notes-none">No notes match your search.</p>}
 
-        <div className="stat-card">
-
-          <StickyNote size={25} />
-
-          <span>
-            Showing
-          </span>
-
-          <strong>
-            {filteredNotes.length}
-          </strong>
-
-        </div>
-
-      </section>
-
-      {/* =====================================================
-          SEARCH
-      ===================================================== */}
-
-      <section
-        className="section-card"
-        style={{
-          marginTop: 20,
-        }}
-      >
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-
-          <Search size={20} />
-
-          <input
-            type="text"
-            placeholder="Search notes..."
-            value={search}
-            onChange={(event) =>
-              setSearch(
-                event.target.value
-              )
-            }
-            style={{
-              flex: 1,
-            }}
-          />
-
-        </div>
-
-      </section>
-
-      {/* =====================================================
-          ADD / EDIT FORM
-      ===================================================== */}
-
-      {showForm && (
-
-        <Modal
-          isOpen={showForm}
-          onClose={closeForm}
-          showCloseButton={false}
-          className="quick-notes-form-modal"
-        >
-          <section
-            className="module-form-card"
-            style={{
-              marginTop: 0,
-            }}
-          >
-
-          <div className="add-topic-header">
-
-            <h2>
-              {editingNote
-                ? "Edit Note"
-                : "New Note"}
-            </h2>
-
-            <button
-              type="button"
-              className="close-button"
-              onClick={closeForm}
-            >
-              <X size={20} />
-            </button>
-
+      {pinned.length > 0 && (
+        <>
+          <h2 className="notes-heading">
+            <Pin size={15} /> Pinned
+          </h2>
+          <div className="notes-grid">
+            {pinned.map((note) => (
+              <NoteCard key={note.id} note={note} onSave={save} onEdit={edit} onRemove={remove} />
+            ))}
           </div>
-
-          <form
-            className="grid-form"
-            onSubmit={handleSubmit}
-          >
-
-            {/* TITLE */}
-
-            <div className="form-group">
-
-              <label>
-                Title
-              </label>
-
-              <input
-                type="text"
-                placeholder="Example: Spring interview notes"
-                value={form.title}
-                onChange={(event) =>
-                  setForm({
-                    ...form,
-                    title:
-                      event.target.value,
-                  })
-                }
-              />
-
-            </div>
-
-            {/* CONTENT */}
-
-            <div className="form-group">
-
-              <label>
-                Note
-              </label>
-
-              <textarea
-                rows="7"
-                placeholder="Write your note here..."
-                value={form.content}
-                onChange={(event) =>
-                  setForm({
-                    ...form,
-                    content:
-                      event.target.value,
-                  })
-                }
-              />
-
-            </div>
-
-            <button
-              type="submit"
-              className="save-topic-button"
-            >
-              {editingNote
-                ? "Save Changes"
-                : "Save Note"}
-            </button>
-
-          </form>
-          </section>
-        </Modal>
-
+        </>
+      )}
+      {others.length > 0 && (
+        <>
+          {pinned.length > 0 && <h2 className="notes-heading">Others</h2>}
+          <div className="notes-grid">
+            {others.map((note) => (
+              <NoteCard key={note.id} note={note} onSave={save} onEdit={edit} onRemove={remove} />
+            ))}
+          </div>
+        </>
       )}
 
-      {/* =====================================================
-          NOTES
-      ===================================================== */}
-
-      <section
-        className="learning-section"
-        style={{
-          marginTop: 20,
-        }}
-      >
-
-        <div className="topic-header">
-
-          <div>
-
-            <h2>
-              Your Notes
-            </h2>
-
-            <p>
-              Synced with your Taskbar account.
-            </p>
-
+      {form && (
+        <GlassModal title={form.id ? "Edit note" : "New note"} onClose={() => { setForm(null); setError(""); }} onSubmit={handleSubmit} error={error} submitLabel={form.id ? "Save changes" : "Save note"}>
+          <div className="money-field">
+            <label htmlFor="note-title">Title</label>
+            <input id="note-title" autoFocus maxLength={120} placeholder="Example: Spring interview notes" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          </div>
+          <div className="money-field">
+            <label htmlFor="note-content">Note</label>
+            <textarea id="note-content" rows={5} placeholder="Write your note here…" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
           </div>
 
-        </div>
-
-        <div className="topic-list">
-
-          {filteredNotes.map(
-            (note) => (
-
-              <div
-                className="topic-row"
-                key={note.id}
-                style={{
-                  alignItems:
-                    "flex-start",
-                }}
-              >
-
-                <div
-                  className="topic-information"
-                  style={{
-                    flex: 1,
-                  }}
-                >
-
-                  <strong>
-                    {note.title}
-                  </strong>
-
-                  <span
-                    style={{
-                      whiteSpace:
-                        "pre-wrap",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {note.content ||
-                      "No content"}
-                  </span>
-
-                </div>
-
-                <div className="topic-actions">
-
-                  {/* EDIT */}
-
-                  <button
-                    type="button"
-                    className="edit-button"
-                    title="Edit note"
-                    onClick={() =>
-                      openEditForm(note)
-                    }
-                  >
-                    <Pencil
-                      size={17}
-                    />
-                  </button>
-
-                  {/* DELETE */}
-
-                  <button
-                    type="button"
-                    className="delete-button"
-                    title="Delete note"
-                    onClick={() =>
-                      deleteNote(note)
-                    }
-                  >
-                    <Trash2
-                      size={17}
-                    />
-                  </button>
-
-                </div>
-
+          <fieldset className="note-form-list">
+            <legend>Checklist (optional)</legend>
+            {form.checklist.map((item, index) => (
+              <div key={item.id} className="note-form-item">
+                <input type="checkbox" checked={item.done === true} aria-label={`Item ${index + 1} done`} onChange={(e) => setItem(item.id, { done: e.target.checked })} />
+                <input value={item.text} maxLength={120} placeholder={`Item ${index + 1}`} aria-label={`Item ${index + 1}`} onChange={(e) => setItem(item.id, { text: e.target.value })} />
+                <button type="button" className="note-icon" aria-label={`Remove item ${index + 1}`} onClick={() => setForm({ ...form, checklist: form.checklist.filter((i) => i.id !== item.id) })}>
+                  <X size={14} />
+                </button>
               </div>
+            ))}
+            <button type="button" className="secondary-button note-add-item" onClick={() => setForm({ ...form, checklist: [...form.checklist, { id: newItemId(), text: "", done: false }] })}>
+              + Add item
+            </button>
+          </fieldset>
 
-            )
-          )}
-
-          {filteredNotes.length ===
-            0 && (
-
-            <p className="empty-topics">
-
-              {search.trim()
-                ? "No notes match your search."
-                : "No notes yet. Create your first note."}
-
-            </p>
-
-          )}
-
-        </div>
-
-      </section>
-
+          <div className="note-colors" role="radiogroup" aria-label="Note colour">
+            {NOTE_COLORS.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                role="radio"
+                aria-checked={form.color === c.id}
+                aria-label={c.label}
+                title={c.label}
+                className={form.color === c.id ? "is-on" : ""}
+                style={{ "--swatch": c.value }}
+                onClick={() => setForm((f) => ({ ...f, color: c.id }))}
+              />
+            ))}
+            <label className="note-pin-toggle">
+              <input type="checkbox" checked={form.pinned === true} onChange={(e) => { const pinned = e.target.checked; setForm((f) => ({ ...f, pinned })); }} /> Pin to top
+            </label>
+          </div>
+        </GlassModal>
+      )}
     </div>
   );
 }
-
-export default QuickNotes;

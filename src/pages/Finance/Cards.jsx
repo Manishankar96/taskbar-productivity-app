@@ -23,7 +23,7 @@ import {
 import { enableCardReminders, syncCardReminders } from "../../services/cardReminders";
 import { formatCurrency, formatDisplayDate, getTodayLocalDateKey } from "../../utils/calculations";
 import "../../styles/Money.css";
-import MoneyModal from "../../components/money/MoneyModal";
+import MoneyModal from "../../components/common/GlassModal";
 
 const emptyCard = {
   name: "",

@@ -564,7 +564,11 @@ html body .normal-route-active > .main-content {
 }
 
 /* Header search button */
-html body .taskbar-header-search {
+html body .taskbar-header .taskbar-header-search {
+  flex: none !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
   display: grid;
   place-items: center;
   width: 42px;
@@ -579,7 +583,7 @@ html body .taskbar-header-search {
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-html body .taskbar-header-search:hover {
+html body .taskbar-header .taskbar-header-search:hover {
   background: rgba(226, 35, 26, 0.18);
   border-color: rgba(226, 35, 26, 0.5);
 }
@@ -716,4 +720,10 @@ html body .cmdk-input input {
   .cmdk-foot {
     display: none;
   }
+}
+
+html body .taskbar-header .taskbar-header-search svg {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px;
 }
