@@ -1,3 +1,4 @@
+import "../../styles/MobileFixes.css";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -2839,11 +2840,11 @@ function Reports() {
 
             {historyViewMode === "category" ? (
               <>
-                <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:"12px",marginTop:"24px"}}>
+                <div className="tb-history-categories" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:"12px",marginTop:"24px"}}>
                   {HISTORY_CATEGORIES.map(category=>{
                     const count=historyItemsByCategory[category]?.length||0;
                     const active=selectedHistoryCategory===category;
-                    return <button key={category} type="button" onClick={()=>setSelectedHistoryCategory(category)} style={{minHeight:"105px",padding:"16px",borderRadius:"16px",border:active?"1px solid #2563eb":"1px solid rgba(148,163,184,.35)",background:active?"rgba(37,99,235,.18)":"rgba(255,255,255,.03)",color:"#fff",textAlign:"left",cursor:"pointer",boxShadow:active?"0 8px 25px rgba(37,99,235,.18)":"none"}}>
+                    return <button className="tb-history-category" aria-pressed={active} key={category} type="button" onClick={()=>setSelectedHistoryCategory(category)} style={{minHeight:"105px",padding:"16px",borderRadius:"16px",border:active?"1px solid #2563eb":"1px solid rgba(148,163,184,.35)",background:active?"rgba(37,99,235,.18)":"rgba(255,255,255,.03)",color:"#fff",textAlign:"left",cursor:"pointer",boxShadow:active?"0 8px 25px rgba(37,99,235,.18)":"none"}}>
                       <div style={{fontSize:"25px"}}>{getHistoryCategoryIcon(category)}</div>
                       <div style={{marginTop:"8px",fontWeight:800}}>{category}</div>
                       <div style={{marginTop:"4px",color:"#94a3b8",fontSize:"13px"}}>{count} completed</div>
@@ -2852,11 +2853,11 @@ function Reports() {
                 </div>
 
                 {selectedHistoryItems.length === 0 ? <div className="empty-state" style={{marginTop:"24px"}}><div style={{fontSize:"42px"}}>{getHistoryCategoryIcon(selectedHistoryCategory)}</div><h3>No {selectedHistoryCategory} history</h3><p>Completed items will appear here automatically.</p></div> :
-                  <div style={{display:"grid",gridTemplateColumns:"minmax(0,1.6fr) minmax(260px,.8fr)",gap:"20px",marginTop:"24px"}}>
+                  <div className="tb-history-content" style={{display:"grid",gridTemplateColumns:"minmax(0,1.6fr) minmax(260px,.8fr)",gap:"20px",marginTop:"24px"}}>
                     <div style={{display:"grid",gap:"12px"}}>
                       {selectedHistoryItems.map(item=>{
                         const date=getHistoryCompletedDate(item), details=getHistoryDetails(item,selectedHistoryCategory);
-                        return <article key={`${selectedHistoryCategory}-${item.id}`} style={{padding:"18px",borderRadius:"16px",border:"1px solid rgba(148,163,184,.25)",background:"rgba(255,255,255,.035)"}}>
+                        return <article className="tb-history-entry" key={`${selectedHistoryCategory}-${item.id}`} style={{padding:"18px",borderRadius:"16px",border:"1px solid rgba(148,163,184,.25)",background:"rgba(255,255,255,.035)"}}>
                           <div style={{display:"flex",justifyContent:"space-between",gap:"14px"}}>
                             <div><strong style={{fontSize:"17px"}}>{getHistoryCategoryIcon(selectedHistoryCategory)} {getHistoryTitle(item,selectedHistoryCategory)}</strong><div style={{marginTop:"8px",color:"#94a3b8",fontSize:"13px"}}>{getHistorySubtitle(item,selectedHistoryCategory)}</div>
                               <div style={{display:"flex",flexWrap:"wrap",gap:"8px",marginTop:"12px"}}><span style={{padding:"5px 9px",borderRadius:"999px",background:"rgba(34,197,94,.12)",color:"#86efac",fontSize:"12px",fontWeight:700}}>✓ Completed</span>{date&&<span style={{padding:"5px 9px",borderRadius:"999px",background:"rgba(255,255,255,.06)",color:"#cbd5e1",fontSize:"12px"}}>📅 {date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</span>}{date&&<span style={{padding:"5px 9px",borderRadius:"999px",background:"rgba(255,255,255,.06)",color:"#cbd5e1",fontSize:"12px"}}>🕐 {formatHistoryTime(item)}</span>}</div>

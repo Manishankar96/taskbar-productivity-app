@@ -1,9 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import { Link } from "react-router-dom";
+
+import useCreativeData from "../hooks/useCreativeData";
 
 import TodayPlanner from "../components/planner/TodayPlanner";
 import FocusMode from "../components/planner/FocusMode";
 import CalendarView from "../components/calendar/CalendarView";
+
 import {
   BookOpen,
   CalendarDays,
@@ -65,9 +73,16 @@ const SAVED_JOBS_COLLECTION = "savedJobs";
 const INTERVIEWS_COLLECTION = "interviews";
 const REMINDERS_COLLECTION = "reminders";
 
-
 function Home() {
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const {
+    events: creativeEvents,
+    error: creativeError,
+    loading: creativeLoading,
+  } = useCreativeData();
+
+  const [currentTime, setCurrentTime] = useState(
+    () => new Date()
+  );
 
   const [loading, setLoading] = useState(true);
 
@@ -79,8 +94,8 @@ function Home() {
   const [assessments, setAssessments] = useState([]);
   const [profile, setProfile] = useState(null);
   const [reminders, setReminders] = useState([]);
+  const [centralTasks, setCentralTasks] = useState([]);
   const [globalSearch, setGlobalSearch] = useState("");
-
 
   /* =====================================================
      CLOCK
@@ -94,12 +109,13 @@ function Home() {
     return () => clearInterval(timer);
   }, []);
 
-
   /* =====================================================
-     LOAD ALL DASHBOARD DATA
+     LOAD DASHBOARD DATA
   ===================================================== */
 
   useEffect(() => {
+    let active = true;
+
     async function loadAll() {
       try {
         const [
@@ -120,22 +136,20 @@ function Home() {
           getItemsFromFirestore(PROFILE_COLLECTION),
         ]);
 
+        if (!active) {
+          return;
+        }
+
         setTopics(
-          Array.isArray(topicsData)
-            ? topicsData
-            : []
+          Array.isArray(topicsData) ? topicsData : []
         );
 
         setGoals(
-          Array.isArray(goalsData)
-            ? goalsData
-            : []
+          Array.isArray(goalsData) ? goalsData : []
         );
 
         setWater(
-          Array.isArray(waterData)
-            ? waterData
-            : []
+          Array.isArray(waterData) ? waterData : []
         );
 
         setStudySessions(
@@ -167,32 +181,44 @@ function Home() {
           error
         );
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     loadAll();
 
-    const unsubscribers = [
+    const subscriptions = [
       [TOPICS_COLLECTION, setTopics],
       [GOALS_COLLECTION, setGoals],
       [WATER_COLLECTION, setWater],
       [STUDY_SESSIONS_COLLECTION, setStudySessions],
       [ACTIVITIES_COLLECTION, setActivities],
       [ASSESSMENTS_COLLECTION, setAssessments],
-    ].map(([collection, setter]) =>
-      subscribeToFirestoreCollection(
-        collection,
-        (items) => setter(Array.isArray(items) ? items : []),
-        (error) =>
-          console.error(
-            `Home real-time sync error (${collection}):`,
-            error
-          )
-      )
+    ];
+
+    const unsubscribers = subscriptions.map(
+      ([collectionName, setter]) =>
+        subscribeToFirestoreCollection(
+          collectionName,
+          (items) => {
+            if (active) {
+              setter(Array.isArray(items) ? items : []);
+            }
+          },
+          (error) => {
+            console.error(
+              `Home real-time sync error (${collectionName}):`,
+              error
+            );
+          }
+        )
     );
 
     return () => {
+      active = false;
+
       unsubscribers.forEach((unsubscribe) => {
         if (typeof unsubscribe === "function") {
           unsubscribe();
@@ -201,9 +227,8 @@ function Home() {
     };
   }, []);
 
-
   /* =====================================================
-     LOAD REMINDERS FOR DAILY PLANNER
+     LOAD REMINDERS
   ===================================================== */
 
   useEffect(() => {
@@ -211,40 +236,55 @@ function Home() {
 
     async function loadReminders() {
       try {
-        const data = await getItemsFromFirestore(REMINDERS_COLLECTION);
+        const items = await getItemsFromFirestore(
+          REMINDERS_COLLECTION
+        );
+
         if (active) {
-          setReminders(Array.isArray(data) ? data : []);
+          setReminders(
+            Array.isArray(items) ? items : []
+          );
         }
       } catch (error) {
-        console.error("Failed to load reminders for Daily Planner:", error);
-        if (active) setReminders([]);
+        console.error(
+          "Failed to load reminders for Daily Planner:",
+          error
+        );
+
+        if (active) {
+          setReminders([]);
+        }
       }
     }
 
     loadReminders();
 
     const refresh = () => loadReminders();
-    window.addEventListener("taskbarRemindersUpdated", refresh);
+
+    window.addEventListener(
+      "taskbarRemindersUpdated",
+      refresh
+    );
+
     window.addEventListener("storage", refresh);
 
     return () => {
       active = false;
-      window.removeEventListener("taskbarRemindersUpdated", refresh);
+
+      window.removeEventListener(
+        "taskbarRemindersUpdated",
+        refresh
+      );
+
       window.removeEventListener("storage", refresh);
     };
   }, []);
 
-
   /* =====================================================
-     TODAY
+     DATE, TIME, AND GREETING
   ===================================================== */
 
   const today = getTodayLocalDateKey();
-
-
-  /* =====================================================
-     DATE
-  ===================================================== */
 
   const date = currentTime.toLocaleDateString(
     "en-IN",
@@ -256,11 +296,6 @@ function Home() {
     }
   );
 
-
-  /* =====================================================
-     TIME
-  ===================================================== */
-
   const time = currentTime.toLocaleTimeString(
     "en-IN",
     {
@@ -269,11 +304,6 @@ function Home() {
       second: "2-digit",
     }
   );
-
-
-  /* =====================================================
-     GREETING
-  ===================================================== */
 
   const greeting = useMemo(() => {
     const hour = currentTime.getHours();
@@ -289,35 +319,29 @@ function Home() {
     return "Good evening";
   }, [currentTime]);
 
-
   /* =====================================================
      LEARNING SUMMARY
   ===================================================== */
 
   const learningStats = useMemo(() => {
     const activeTopics = topics.filter(
-      (topic) =>
-        topic.status !== "future"
+      (topic) => topic.status !== "future"
     );
 
     const completed = activeTopics.filter(
-      (topic) =>
-        topic.status === "completed"
+      (topic) => topic.status === "completed"
     ).length;
 
     const inProgress = activeTopics.filter(
-      (topic) =>
-        topic.status === "in-progress"
+      (topic) => topic.status === "in-progress"
     ).length;
 
     const remaining = activeTopics.filter(
-      (topic) =>
-        topic.status === "remaining"
+      (topic) => topic.status === "remaining"
     ).length;
 
     const future = topics.filter(
-      (topic) =>
-        topic.status === "future"
+      (topic) => topic.status === "future"
     ).length;
 
     return {
@@ -326,30 +350,27 @@ function Home() {
       inProgress,
       remaining,
       future,
-      progress:
-        calculatePercentage(
-          completed,
-          activeTopics.length
-        ),
+      progress: calculatePercentage(
+        completed,
+        activeTopics.length
+      ),
     };
   }, [topics]);
 
-
   /* =====================================================
-     STREAK
+     ACTIVITY STREAK
   ===================================================== */
 
   const streak = useMemo(() => {
     const dateSet = new Set();
 
-    const addDate = (value) => {
-      if (!value) return;
+    function addDate(value) {
+      if (!value) {
+        return;
+      }
 
       const raw = String(value);
-
-      const match = raw.match(
-        /^(\d{4}-\d{2}-\d{2})/
-      );
+      const match = raw.match(/^(\d{4}-\d{2}-\d{2})/);
 
       if (match) {
         dateSet.add(match[1]);
@@ -360,32 +381,25 @@ function Home() {
 
       if (!Number.isNaN(parsed.getTime())) {
         const year = parsed.getFullYear();
+
         const month = String(
           parsed.getMonth() + 1
         ).padStart(2, "0");
+
         const day = String(
           parsed.getDate()
         ).padStart(2, "0");
 
-        dateSet.add(
-          `${year}-${month}-${day}`
-        );
+        dateSet.add(`${year}-${month}-${day}`);
       }
-    };
+    }
 
-
-    // Learning
     topics.forEach((topic) => {
       if (topic.status === "completed") {
-        addDate(
-          topic.completedAt ||
-          topic.date
-        );
+        addDate(topic.completedAt || topic.date);
       }
     });
 
-
-    // Water
     water.forEach((record) => {
       if (
         record &&
@@ -399,15 +413,10 @@ function Home() {
           record.ml !== undefined
         )
       ) {
-        addDate(
-          record.date ||
-          record.id
-        );
+        addDate(record.date || record.id);
       }
     });
 
-
-    // Activities
     activities.forEach((activity) => {
       addDate(
         activity.date ||
@@ -416,8 +425,6 @@ function Home() {
       );
     });
 
-
-    // Assessments
     assessments.forEach((assessment) => {
       if (
         assessment.status === "completed" ||
@@ -431,29 +438,20 @@ function Home() {
       }
     });
 
-
-    // Study sessions
     studySessions.forEach((session) => {
-      const minutes =
-        Number(
-          session.duration ??
-          session.minutes ??
-          session.time ??
-          0
-        );
+      const minutes = Number(
+        session.duration ??
+        session.minutes ??
+        session.time ??
+        0
+      );
 
       if (minutes > 0) {
-        addDate(
-          session.date ||
-          session.createdAt
-        );
+        addDate(session.date || session.createdAt);
       }
     });
 
-
-    const dates =
-      Array.from(dateSet).sort();
-
+    const dates = Array.from(dateSet).sort();
 
     if (dates.length === 0) {
       return {
@@ -462,141 +460,77 @@ function Home() {
       };
     }
 
-
-    const toDate = (key) => {
-      const [
-        year,
-        month,
-        day,
-      ] = key
+    function toDate(key) {
+      const [year, month, day] = key
         .split("-")
         .map(Number);
 
-      return new Date(
-        year,
-        month - 1,
-        day
+      return new Date(year, month - 1, day);
+    }
+
+    function getDateKey(value) {
+      return (
+        `${value.getFullYear()}-` +
+        `${String(value.getMonth() + 1).padStart(2, "0")}-` +
+        String(value.getDate()).padStart(2, "0")
       );
-    };
+    }
 
-
-    const dayDiff = (a, b) => {
-      const ms =
-        toDate(b).getTime() -
-        toDate(a).getTime();
-
+    function dayDiff(a, b) {
       return Math.round(
-        ms / 86400000
+        (
+          toDate(b).getTime() -
+          toDate(a).getTime()
+        ) / 86400000
       );
-    };
-
+    }
 
     let best = 1;
     let run = 1;
 
-
-    for (
-      let i = 1;
-      i < dates.length;
-      i += 1
-    ) {
+    for (let index = 1; index < dates.length; index += 1) {
       if (
         dayDiff(
-          dates[i - 1],
-          dates[i]
+          dates[index - 1],
+          dates[index]
         ) === 1
       ) {
         run += 1;
-        best = Math.max(
-          best,
-          run
-        );
+        best = Math.max(best, run);
       } else {
         run = 1;
       }
     }
 
-
-    // Current streak is calendar-aware and fully automatic.
-    // A day counts only when there is real dashboard activity.
-    // There is no maximum streak length.
-    //
-    // Example:
-    // Day 1 -> activity = streak 1
-    // Day 2 -> activity = streak 2
-    // Day 3 -> no activity yet = still shows 2
-    // Day 3 -> activity = streak 3
-    // Day 4 -> no activity while Day 3 was active = still 3
-    // If an entire day is missed, the next active day starts at 1.
     let current = 0;
 
-    const todayDate = toDate(today);
-    const yesterdayDate = new Date(todayDate);
+    const yesterdayDate = toDate(today);
 
     yesterdayDate.setDate(
       yesterdayDate.getDate() - 1
     );
 
-    const getDateKey = (dateValue) =>
-      `${dateValue.getFullYear()}-${String(
-        dateValue.getMonth() + 1
-      ).padStart(2, "0")}-${String(
-        dateValue.getDate()
-      ).padStart(2, "0")}`;
+    const yesterdayKey = getDateKey(yesterdayDate);
 
-    const yesterdayKey = getDateKey(
-      yesterdayDate
-    );
-
-    // When today already has activity, count completed
-    // consecutive days including today.
     if (dateSet.has(today)) {
-      let cursorDate = toDate(today);
+      const cursor = toDate(today);
 
-      while (
-        dateSet.has(
-          getDateKey(cursorDate)
-        )
-      ) {
+      while (dateSet.has(getDateKey(cursor))) {
         current += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+    } else if (dateSet.has(yesterdayKey)) {
+      const cursor = toDate(yesterdayKey);
 
-        cursorDate.setDate(
-          cursorDate.getDate() - 1
-        );
+      while (dateSet.has(getDateKey(cursor))) {
+        current += 1;
+        cursor.setDate(cursor.getDate() - 1);
       }
     }
-
-    // Today is NOT counted until there is actual activity.
-    // If today has no activity yet, keep yesterday's consecutive
-    // streak alive temporarily. If yesterday was already missed,
-    // the streak is broken and current becomes 0.
-    else if (
-      dateSet.has(yesterdayKey)
-    ) {
-      let cursorDate =
-        toDate(yesterdayKey);
-
-      while (
-        dateSet.has(
-          getDateKey(cursorDate)
-        )
-      ) {
-        current += 1;
-
-        cursorDate.setDate(
-          cursorDate.getDate() - 1
-        );
-      }
-    }
-
-    best = Math.max(
-      best,
-      current
-    );
 
     return {
       current,
-      best,
+      best: Math.max(best, current),
     };
   }, [
     topics,
@@ -607,376 +541,213 @@ function Home() {
     today,
   ]);
 
-
-  /* =====================================================
-     SAVE STREAK
-  ===================================================== */
-
   useEffect(() => {
-    if (!loading) {
-      saveItemToFirestore(
-        STREAK_COLLECTION,
-        "streak",
-        {
-          id: "streak",
-          current: streak.current,
-          best: streak.best,
-        }
-      ).catch((error) => {
-        console.error(
-          "Failed to persist streak:",
-          error
-        );
-      });
+    if (loading) {
+      return;
     }
-  }, [
-    streak,
-    loading,
-  ]);
 
+    saveItemToFirestore(
+      STREAK_COLLECTION,
+      "streak",
+      {
+        id: "streak",
+        current: streak.current,
+        best: streak.best,
+      }
+    ).catch((error) => {
+      console.error(
+        "Failed to persist streak:",
+        error
+      );
+    });
+  }, [streak, loading]);
 
   /* =====================================================
      STUDY TIME TODAY
-
-     IMPORTANT:
-     Study Time comes ONLY from Study Sessions.
-
   ===================================================== */
 
   const studyMinutesToday = useMemo(() => {
-    const todaySessions =
-      studySessions.filter(
-        (session) =>
-          session?.date === today
+    return studySessions
+      .filter(
+        (session) => session?.date === today
+      )
+      .reduce((total, session) => {
+        const minutes = Number(
+          session?.duration ??
+          session?.minutes ??
+          session?.time ??
+          0
+        );
+
+        return (
+          total +
+          (
+            Number.isFinite(minutes)
+              ? Math.max(0, minutes)
+              : 0
+          )
+        );
+      }, 0);
+  }, [studySessions, today]);
+
+  /* =====================================================
+     WATER SUMMARY
+  ===================================================== */
+
+  const todayWaterRecord = useMemo(() => {
+    return water.find(
+      (record) =>
+        record &&
+        (
+          record.id === today ||
+          record.date === today
+        ) &&
+        (
+          record.consumed !== undefined ||
+          record.consumedMl !== undefined
+        )
+    );
+  }, [water, today]);
+
+  const waterTarget = useMemo(() => {
+    if (
+      todayWaterRecord &&
+      Number(todayWaterRecord.target) > 0
+    ) {
+      return Number(todayWaterRecord.target);
+    }
+
+    return 2500;
+  }, [todayWaterRecord]);
+
+  const consumedToday = useMemo(() => {
+    if (todayWaterRecord) {
+      const consumed = Number(
+        todayWaterRecord.consumed ??
+        todayWaterRecord.consumedMl
       );
 
-    return todaySessions.reduce(
-      (total, session) => {
-        const minutes =
-          Number(
+      return Number.isFinite(consumed)
+        ? Math.max(0, consumed)
+        : 0;
+    }
+
+    return water
+      .filter((record) => record?.date === today)
+      .reduce((total, record) => {
+        const amount = Number(
+          record?.amountMl ??
+          record?.amount ??
+          record?.water ??
+          record?.quantity ??
+          record?.ml ??
+          0
+        );
+
+        return (
+          total +
+          (
+            Number.isFinite(amount)
+              ? amount
+              : 0
+          )
+        );
+      }, 0);
+  }, [water, today, todayWaterRecord]);
+
+  const waterPercent = calculateWaterPercentage(
+    Math.max(0, consumedToday),
+    waterTarget
+  );
+
+  /* =====================================================
+     CURRENT GOAL
+  ===================================================== */
+
+  const currentGoal = useMemo(() => {
+    return goals
+      .filter((goal) => goal.status !== "completed")
+      .sort(
+        (a, b) =>
+          calculateDaysRemaining(a.targetDate) -
+          calculateDaysRemaining(b.targetDate)
+      )[0];
+  }, [goals]);
+
+  /* =====================================================
+     ASSESSMENTS AND ACTIVITIES
+  ===================================================== */
+
+  const upcomingAssessments = useMemo(() => {
+    return assessments
+      .filter(
+        (assessment) => assessment.status === "upcoming"
+      )
+      .sort((a, b) =>
+        (a.date || "").localeCompare(b.date || "")
+      )
+      .slice(0, 3);
+  }, [assessments]);
+
+  const todaysActivities = useMemo(() => {
+    return activities.filter(
+      (activity) => activity.date === today
+    );
+  }, [activities, today]);
+
+  const activityMinutesToday = sumBy(
+    todaysActivities,
+    "duration"
+  );
+
+  /* =====================================================
+     WEEKLY ANALYTICS
+  ===================================================== */
+
+  const weeklyChart = useMemo(() => {
+    const keys = getLastNLocalDateKeys(7);
+
+    return keys.map((key) => {
+      const studyMinutes = studySessions
+        .filter((session) => session?.date === key)
+        .reduce((total, session) => {
+          const minutes = Number(
             session?.duration ??
             session?.minutes ??
             session?.time ??
             0
           );
 
-        return (
-          total +
-          (
-            Number.isFinite(minutes)
-              ? Math.max(
-                  0,
-                  minutes
-                )
-              : 0
-          )
-        );
-      },
-      0
-    );
-  }, [
-    studySessions,
-    today,
-  ]);
-
-
-  /* =====================================================
-     WATER TODAY
-  ===================================================== */
-
-  const todayWaterRecord =
-    useMemo(() => {
-      return water.find(
-        (record) =>
-          record &&
-          (
-            record.id === today ||
-            record.date === today
-          ) &&
-          (
-            record.consumed !== undefined ||
-            record.consumedMl !== undefined
-          )
-      );
-    }, [
-      water,
-      today,
-    ]);
-
-
-  /* =====================================================
-     WATER TARGET
-  ===================================================== */
-
-  const waterTarget =
-    useMemo(() => {
-      if (
-        todayWaterRecord &&
-        Number(
-          todayWaterRecord.target
-        ) > 0
-      ) {
-        return Number(
-          todayWaterRecord.target
-        );
-      }
-
-      return 2500;
-    }, [
-      todayWaterRecord,
-    ]);
-
-
-  /* =====================================================
-     WATER CONSUMED
-  ===================================================== */
-
-  const consumedToday =
-    useMemo(() => {
-
-      if (todayWaterRecord) {
-        const consumed =
-          Number(
-            todayWaterRecord.consumed ??
-            todayWaterRecord.consumedMl
-          );
-
-        return Number.isFinite(
-          consumed
-        )
-          ? Math.max(
-              0,
-              consumed
-            )
-          : 0;
-      }
-
-
-      const todayRecords =
-        water.filter(
-          (record) =>
-            record?.date === today
-        );
-
-
-      return todayRecords.reduce(
-        (total, record) => {
-
-          const amount =
-            Number(
-              record?.amountMl ??
-              record?.amount ??
-              record?.water ??
-              record?.quantity ??
-              record?.ml ??
-              0
-            );
-
           return (
             total +
             (
-              Number.isFinite(
-                amount
-              )
-                ? amount
+              Number.isFinite(minutes)
+                ? Math.max(0, minutes)
                 : 0
             )
           );
-        },
-        0
-      );
+        }, 0);
 
-    }, [
-      water,
-      today,
-      todayWaterRecord,
-    ]);
-
-
-  /* =====================================================
-     WATER PERCENTAGE
-  ===================================================== */
-
-  const waterPercent =
-    calculateWaterPercentage(
-      Math.max(
-        0,
-        consumedToday
-      ),
-      waterTarget
-    );
-
-
-  /* =====================================================
-     CURRENT GOAL
-  ===================================================== */
-
-  const currentGoal =
-    useMemo(() => {
-
-      const active =
-        goals.filter(
-          (goal) =>
-            goal.status !==
-            "completed"
-        );
-
-      return [
-        ...active,
-      ].sort(
-        (a, b) =>
-          calculateDaysRemaining(
-            a.targetDate
-          ) -
-          calculateDaysRemaining(
-            b.targetDate
-          )
-      )[0];
-
-    }, [goals]);
-
-
-  /* =====================================================
-     UPCOMING ASSESSMENTS
-  ===================================================== */
-
-  const upcomingAssessments =
-    useMemo(
-      () =>
-        assessments
-          .filter(
-            (assessment) =>
-              assessment.status ===
-              "upcoming"
-          )
-          .sort(
-            (a, b) =>
-              (
-                a.date || ""
-              ).localeCompare(
-                b.date || ""
-              )
-          )
-          .slice(0, 3),
-      [assessments]
-    );
-
-
-  /* =====================================================
-     TODAY'S ACTIVITIES
-  ===================================================== */
-
-  const todaysActivities =
-    useMemo(
-      () =>
+      const activityMinutes = sumBy(
         activities.filter(
-          (activity) =>
-            activity.date === today
+          (activity) => activity.date === key
         ),
-      [
-        activities,
-        today,
-      ]
-    );
-
-
-  const activityMinutesToday =
-    sumBy(
-      todaysActivities,
-      "duration"
-    );
-
-
-  /* =====================================================
-     WEEKLY ANALYTICS
-  ===================================================== */
-
-  const weeklyChart =
-    useMemo(() => {
-
-      const keys =
-        getLastNLocalDateKeys(7);
-
-      return keys.map(
-        (key) => {
-
-          const dayStudySessions =
-            studySessions.filter(
-              (session) =>
-                session?.date === key
-            );
-
-          const studyMinutes =
-            dayStudySessions.reduce(
-              (total, session) => {
-
-                const minutes =
-                  Number(
-                    session?.duration ??
-                    session?.minutes ??
-                    session?.time ??
-                    0
-                  );
-
-                return (
-                  total +
-                  (
-                    Number.isFinite(
-                      minutes
-                    )
-                      ? Math.max(
-                          0,
-                          minutes
-                        )
-                      : 0
-                  )
-                );
-              },
-              0
-            );
-
-
-          return {
-            day:
-              getWeekdayLabel(
-                key
-              ),
-
-            studyTimeHrs:
-              Math.round(
-                (
-                  studyMinutes / 60
-                ) * 10
-              ) / 10,
-
-            activityHrs:
-              Math.round(
-                (
-                  sumBy(
-                    activities.filter(
-                      (activity) =>
-                        activity.date ===
-                        key
-                    ),
-                    "duration"
-                  ) / 60
-                ) * 10
-              ) / 10,
-          };
-        }
+        "duration"
       );
 
-    }, [
-      studySessions,
-      activities,
-    ]);
-
+      return {
+        day: getWeekdayLabel(key),
+        studyTimeHrs:
+          Math.round((studyMinutes / 60) * 10) / 10,
+        activityHrs:
+          Math.round((activityMinutes / 60) * 10) / 10,
+      };
+    });
+  }, [studySessions, activities, today]);
 
   /* =====================================================
-     SMART SUGGESTIONS
+     CENTRAL TASKS
   ===================================================== */
-
-  const [centralTasks, setCentralTasks] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -1004,56 +775,55 @@ function Home() {
         ]);
 
         const todayKey = getTodayLocalDateKey();
-
         const tasks = [];
 
-        /*
-         * Learning
-         * Same rule as Central To-Do:
-         * only topics with plannedDate become tasks.
-         */
-        (Array.isArray(topicsData) ? topicsData : []).forEach(
-          (topic) => {
-            if (!topic?.plannedDate) return;
-
-            tasks.push({
-              id: `learning-${topic.id}`,
-              title: topic.name || "Learning Topic",
-              date: topic.plannedDate,
-              completed: topic.status === "completed",
-              source: "Learning",
-            });
+        // Learning
+        (
+          Array.isArray(topicsData)
+            ? topicsData
+            : []
+        ).forEach((topic) => {
+          if (!topic?.plannedDate) {
+            return;
           }
-        );
 
-        /*
-         * Goals
-         * Same rule as Central To-Do:
-         * only goals with targetDate become tasks.
-         */
-        (Array.isArray(goalsData) ? goalsData : []).forEach(
-          (goal) => {
-            if (!goal?.targetDate) return;
+          tasks.push({
+            id: `learning-${topic.id}`,
+            title: topic.name || "Learning Topic",
+            date: topic.plannedDate,
+            completed: topic.status === "completed",
+            source: "Learning",
+          });
+        });
 
-            tasks.push({
-              id: `goal-${goal.id}`,
-              title: goal.title || goal.name || "Goal",
-              date: goal.targetDate,
-              completed: goal.status === "completed",
-              source: "Goals",
-            });
+        // Goals
+        (
+          Array.isArray(goalsData)
+            ? goalsData
+            : []
+        ).forEach((goal) => {
+          if (!goal?.targetDate) {
+            return;
           }
-        );
 
-        /*
-         * Assessments
-         * Same date/status model as Central To-Do.
-         */
-        (Array.isArray(assessmentsData)
-          ? assessmentsData
-          : []
+          tasks.push({
+            id: `goal-${goal.id}`,
+            title: goal.title || goal.name || "Goal",
+            date: goal.targetDate,
+            completed: goal.status === "completed",
+            source: "Goals",
+          });
+        });
+
+        // Assessments
+        (
+          Array.isArray(assessmentsData)
+            ? assessmentsData
+            : []
         ).forEach((assessment) => {
-          if (!assessment?.date) return;
+          if (!assessment?.date) {
+            return;
+          }
 
           tasks.push({
             id: `assessment-${assessment.id}`,
@@ -1068,78 +838,70 @@ function Home() {
           });
         });
 
-        /*
-         * Personal To-Do
-         */
-        (Array.isArray(todoData) ? todoData : []).forEach(
-          (task) => {
-            const date =
-              task.date ||
-              task.dueDate ||
-              "";
+        // Personal To-Do
+        (
+          Array.isArray(todoData)
+            ? todoData
+            : []
+        ).forEach((task) => {
+          tasks.push({
+            id: `todo-${task.id}`,
+            title: task.title || task.task || "Task",
+            date: task.date || task.dueDate || "",
+            completed:
+              task.completed === true ||
+              task.status === "completed" ||
+              task.status === "complete",
+            source: "To-Do",
+          });
+        });
 
-            tasks.push({
-              id: `todo-${task.id}`,
-              title:
-                task.title ||
-                task.task ||
-                "Task",
-              date,
-              completed:
-                task.completed === true ||
-                task.status === "completed" ||
-                task.status === "complete",
-              source: "To-Do",
-            });
-          }
-        );
-
-        /*
-         * Job Preparation
-         */
-        const jobPreparationTasks = (
+        // Job preparation
+        const preparationTasks = (
           Array.isArray(jobPreparationData)
             ? jobPreparationData
             : []
         ).flatMap((item) =>
-          Array.isArray(item?.tasks) ? item.tasks : [item]
+          Array.isArray(item?.tasks)
+            ? item.tasks
+            : [item]
         );
 
-        jobPreparationTasks.forEach((task) => {
-          if (!task?.id || !task?.dueDate) return;
+        preparationTasks.forEach((task) => {
+          if (!task?.id || !task?.dueDate) {
+            return;
+          }
 
           tasks.push({
             id: `job-preparation-${task.id}`,
-            title:
-              task.title ||
-              "Job Preparation Task",
+            title: task.title || "Job Preparation Task",
             date: task.dueDate,
-            completed:
-              task.completed === true,
+            completed: task.completed === true,
             source: "Job Preparation",
           });
         });
 
-        /*
-         * Applications
-         */
-        (Array.isArray(applicationsData) ? applicationsData : []).forEach((application) => {
-          if (!application?.followUpDate) return;
+        // Application follow-ups
+        (
+          Array.isArray(applicationsData)
+            ? applicationsData
+            : []
+        ).forEach((application) => {
+          if (!application?.followUpDate) {
+            return;
+          }
 
-          const closed =
-            application.status === "Rejected" ||
-            application.status === "Withdrawn" ||
-            application.status === "Selected";
+          const closed = [
+            "Rejected",
+            "Withdrawn",
+            "Selected",
+          ].includes(application.status);
 
           tasks.push({
             id: `application-follow-up-${application.id}`,
-            title: `Follow up: ${
-              application.role ||
-              "Job Application"
-            } – ${
-              application.company ||
-              "Company"
-            }`,
+            title:
+              `Follow up: ${application.role || "Job Application"}` +
+              ` – ${application.company || "Company"}`,
             date: application.followUpDate,
             completed:
               closed ||
@@ -1148,33 +910,36 @@ function Home() {
           });
         });
 
-        /*
-         * Saved Jobs
-         * Same special Central To-Do rule:
-         * only Action Date = TODAY becomes a task.
-         */
-        (Array.isArray(savedJobsData) ? savedJobsData : []).forEach((job) => {
-          if (job?.actionDate !== todayKey) return;
+        // Saved jobs scheduled for today
+        (
+          Array.isArray(savedJobsData)
+            ? savedJobsData
+            : []
+        ).forEach((job) => {
+          if (job?.actionDate !== todayKey) {
+            return;
+          }
 
           tasks.push({
             id: `saved-job-action-${job.id}`,
-            title: `Apply: ${
-              job.role || "Job"
-            } – ${
-              job.company || "Company"
-            }`,
+            title:
+              `Apply: ${job.role || "Job"}` +
+              ` – ${job.company || "Company"}`,
             date: job.actionDate,
-            completed:
-              job.actionCompleted === true,
+            completed: job.actionCompleted === true,
             source: "Saved Jobs",
           });
         });
 
-        /*
-         * Interviews
-         */
-        (Array.isArray(interviewsData) ? interviewsData : []).forEach((interview) => {
-          if (!interview?.date) return;
+        // Interviews
+        (
+          Array.isArray(interviewsData)
+            ? interviewsData
+            : []
+        ).forEach((interview) => {
+          if (!interview?.date) {
+            return;
+          }
 
           const completedStatuses = [
             "Completed",
@@ -1185,25 +950,17 @@ function Home() {
 
           tasks.push({
             id: `interview-${interview.id}`,
-            title: `Interview – ${
-              interview.company ||
-              "Company"
-            } – ${
-              interview.role ||
-              "Job Role"
-            }`,
+            title:
+              `Interview – ${interview.company || "Company"}` +
+              ` – ${interview.role || "Job Role"}`,
             date: interview.date,
-            completed:
-              completedStatuses.includes(
-                interview.status
-              ),
+            completed: completedStatuses.includes(
+              interview.status
+            ),
             source: "Interviews",
           });
         });
 
-        /*
-         * Remove duplicate IDs.
-         */
         const uniqueTasks = Array.from(
           new Map(
             tasks.map((task) => [
@@ -1245,24 +1002,22 @@ function Home() {
       "storage",
     ];
 
-    events.forEach((eventName) =>
-      window.addEventListener(
-        eventName,
-        refresh
-      )
-    );
+    events.forEach((eventName) => {
+      window.addEventListener(eventName, refresh);
+    });
 
     return () => {
       active = false;
 
-      events.forEach((eventName) =>
-        window.removeEventListener(
-          eventName,
-          refresh
-        )
-      );
+      events.forEach((eventName) => {
+        window.removeEventListener(eventName, refresh);
+      });
     };
-  }, []);
+  }, [today]);
+
+  /* =====================================================
+     SMART SUGGESTIONS
+  ===================================================== */
 
   const smartSuggestions = useMemo(() => {
     const overdue = centralTasks
@@ -1282,12 +1037,11 @@ function Home() {
         !task.completed
     );
 
-    const todayCompleted =
-      centralTasks.filter(
-        (task) =>
-          task.date === today &&
-          task.completed
-      );
+    const todayCompleted = centralTasks.filter(
+      (task) =>
+        task.date === today &&
+        task.completed
+    );
 
     const suggestions = [];
 
@@ -1295,20 +1049,15 @@ function Home() {
       suggestions.push({
         type: "overdue",
         icon: <AlertCircle size={19} />,
-        title: `${overdue.length} overdue task${
-          overdue.length === 1
-            ? ""
-            : "s"
-        } need attention`,
+        title:
+          `${overdue.length} overdue task` +
+          `${overdue.length === 1 ? "" : "s"} need attention`,
         detail:
           overdue.length === 1
             ? overdue[0].title
             : overdue
                 .slice(0, 3)
-                .map(
-                  (task) =>
-                    task.title
-                )
+                .map((task) => task.title)
                 .join(" • "),
       });
     }
@@ -1317,17 +1066,12 @@ function Home() {
       suggestions.push({
         type: "today",
         icon: <CheckSquare size={19} />,
-        title: `${todayPending.length} task${
-          todayPending.length === 1
-            ? ""
-            : "s"
-        } pending today`,
+        title:
+          `${todayPending.length} task` +
+          `${todayPending.length === 1 ? "" : "s"} pending today`,
         detail: todayPending
           .slice(0, 5)
-          .map(
-            (task) =>
-              task.title
-          )
+          .map((task) => task.title)
           .join(" • "),
       });
     }
@@ -1336,11 +1080,9 @@ function Home() {
       suggestions.push({
         type: "completed",
         icon: <CheckCircle2 size={19} />,
-        title: `${todayCompleted.length} task${
-          todayCompleted.length === 1
-            ? ""
-            : "s"
-        } completed today`,
+        title:
+          `${todayCompleted.length} task` +
+          `${todayCompleted.length === 1 ? "" : "s"} completed today`,
         detail:
           "Completed tasks are counted automatically.",
       });
@@ -1364,8 +1106,7 @@ function Home() {
       overdue,
       todayPending,
       todayCompleted,
-      suggestions:
-        suggestions.slice(0, 4),
+      suggestions: suggestions.slice(0, 4),
     };
   }, [centralTasks, today]);
 
@@ -1388,6 +1129,7 @@ function Home() {
         details: item.status || "",
         path: "/learning",
       })),
+
       ...goals.map((item) => ({
         id: `goal-${item.id}`,
         title: item.title || item.name || "Goal",
@@ -1395,6 +1137,7 @@ function Home() {
         details: item.status || "",
         path: "/goals",
       })),
+
       ...assessments.map((item) => ({
         id: `assessment-${item.id}`,
         title: item.title || "Assessment",
@@ -1402,13 +1145,19 @@ function Home() {
         details: item.date || "",
         path: "/assessments",
       })),
+
       ...reminders.map((item) => ({
         id: `reminder-${item.id}`,
-        title: item.title || item.name || item.reminder || "Reminder",
+        title:
+          item.title ||
+          item.name ||
+          item.reminder ||
+          "Reminder",
         source: "Reminders",
         details: item.date || item.time || "",
         path: "/reminders",
       })),
+
       ...centralTasks.map((item) => ({
         id: `central-${item.id}`,
         title: item.title || "Task",
@@ -1422,10 +1171,18 @@ function Home() {
 
     return sources
       .filter((item) => {
-        const haystack = `${item.title} ${item.source} ${item.details}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
+        const haystack = (
+          `${item.title} ${item.source} ${item.details}`
+        ).toLowerCase();
 
-        if (seen.has(item.id)) return false;
+        if (!haystack.includes(query)) {
+          return false;
+        }
+
+        if (seen.has(item.id)) {
+          return false;
+        }
+
         seen.add(item.id);
         return true;
       })
@@ -1440,22 +1197,87 @@ function Home() {
   ]);
 
   /* =====================================================
-     LOADING
+     UPCOMING CREATIVE ACTIVITIES
   ===================================================== */
 
-  if (loading) {
-    return (
-      <div className="home-page">
-        <p className="loading-text">
-          Loading dashboard...
-        </p>
-      </div>
+  const upcomingCreativeEvents = useMemo(() => {
+    const todayDate = new Date(
+      currentTime.getFullYear(),
+      currentTime.getMonth(),
+      currentTime.getDate()
     );
+
+    return creativeEvents
+      .filter((event) => {
+        const status = String(
+          event.status || "Planned"
+        ).toLowerCase();
+
+        if (
+          event.isHistory ||
+          event.type === "personal" ||
+          ["published", "live", "completed"].includes(status)
+        ) {
+          return false;
+        }
+
+        const [year, month, day] = String(event.date)
+          .slice(0, 10)
+          .split("-")
+          .map(Number);
+
+        const eventDate = new Date(
+          year,
+          month - 1,
+          day
+        );
+
+        return (
+          !Number.isNaN(eventDate.getTime()) &&
+          eventDate >= todayDate
+        );
+      })
+      .sort(
+        (a, b) =>
+          String(a.date).localeCompare(String(b.date)) ||
+          String(a.time || "").localeCompare(
+            String(b.time || "")
+          )
+      )
+      .slice(0, 5);
+  }, [creativeEvents, currentTime]);
+
+  function getCreativeEventCountdown(eventDate) {
+    const [year, month, day] = String(eventDate || "")
+      .slice(0, 10)
+      .split("-")
+      .map(Number);
+
+    const target = new Date(year, month - 1, day);
+
+    const todayDate = new Date(
+      currentTime.getFullYear(),
+      currentTime.getMonth(),
+      currentTime.getDate()
+    );
+
+    const daysLeft = Math.round(
+      (target - todayDate) / 86400000
+    );
+
+    if (daysLeft === 0) {
+      return "Today";
+    }
+
+    if (daysLeft === 1) {
+      return "Tomorrow";
+    }
+
+    return `${daysLeft} days left`;
   }
 
-
   /* =====================================================
-     FOCUS MODE SESSION SAVE
+     SAVE FOCUS SESSION AND COMPLETE ITS SOURCE TASK
   ===================================================== */
 
   async function handleFocusSessionComplete({
@@ -1468,9 +1290,6 @@ function Home() {
     const sessionId = `focus-${Date.now()}`;
     const completedAt = new Date().toISOString();
 
-    /*
-     * Always save the Study Session first.
-     */
     await saveItemToFirestore(
       STUDY_SESSIONS_COLLECTION,
       sessionId,
@@ -1484,7 +1303,10 @@ function Home() {
           "Focus Session",
         taskId: task?.id || null,
         source: "focusMode",
-        duration: Number(duration) || Number(minutes) || 0,
+        duration:
+          Number(duration) ||
+          Number(minutes) ||
+          0,
         minutes: Number(minutes) || 0,
         elapsedSeconds: Number(elapsedSeconds) || 0,
         completed: completed === true,
@@ -1492,10 +1314,6 @@ function Home() {
       }
     );
 
-    /*
-     * Only a fully finished Focus Session completes the
-     * original source task.
-     */
     if (completed !== true || !task?.id) {
       return;
     }
@@ -1504,10 +1322,14 @@ function Home() {
 
     try {
       if (taskId.startsWith("learning-")) {
-        const sourceId = taskId.slice("learning-".length);
+        const sourceId = taskId.slice(
+          "learning-".length
+        );
+
         const items = await getItemsFromFirestore(
           TOPICS_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1526,9 +1348,11 @@ function Home() {
         }
       } else if (taskId.startsWith("goal-")) {
         const sourceId = taskId.slice("goal-".length);
+
         const items = await getItemsFromFirestore(
           GOALS_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1544,10 +1368,14 @@ function Home() {
           );
         }
       } else if (taskId.startsWith("assessment-")) {
-        const sourceId = taskId.slice("assessment-".length);
+        const sourceId = taskId.slice(
+          "assessment-".length
+        );
+
         const items = await getItemsFromFirestore(
           ASSESSMENTS_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1566,9 +1394,11 @@ function Home() {
         }
       } else if (taskId.startsWith("todo-")) {
         const sourceId = taskId.slice("todo-".length);
+
         const items = await getItemsFromFirestore(
           TODO_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1589,24 +1419,29 @@ function Home() {
         const sourceId = taskId.slice(
           "job-preparation-".length
         );
+
         const items = await getItemsFromFirestore(
           JOB_PREPARATION_COLLECTION
         );
 
         for (const parentItem of items) {
-          const parentTasks = Array.isArray(parentItem?.tasks)
+          const parentTasks = Array.isArray(
+            parentItem?.tasks
+          )
             ? parentItem.tasks
             : [parentItem];
 
-          if (
-            !parentTasks.some(
-              (item) => String(item?.id) === sourceId
-            )
-          ) {
+          const containsTask = parentTasks.some(
+            (item) => String(item?.id) === sourceId
+          );
+
+          if (!containsTask) {
             continue;
           }
 
-          const updatedParent = Array.isArray(parentItem?.tasks)
+          const updatedParent = Array.isArray(
+            parentItem?.tasks
+          )
             ? {
                 ...parentItem,
                 tasks: parentItem.tasks.map((item) =>
@@ -1635,13 +1470,17 @@ function Home() {
 
           break;
         }
-      } else if (taskId.startsWith("application-follow-up-")) {
+      } else if (
+        taskId.startsWith("application-follow-up-")
+      ) {
         const sourceId = taskId.slice(
           "application-follow-up-".length
         );
+
         const items = await getItemsFromFirestore(
           APPLICATIONS_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1654,17 +1493,22 @@ function Home() {
               ...sourceItem,
               followUpCompleted: true,
               followUpCompletedAt:
-                sourceItem.followUpCompletedAt || completedAt,
+                sourceItem.followUpCompletedAt ||
+                completedAt,
             }
           );
         }
-      } else if (taskId.startsWith("saved-job-action-")) {
+      } else if (
+        taskId.startsWith("saved-job-action-")
+      ) {
         const sourceId = taskId.slice(
           "saved-job-action-".length
         );
+
         const items = await getItemsFromFirestore(
           SAVED_JOBS_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1677,15 +1521,20 @@ function Home() {
               ...sourceItem,
               actionCompleted: true,
               actionCompletedAt:
-                sourceItem.actionCompletedAt || completedAt,
+                sourceItem.actionCompletedAt ||
+                completedAt,
             }
           );
         }
       } else if (taskId.startsWith("interview-")) {
-        const sourceId = taskId.slice("interview-".length);
+        const sourceId = taskId.slice(
+          "interview-".length
+        );
+
         const items = await getItemsFromFirestore(
           INTERVIEWS_COLLECTION
         );
+
         const sourceItem = items.find(
           (item) => String(item.id) === sourceId
         );
@@ -1702,10 +1551,6 @@ function Home() {
         }
       }
 
-      /*
-       * Update Home immediately so the completed task disappears
-       * from Focus Mode without waiting for a page refresh.
-       */
       setCentralTasks((currentTasks) =>
         currentTasks.map((item) =>
           String(item.id) === taskId
@@ -1721,12 +1566,27 @@ function Home() {
         "Failed to complete the Focus Mode source task:",
         error
       );
+
       throw error;
     }
   }
 
   /* =====================================================
-     UI
+     LOADING
+  ===================================================== */
+
+  if (loading) {
+    return (
+      <div className="home-page">
+        <p className="loading-text">
+          Loading dashboard...
+        </p>
+      </div>
+    );
+  }
+
+  /* =====================================================
+     DASHBOARD
   ===================================================== */
 
   return (
@@ -1746,14 +1606,10 @@ function Home() {
         }
       `}</style>
 
-      {/* =================================================
-          HEADER
-      ================================================= */}
+      {/* HEADER */}
 
       <header className="home-header">
-
         <div>
-
           <p className="home-greeting">
             {greeting} 👋
           </p>
@@ -1767,48 +1623,243 @@ function Home() {
           </h1>
 
           <p className="home-subtitle">
-            Here's your personal
-            progress overview.
+            Here's your personal progress overview.
           </p>
-
         </div>
-
       </header>
 
+      {/* DATE AND TIME */}
 
-      {/* =================================================
-          DATE & TIME
-      ================================================= */}
-
-      <section className="datetime-card">
-
+      <section className="datetime-card" aria-label="Date and time">
         <div>
-          <CalendarDays
-            size={22}
-          />
-
-          <span>
-            {date}
-          </span>
+          <CalendarDays size={22} />
+          <span>{date}</span>
         </div>
 
-
         <div>
-          <Clock3
-            size={22}
-          />
-
-          <span>
-            {time}
-          </span>
+          <Clock3 size={22} />
+          <span>{time}</span>
         </div>
-
       </section>
 
+      {/* CREATIVE CALENDAR COUNTDOWNS */}
 
-      {/* =================================================
-          GLOBAL SEARCH
-      ================================================= */}
+      <section
+        className="section-card"
+        style={{
+          marginBottom: "24px",
+          padding: "22px",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+            marginBottom: "16px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            <CalendarDays size={22} />
+
+            <div>
+              <h2 style={{ margin: 0 }}>
+                Creative Calendar
+              </h2>
+
+              <p
+                style={{
+                  margin: "4px 0 0",
+                  opacity: 0.75,
+                }}
+              >
+                Upcoming videos, stories, and creative deadlines
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/creative-calendar"
+            style={{ textDecoration: "none" }}
+          >
+            Open calendar →
+          </Link>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "16px",
+            marginBottom: "16px",
+          }}
+        >
+          <Link to="/youtube-studio">
+            YouTube Studio →
+          </Link>
+
+          <Link to="/story-studio">
+            Story Studio →
+          </Link>
+        </div>
+
+        {creativeError && (
+          <p
+            role="alert"
+            style={{ color: "#b83a4a" }}
+          >
+            {creativeError}
+          </p>
+        )}
+
+        {creativeLoading ? (
+          <p role="status">
+            Loading creative activities…
+          </p>
+        ) : upcomingCreativeEvents.length === 0 ? (
+          <p
+            style={{
+              margin: 0,
+              opacity: 0.75,
+            }}
+          >
+            No upcoming creative events. Add a planned
+            publishing date in YouTube Studio or Story
+            Studio to see its countdown here.
+          </p>
+        ) : (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+              gap: "12px",
+            }}
+          >
+            {upcomingCreativeEvents.map((event) => (
+              <article
+                key={event.id}
+                style={{
+                  border:
+                    "1px solid var(--border-color, rgba(128,128,128,0.25))",
+                  borderRadius: "14px",
+                  padding: "15px",
+                  minWidth: 0,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: "10px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      opacity: 0.8,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em",
+                    }}
+                  >
+                    {event.type === "story"
+                      ? "Story"
+                      : event.channelName || "YouTube"}
+                  </span>
+
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: 700,
+                      borderRadius: "999px",
+                      padding: "5px 9px",
+                      background:
+                        "rgba(147, 51, 234, 0.12)",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {getCreativeEventCountdown(
+                      event.date
+                    )}
+                  </span>
+                </div>
+
+                <h3
+                  style={{
+                    margin: "12px 0 6px",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {event.title || "Untitled event"}
+                </h3>
+
+                <p
+                  style={{
+                    margin: "0 0 8px",
+                    fontSize: "13px",
+                    opacity: 0.8,
+                  }}
+                >
+                  {new Date(
+                    `${String(event.date).slice(0, 10)}T12:00:00`
+                  ).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+
+                  {event.time
+                    ? ` · ${event.time}`
+                    : ""}
+                </p>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "13px",
+                    opacity: 0.8,
+                  }}
+                >
+                  {event.activity ||
+                    event.status ||
+                    "Planned"}
+
+                  {event.activity === "Editing" &&
+                    event.editor &&
+                    ` · ${event.editor}`}
+                </p>
+
+                {event.href && (
+                  <Link
+                    to={event.href}
+                    style={{
+                      display: "inline-block",
+                      marginTop: "10px",
+                      fontSize: "13px",
+                    }}
+                  >
+                    Open {event.type === "story"
+                      ? "story"
+                      : "video"} →
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* GLOBAL SEARCH */}
 
       <section
         className="section-card global-search-card"
@@ -1828,7 +1879,10 @@ function Home() {
           }}
         >
           <Search size={22} />
-          <h2 style={{ margin: 0 }}>Global Search</h2>
+
+          <h2 style={{ margin: 0 }}>
+            Global Search
+          </h2>
         </div>
 
         <div
@@ -1839,12 +1893,17 @@ function Home() {
             width: "100%",
           }}
         >
-          <Search size={19} style={{ flex: "0 0 auto" }} />
+          <Search
+            size={19}
+            style={{ flex: "0 0 auto" }}
+          />
 
           <input
             type="search"
             value={globalSearch}
-            onChange={(event) => setGlobalSearch(event.target.value)}
+            onChange={(event) =>
+              setGlobalSearch(event.target.value)
+            }
             placeholder="Search your TASKBAR data..."
             aria-label="Search TASKBAR"
             style={{
@@ -1852,10 +1911,11 @@ function Home() {
               minWidth: 0,
               padding: "12px 14px",
               borderRadius: "10px",
-              border: "1px solid rgba(255, 255, 255, 0.14)",
-              background: "rgba(255, 255, 255, 0.05)",
+              border:
+                "1px solid rgba(255, 255, 255, 0.14)",
+              background:
+                "rgba(255, 255, 255, 0.05)",
               color: "inherit",
-              outline: "none",
             }}
           />
         </div>
@@ -1870,7 +1930,10 @@ function Home() {
             }}
           >
             {globalSearchResults.length === 0 ? (
-              <p className="empty-topics" style={{ margin: 0 }}>
+              <p
+                className="empty-topics"
+                style={{ margin: 0 }}
+              >
                 No matching TASKBAR items found.
               </p>
             ) : (
@@ -1885,8 +1948,10 @@ function Home() {
                     gap: "14px",
                     padding: "13px 15px",
                     borderRadius: "10px",
-                    background: "rgba(255, 255, 255, 0.04)",
-                    border: "1px solid rgba(255, 255, 255, 0.10)",
+                    background:
+                      "rgba(255, 255, 255, 0.04)",
+                    border:
+                      "1px solid rgba(255, 255, 255, 0.10)",
                     color: "inherit",
                     textDecoration: "none",
                     minWidth: 0,
@@ -1901,6 +1966,7 @@ function Home() {
                     >
                       {result.title}
                     </strong>
+
                     <span
                       style={{
                         display: "block",
@@ -1910,11 +1976,18 @@ function Home() {
                       }}
                     >
                       {result.source}
-                      {result.details ? ` • ${result.details}` : ""}
+
+                      {result.details
+                        ? ` • ${result.details}`
+                        : ""}
                     </span>
                   </span>
 
-                  <span style={{ flex: "0 0 auto" }}>→</span>
+                  <span
+                    style={{ flex: "0 0 auto" }}
+                  >
+                    →
+                  </span>
                 </Link>
               ))
             )}
@@ -1922,10 +1995,7 @@ function Home() {
         )}
       </section>
 
-
-      {/* =================================================
-          DAILY PLANNER
-      ================================================= */}
+      {/* DAILY PLANNER */}
 
       <TodayPlanner
         tasks={centralTasks}
@@ -1935,39 +2005,32 @@ function Home() {
         today={today}
       />
 
-      {/* =================================================
-        CALENDAR VIEW
-          ================================================= */}
+      {/* EXISTING PERSONAL CALENDAR */}
 
-        <section
-          className="section-card home-calendar-section"
-            style={{
-               marginBottom: "24px",
-                padding: "24px",
-              overflow: "hidden",
-            }}
-            >
-          <CalendarView
-    tasks={centralTasks}
-    today={today}
-      />
-    </section>
+      <section
+        className="section-card home-calendar-section"
+        style={{
+          marginBottom: "24px",
+          padding: "24px",
+          overflow: "hidden",
+        }}
+      >
+        <CalendarView
+          tasks={centralTasks}
+          today={today}
+        />
+      </section>
 
-
-
-      {/* =================================================
-          SMART SUGGESTIONS
-      ================================================= */}
-
-      {/* =================================================
-          FOCUS MODE
-      ================================================= */}
+      {/* FOCUS MODE */}
 
       <FocusMode
         tasks={centralTasks}
-        onSessionComplete={handleFocusSessionComplete}
+        onSessionComplete={
+          handleFocusSessionComplete
+        }
       />
 
+      {/* SMART SUGGESTIONS */}
 
       <section
         className="section-card smart-suggestions-card"
@@ -1987,7 +2050,10 @@ function Home() {
           }}
         >
           <Lightbulb size={22} />
-          <h2 style={{ margin: 0 }}>Smart Suggestions</h2>
+
+          <h2 style={{ margin: 0 }}>
+            Smart Suggestions
+          </h2>
         </div>
 
         <p
@@ -2008,72 +2074,80 @@ function Home() {
             gap: "12px",
           }}
         >
-          {smartSuggestions.suggestions.map((suggestion, index) => (
-            <div
-              className={`smart-suggestion-item smart-suggestion-${suggestion.type}`}
-              key={`${suggestion.type}-${index}`}
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "12px",
-                padding: "14px 16px",
-                borderRadius: "12px",
-                background: "rgba(255, 255, 255, 0.04)",
-                border: "1px solid rgba(255, 255, 255, 0.10)",
-                minWidth: 0,
-              }}
-            >
+          {smartSuggestions.suggestions.map(
+            (suggestion, index) => (
               <div
-                className="smart-suggestion-icon"
+                className={
+                  "smart-suggestion-item " +
+                  `smart-suggestion-${suggestion.type}`
+                }
+                key={`${suggestion.type}-${index}`}
                 style={{
-                  flex: "0 0 auto",
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "34px",
-                  height: "34px",
-                  borderRadius: "9px",
-                  background: "rgba(255, 0, 0, 0.12)",
-                }}
-              >
-                {suggestion.icon}
-              </div>
-
-              <div
-                className="smart-suggestion-content"
-                style={{
+                  alignItems: "flex-start",
+                  gap: "12px",
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  background:
+                    "rgba(255, 255, 255, 0.04)",
+                  border:
+                    "1px solid rgba(255, 255, 255, 0.10)",
                   minWidth: 0,
-                  flex: "1 1 auto",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "5px",
-                  lineHeight: 1.45,
                 }}
               >
-                <strong
+                <div
+                  className="smart-suggestion-icon"
                   style={{
-                    display: "block",
-                    margin: 0,
-                    lineHeight: 1.35,
+                    flex: "0 0 auto",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "34px",
+                    height: "34px",
+                    borderRadius: "9px",
+                    background:
+                      "rgba(255, 0, 0, 0.12)",
                   }}
                 >
-                  {suggestion.title}
-                </strong>
+                  {suggestion.icon}
+                </div>
 
-                <span
+                <div
+                  className="smart-suggestion-content"
                   style={{
-                    display: "block",
-                    margin: 0,
+                    minWidth: 0,
+                    flex: "1 1 auto",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "5px",
                     lineHeight: 1.45,
-                    whiteSpace: "normal",
-                    overflowWrap: "anywhere",
                   }}
                 >
-                  {suggestion.detail}
-                </span>
+                  <strong
+                    style={{
+                      display: "block",
+                      margin: 0,
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {suggestion.title}
+                  </strong>
+
+                  <span
+                    style={{
+                      display: "block",
+                      margin: 0,
+                      lineHeight: 1.45,
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {suggestion.detail}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
 
         <div
@@ -2085,21 +2159,30 @@ function Home() {
             gap: "12px 20px",
             marginTop: "18px",
             paddingTop: "16px",
-            borderTop: "1px solid rgba(255, 255, 255, 0.10)",
+            borderTop:
+              "1px solid rgba(255, 255, 255, 0.10)",
           }}
         >
           <span style={{ whiteSpace: "nowrap" }}>
-            Today: <strong>{smartSuggestions.todayPending.length}</strong>{" "}
+            Today:{" "}
+            <strong>
+              {smartSuggestions.todayPending.length}
+            </strong>{" "}
             pending
           </span>
 
           <span style={{ whiteSpace: "nowrap" }}>
-            <strong>{smartSuggestions.todayCompleted.length}</strong>{" "}
+            <strong>
+              {smartSuggestions.todayCompleted.length}
+            </strong>{" "}
             completed
           </span>
 
           <span style={{ whiteSpace: "nowrap" }}>
-            <strong>{smartSuggestions.overdue.length}</strong> overdue
+            <strong>
+              {smartSuggestions.overdue.length}
+            </strong>{" "}
+            overdue
           </span>
 
           <Link
@@ -2115,146 +2198,81 @@ function Home() {
         </div>
       </section>
 
-      {/* =================================================
-          SUMMARY CARDS
-      ================================================= */}
+      {/* SUMMARY CARDS */}
 
       <section className="home-grid">
-
-        {/* Learning */}
-
         <div className="home-card">
-
           <div className="card-icon">
-            <BookOpen
-              size={22}
-            />
+            <BookOpen size={22} />
           </div>
 
-          <p>
-            Learning Progress
-          </p>
+          <p>Learning Progress</p>
 
-          <h2>
-            {learningStats.progress}%
-          </h2>
+          <h2>{learningStats.progress}%</h2>
 
           <span>
             {learningStats.completed} of{" "}
             {learningStats.total} active topics
           </span>
-
         </div>
 
-
-        {/* Study Time */}
-
         <div className="home-card">
-
           <div className="card-icon">
-            <Clock3
-              size={22}
-            />
+            <Clock3 size={22} />
           </div>
 
-          <p>
-            Study Time
-          </p>
+          <p>Study Time</p>
 
           <h2>
-            {formatMinutes(
-              studyMinutesToday
-            )}
+            {formatMinutes(studyMinutesToday)}
           </h2>
 
-          <span>
-            From Study Sessions
-          </span>
-
+          <span>From Study Sessions</span>
         </div>
 
-
-        {/* Streak */}
-
         <div className="home-card">
-
           <div className="card-icon">
-            <Flame
-              size={22}
-            />
+            <Flame size={22} />
           </div>
 
-          <p>
-            Learning Streak
-          </p>
+          <p>Learning Streak</p>
 
-          <h2>
-            {streak.current} days
-          </h2>
+          <h2>{streak.current} days</h2>
 
           <span>
             Best: {streak.best} days
           </span>
-
         </div>
-
       </section>
 
-
-      {/* =================================================
-          WATER + GOAL
-      ================================================= */}
+      {/* WATER AND CURRENT GOAL */}
 
       <section className="two-column">
-
-        {/* WATER */}
-
         <div className="section-card">
-
           <div className="section-title">
-
-            <Droplets
-              size={22}
-            />
-
-            <h2>
-              Water
-            </h2>
-
+            <Droplets size={22} />
+            <h2>Water</h2>
           </div>
-
 
           <h3>
             {formatLitres(
-              Math.max(
-                0,
-                consumedToday
-              )
+              Math.max(0, consumedToday)
             )}{" "}
-            /{" "}
-            {formatLitres(
-              waterTarget
-            )}
+            / {formatLitres(waterTarget)}
           </h3>
 
-
           <div className="progress-bar">
-
             <div
               className="progress-fill"
               style={{
-                width:
-                  `${waterPercent}%`,
+                width: `${waterPercent}%`,
               }}
             />
-
           </div>
-
 
           <p>
             {waterPercent}% of today's target
           </p>
-
 
           <Link
             to="/water"
@@ -2262,32 +2280,17 @@ function Home() {
           >
             Open water tracker →
           </Link>
-
         </div>
 
-
-        {/* CURRENT GOAL */}
-
         <div className="section-card">
-
           <div className="section-title">
-
-            <Target
-              size={22}
-            />
-
-            <h2>
-              Current Goal
-            </h2>
-
+            <Target size={22} />
+            <h2>Current Goal</h2>
           </div>
-
 
           {currentGoal ? (
             <>
-              <h3>
-                {currentGoal.title}
-              </h3>
+              <h3>{currentGoal.title}</h3>
 
               <p>
                 {formatDaysRemaining(
@@ -2298,29 +2301,25 @@ function Home() {
               </p>
 
               <div className="progress-bar">
-
                 <div
                   className="progress-fill"
                   style={{
-                    width:
-                      `${Math.min(
+                    width: `${
+                      Math.min(
                         100,
                         Math.max(
                           0,
-                          Number(
-                            currentGoal.progress
-                          ) || 0
+                          Number(currentGoal.progress) || 0
                         )
-                      )}%`,
+                      )
+                    }%`,
                   }}
                 />
-
               </div>
 
               <p>
-                {Number(
-                  currentGoal.progress
-                ) || 0}% completed
+                {Number(currentGoal.progress) || 0}%
+                {" "}completed
               </p>
             </>
           ) : (
@@ -2329,87 +2328,57 @@ function Home() {
             </p>
           )}
 
-
           <Link
             to="/goals"
             className="view-button"
           >
             View all goals →
           </Link>
-
         </div>
-
       </section>
 
-
-      {/* =================================================
-          ASSESSMENTS
-      ================================================= */}
+      {/* UPCOMING ASSESSMENTS */}
 
       <section className="two-column">
-
-        {/* ASSESSMENTS */}
-
         <div className="section-card">
-
           <div className="section-title">
-
-            <ClipboardCheck
-              size={22}
-            />
-
-            <h2>
-              Upcoming Assessments
-            </h2>
-
+            <ClipboardCheck size={22} />
+            <h2>Upcoming Assessments</h2>
           </div>
 
-
-          {upcomingAssessments.length ===
-            0 && (
+          {upcomingAssessments.length === 0 && (
             <p className="empty-topics">
               Nothing scheduled right now.
             </p>
           )}
 
+          {upcomingAssessments.map((assessment) => (
+            <div
+              className="assessment-item"
+              key={assessment.id}
+            >
+              <strong>
+                {assessment.title}
+              </strong>
 
-          {upcomingAssessments.map(
-            (assessment) => (
-              <div
-                className="assessment-item"
-                key={assessment.id}
-              >
+              <span>
+                {new Date(
+                  `${assessment.date}T00:00:00`
+                ).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                })}
 
-                <strong>
-                  {assessment.title}
-                </strong>
+                {" • "}
 
-                <span>
-
-                  {new Date(
-                    `${assessment.date}T00:00:00`
-                  ).toLocaleDateString(
-                    "en-IN",
-                    {
-                      day: "numeric",
-                      month: "short",
-                    }
-                  )}
-
-                  {" • "}
-
-                  {formatDaysRemaining(
-                    calculateDaysRemaining(
-                      assessment.date
-                    )
-                  )}
-
-                </span>
-
-              </div>
-            )
-          )}
-
+                {formatDaysRemaining(
+                  calculateDaysRemaining(
+                    assessment.date
+                  )
+                )}
+              </span>
+            </div>
+          ))}
 
           <Link
             to="/assessments"
@@ -2417,51 +2386,29 @@ function Home() {
           >
             View all assessments →
           </Link>
-
         </div>
-
       </section>
 
-
-      {/* =================================================
-          TODAY'S ACTIVITIES
-      ================================================= */}
+      {/* ACTIVITY SUMMARY */}
 
       <section className="two-column">
-
-        {/* ACTIVITY */}
-
         <div className="section-card">
-
           <div className="section-title">
-
-            <ActivityIcon
-              size={22}
-            />
-
-            <h2>
-              Activity Summary
-            </h2>
-
+            <ActivityIcon size={22} />
+            <h2>Activity Summary</h2>
           </div>
 
-
           <h3>
-            {formatMinutes(
-              activityMinutesToday
-            )}
+            {formatMinutes(activityMinutesToday)}
           </h3>
-
 
           <p>
             {todaysActivities.length}{" "}
-            activit
             {todaysActivities.length === 1
-              ? "y"
-              : "ies"}{" "}
+              ? "activity"
+              : "activities"}{" "}
             logged today
           </p>
-
 
           <Link
             to="/activities"
@@ -2469,30 +2416,16 @@ function Home() {
           >
             Open activities →
           </Link>
-
         </div>
-
       </section>
 
-
-      {/* =================================================
-          WEEKLY ANALYTICS
-      ================================================= */}
+      {/* WEEKLY ANALYTICS */}
 
       <section className="section-card">
-
         <div className="section-title">
-
-          <BarChart3
-            size={22}
-          />
-
-          <h2>
-            Weekly Analytics
-          </h2>
-
+          <BarChart3 size={22} />
+          <h2>Weekly Analytics</h2>
         </div>
-
 
         <div
           style={{
@@ -2500,21 +2433,14 @@ function Home() {
             height: 240,
           }}
         >
-
           <ResponsiveContainer>
-
-            <LineChart
-              data={weeklyChart}
-            >
-
+            <LineChart data={weeklyChart}>
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
               />
 
-              <XAxis
-                dataKey="day"
-              />
+              <XAxis dataKey="day" />
 
               <YAxis />
 
@@ -2533,15 +2459,10 @@ function Home() {
                 name="Activity (h)"
                 stroke="#16a34a"
               />
-
             </LineChart>
-
           </ResponsiveContainer>
-
         </div>
-
       </section>
-
     </div>
   );
 }

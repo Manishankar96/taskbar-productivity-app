@@ -1,0 +1,59 @@
+/* Scoped fixes: Reports History and the global Add dialog only. */
+html body dialog.tb-create-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - 32px);
+  padding: 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  background: #111118 !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #0009;
+}
+html body dialog.tb-create-dialog::backdrop { background: #0009; backdrop-filter: blur(5px); }
+html body .tb-create-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:20px; }
+html body .tb-create-heading h2 { margin:0 0 8px; color:#fff !important; font-size:24px; }
+html body .tb-create-heading p { margin:0; color:#cbd5e1 !important; }
+html body .tb-create-heading button { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; padding:0; border:1px solid #ffffff40; border-radius:12px; background:var(--taskbar-theme-gradient); color:#fff; cursor:pointer; }
+html body .tb-create-actions { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:12px; }
+html body .tb-create-actions a.tb-create-action { display:flex !important; align-items:center; gap:14px; min-height:76px; min-width:0; padding:15px; border:1px solid #ffffff30; border-radius:14px; color:#fff !important; background:var(--taskbar-theme-gradient); text-decoration:none; box-sizing:border-box; }
+html body .tb-create-action > svg { flex-shrink:0; color:#fff !important; }
+html body .tb-create-action > span { flex:1; min-width:0; }
+html body .tb-create-action strong { display:block; font-size:16px; color:#fff !important; }
+html body .tb-create-action small { display:block; margin-top:4px; font-size:13px; color:#fff !important; }
+html body .tb-create-action:hover { box-shadow:0 6px 20px var(--taskbar-theme-shadow); }
+html body .tb-create-dialog :focus-visible { outline:2px solid #fff !important; outline-offset:3px; }
+
+html body .reports-history .tb-history-content > * { min-width:0; }
+html body .reports-history .tb-history-entry { min-width:0; }
+html body .reports-history .tb-history-entry > div > div { min-width:0; }
+html body .reports-history .tb-history-entry strong { overflow-wrap:anywhere; word-break:normal; }
+html body .reports-history .tb-history-category[aria-pressed="true"] {
+  background:var(--taskbar-theme-gradient) !important;
+  border-color:var(--taskbar-theme-main) !important;
+  box-shadow:0 6px 18px var(--taskbar-theme-shadow) !important;
+}
+html body .reports-history .tb-history-category[aria-pressed="true"] > div { color:#fff !important; }
+@media (max-width: 900px) {
+  html body .reports-history .tb-history-content { grid-template-columns:minmax(0,1fr) !important; gap:18px !important; }
+}
+@media (max-width: 640px) {
+  html body dialog.tb-create-dialog { padding:18px; max-height:calc(100dvh - 24px); }
+  html body .reports-history > .report-panel { min-width:0; padding:16px !important; }
+  html body .reports-history .tb-history-categories { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+  html body .reports-history .tb-history-category { min-width:0; min-height:112px !important; padding:14px !important; white-space:normal; text-align:left; }
+  html body .reports-history .tb-history-category > div { word-break:normal !important; overflow-wrap:normal !important; }
+  html body .reports-history .tb-history-entry { padding:16px !important; }
+  html body .reports-history .tb-history-entry > div { flex-direction:column !important; gap:10px !important; }
+  html body .reports-history .tb-history-entry span { word-break:normal !important; overflow-wrap:normal !important; }
+  html body .reports-history .tb-history-content .report-mini-stats { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:10px; }
+}
+@media (max-width: 350px) {
+  html body .reports-history .tb-history-categories { grid-template-columns:minmax(0,1fr) !important; }
+}

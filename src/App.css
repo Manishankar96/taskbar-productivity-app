@@ -16359,3 +16359,311 @@ textarea {
 .reports-page .report-progress {
   background: rgba(255, 255, 255, 0.10);
 }
+/* =========================================================
+   HOME PAGE — LAYOUT ONLY
+   Keep all existing CSS above this block.
+   ========================================================= */
+
+/* Main dashboard layout */
+html body .main-content .home-page {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 24px !important;
+  width: 100% !important;
+  min-width: 0;
+  margin-inline: auto;
+  align-items: start;
+}
+
+/* Consistent spacing between existing sections */
+html body .main-content .home-page > :is(
+  header,
+  section,
+  .section-card,
+  .home-grid,
+  .two-column
+) {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Welcome section */
+html body .main-content .home-page .home-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 8px;
+}
+
+html body .main-content .home-page .home-header > div {
+  min-width: 0;
+}
+
+html body .main-content .home-page .home-header h1 {
+  margin: 6px 0 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+html body .main-content .home-page .home-greeting,
+html body .main-content .home-page .home-subtitle {
+  margin-block: 0;
+}
+
+/* Date and time */
+html body .main-content .home-page .datetime-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 16px !important;
+  padding: 18px 22px !important;
+}
+
+html body .main-content .home-page .datetime-card > div {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+html body .main-content .home-page .datetime-card svg {
+  flex-shrink: 0;
+}
+
+/* Three overview cards */
+html body .main-content .home-page .home-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  align-items: stretch;
+}
+
+html body .main-content .home-page .home-grid > .home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  height: 100%;
+  margin: 0 !important;
+  padding: 24px !important;
+}
+
+html body .main-content .home-page .home-card h2 {
+  margin-block: 14px 8px;
+}
+
+html body .main-content .home-page .home-card p {
+  margin-block: 0 12px;
+}
+
+/* Paired dashboard sections */
+html body .main-content .home-page .two-column {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  align-items: stretch;
+}
+
+html body .main-content .home-page .two-column > * {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* A section containing only one card uses the full row */
+html body .main-content .home-page .two-column > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* Consistent card padding */
+html body .main-content .home-page .section-card {
+  min-width: 0;
+  padding: 24px !important;
+}
+
+/* Section headings */
+html body .main-content .home-page .section-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+html body .main-content .home-page .section-title h2 {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+html body .main-content .home-page .section-title > svg {
+  flex-shrink: 0;
+}
+
+/* Suggestions and list content */
+html body .main-content .home-page .smart-suggestions-list {
+  display: grid;
+  gap: 12px;
+}
+
+html body .main-content .home-page .smart-suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+html body .main-content .home-page .smart-suggestion-icon {
+  flex-shrink: 0;
+}
+
+html body .main-content .home-page .smart-suggestion-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html body .main-content .home-page :is(
+  .assessment-item,
+  .task-item,
+  .home-list-item
+) {
+  min-width: 0;
+  gap: 12px;
+}
+
+html body .main-content .home-page :is(
+  .assessment-item,
+  .task-item,
+  .home-list-item
+) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Keep charts and calendars inside their cards */
+html body .main-content .home-page .home-calendar-section,
+html body .main-content .home-page .recharts-responsive-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  html body .main-content .home-page .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body .main-content .home-page .two-column {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  html body .main-content .home-page {
+    gap: 16px !important;
+  }
+
+  html body .main-content .home-page .home-grid,
+  html body .main-content .home-page .two-column {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  html body .main-content .home-page .section-card,
+  html body .main-content .home-page .home-grid > .home-card {
+    padding: 16px !important;
+  }
+
+  html body .main-content .home-page .datetime-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  html body .main-content .home-page .section-title {
+    margin-bottom: 14px;
+  }
+}
+/* HOME — DATE AND TIME ALIGNMENT */
+html body .main-content .home-page .datetime-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html body .main-content .home-page .datetime-card > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+
+  min-width: 0;
+  min-height: 68px;
+  padding: 16px 20px !important;
+
+  background: var(--tb-glass, rgba(13, 13, 15, 0.72)) !important;
+  border: 1px solid var(--tb-line, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 16px;
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html body .main-content .home-page .datetime-card > div > svg {
+  position: static !important;
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+
+  color: var(--taskbar-theme-main) !important;
+}
+
+html body .main-content .home-page .datetime-card > div > span {
+  min-width: 0;
+  margin: 0 !important;
+
+  color: var(--tb-text, #ffffff) !important;
+  font-size: 16px !important;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+html body .main-content .home-page .datetime-card > div:last-child {
+  min-width: 190px;
+}
+
+html body .main-content .home-page .datetime-card > div:last-child > span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Stack neatly on mobile */
+@media (max-width: 640px) {
+  html body .main-content .home-page .datetime-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  html body .main-content .home-page .datetime-card > div {
+    min-width: 0 !important;
+    min-height: 60px;
+    padding: 14px 16px !important;
+  }
+}

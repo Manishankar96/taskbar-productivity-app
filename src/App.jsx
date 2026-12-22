@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import "./styles/MobileFixes.css";
 
 import {
   BrowserRouter,
@@ -19,7 +21,6 @@ import {
   ClipboardCheck,
   Zap,
   BarChart3,
-  UserCircle,
   StickyNote,
   ListTodo,
   Bell,
@@ -36,6 +37,7 @@ import {
   Settings as SettingsIcon,
   Plus,
   MoreHorizontal,
+  Clapperboard,
 } from "lucide-react";
 
 import "./styles/Career.css";
@@ -44,27 +46,33 @@ import "./styles/Study.css";
 import "./styles/Wellness.css";
 import "./styles/Productivity.css";
 
+// Home
 import Home from "./pages/Home";
+
+// Study
 import Learning from "./pages/Study/Learning";
 import Goals from "./pages/Study/Goals";
+import Assessments from "./pages/Study/Assessments";
+import StudySessions from "./pages/Study/StudySessions";
 
+// Wellness
 import Water from "./pages/Wellness/Water";
 import Activities from "./pages/Wellness/Activities";
+import Challenges from "./pages/Challenges";
 
-import Assessments from "./pages/Study/Assessments";
+// Productivity
 import QuickTasks from "./pages/Productivity/QuickTasks";
-import Reports from "./pages/Productivity/Reports";
-import DailyReview from "./pages/DailyReview";
-import WeeklyReview from "./pages/WeeklyReview";
-import Profile from "./pages/Profile";
-
 import QuickNotes from "./pages/Productivity/QuickNotes";
 import DailyTargets from "./pages/Productivity/DailyTargets";
 import Reminders from "./pages/Productivity/Reminders";
 import TodoList from "./pages/Productivity/TodoList";
+import Reports from "./pages/Productivity/Reports";
 
-import StudySessions from "./pages/Study/StudySessions";
+// Reviews
+import DailyReview from "./pages/DailyReview";
+import WeeklyReview from "./pages/WeeklyReview";
 
+// Career
 import JobPreparation from "./pages/Career/JobPreparation";
 import Applications from "./pages/Career/Applications";
 import SavedJobs from "./pages/Career/SavedJobs";
@@ -72,25 +80,36 @@ import Resumes from "./pages/Career/Resumes";
 import Interviews from "./pages/Career/Interviews";
 import Projects from "./pages/Career/Projects";
 
+// Finance
 import Income from "./pages/Finance/Income";
 import Expenses from "./pages/Finance/Expenses";
 import Budget from "./pages/Finance/Budget";
 
+// Profile and settings
+import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-import CalendarView from "./components/calendar/CalendarView";
 
+// Calendars and creative studios
+import CalendarView from "./components/calendar/CalendarView";
+import CreativeCalendar from "./pages/CreativeCalendar";
+import YouTubeStudio from "./pages/YouTubeStudio";
+import StoryStudio from "./pages/StoryStudio";
+
+// Authentication and PIN
+import Login from "./pages/Login";
+import PinLock from "./pages/PinLock";
+import ForgotPin from "./pages/ForgotPin";
+import PinSetup from "./pages/PinSetup";
+
+import { useAuth } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { getPinStatus } from "./utils/pinLock";
+
+// Data and notifications
 import {
   ensureDailyReportHistory,
   createDailyReportForDate,
 } from "./utils/db";
-
-import Login from "./pages/Login";
-import { useAuth } from "./context/AuthContext";
-import { ThemeProvider } from "./context/ThemeContext";
-import PinLock from "./pages/PinLock";
-import ForgotPin from "./pages/ForgotPin";
-import PinSetup from "./pages/PinSetup";
-import { getPinStatus } from "./utils/pinLock";
 
 import { testFirestore } from "./firebase/firestoreTest";
 import { getItemsFromFirestore } from "./firebase/firestore";
@@ -102,7 +121,7 @@ import {
 
 /* =========================================================
    FIRESTORE TEST
-   ========================================================= */
+========================================================= */
 
 function FirestoreTest() {
   useEffect(() => {
@@ -113,24 +132,30 @@ function FirestoreTest() {
 }
 
 /* =========================================================
-   FIREBASE DATA SOURCE
-   ========================================================= */
+   PREVIOUS LOCAL DATE
+========================================================= */
 
-/*
-   TASKBAR now uses Firebase Firestore as its persistent
-   application data source.
+function getPreviousLocalDateKey() {
+  const date = new Date();
 
-   Individual pages access data through src/utils/db.js,
-   which now reads and writes directly to Firestore.
+  date.setDate(date.getDate() - 1);
 
-   The old IndexedDB -> Firestore synchronization loop is
-   intentionally removed from App.jsx so the application does
-   not maintain a second persistent data store.
-*/
+  const year = date.getFullYear();
+
+  const month = String(
+    date.getMonth() + 1
+  ).padStart(2, "0");
+
+  const day = String(
+    date.getDate()
+  ).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
 
 /* =========================================================
    DAILY REPORT MANAGER
-   ========================================================= */
+========================================================= */
 
 function DailyReportManager() {
   useEffect(() => {
@@ -170,14 +195,19 @@ function DailyReportManager() {
 
 /* =========================================================
    SMART NOTIFICATION MANAGER
-   ========================================================= */
+========================================================= */
 
 function SmartNotificationManager() {
   const { user } = useAuth();
 
-  const [remindersEnabled, setRemindersEnabled] = useState(() => {
+  const [
+    remindersEnabled,
+    setRemindersEnabled,
+  ] = useState(() => {
     try {
-      const stored = localStorage.getItem("taskbar-settings");
+      const stored = localStorage.getItem(
+        "taskbar-settings"
+      );
 
       if (!stored) {
         return true;
@@ -205,15 +235,13 @@ function SmartNotificationManager() {
       }
 
       try {
-        const stored =
-          localStorage.getItem(
-            "taskbar-settings"
-          );
+        const stored = localStorage.getItem(
+          "taskbar-settings"
+        );
 
-        const parsed =
-          stored
-            ? JSON.parse(stored)
-            : {};
+        const parsed = stored
+          ? JSON.parse(stored)
+          : {};
 
         setRemindersEnabled(
           parsed?.remindersEnabled !== false
@@ -250,7 +278,7 @@ function SmartNotificationManager() {
 
           if (!cancelled) {
             console.log(
-              "⏸️ Taskbar reminders and smart notifications are OFF."
+              "Taskbar reminders and smart notifications are OFF."
             );
           }
 
@@ -258,7 +286,7 @@ function SmartNotificationManager() {
         }
 
         console.log(
-          "🔔 Starting Taskbar smart notifications..."
+          "Starting Taskbar smart notifications..."
         );
 
         const result =
@@ -270,27 +298,23 @@ function SmartNotificationManager() {
 
         if (result.enabled) {
           console.log(
-            `✅ Taskbar smart notifications active. Scheduled: ${result.scheduled}`
+            `Taskbar smart notifications active. Scheduled: ${result.scheduled}`
           );
 
-          if (
-            Array.isArray(
-              result.plan
-            )
-          ) {
+          if (Array.isArray(result.plan)) {
             console.log(
-              "📋 Today's smart notification plan:",
+              "Today's smart notification plan:",
               result.plan
             );
           }
         } else {
           console.log(
-            "ℹ️ Taskbar smart notifications are not enabled."
+            "Taskbar smart notifications are not enabled."
           );
         }
       } catch (error) {
         console.error(
-          "❌ Taskbar smart notification initialization failed:",
+          "Taskbar smart notification initialization failed:",
           error
         );
       }
@@ -301,45 +325,14 @@ function SmartNotificationManager() {
     return () => {
       cancelled = true;
     };
-  }, [
-    user,
-    remindersEnabled,
-  ]);
+  }, [user, remindersEnabled]);
 
   return null;
 }
 
 /* =========================================================
-   GET PREVIOUS LOCAL DATE
-   ========================================================= */
-
-function getPreviousLocalDateKey() {
-  const date =
-    new Date();
-
-  date.setDate(
-    date.getDate() - 1
-  );
-
-  const year =
-    date.getFullYear();
-
-  const month =
-    String(
-      date.getMonth() + 1
-    ).padStart(2, "0");
-
-  const day =
-    String(
-      date.getDate()
-    ).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-/* =========================================================
    DAILY REVIEW ROUTE
-   ========================================================= */
+========================================================= */
 
 function DailyReviewRoute() {
   const [data, setData] = useState({
@@ -383,17 +376,43 @@ function DailyReviewRoute() {
         }
 
         setData({
-          tasks: Array.isArray(tasks) ? tasks : [],
-          learning: Array.isArray(learning) ? learning : [],
-          goals: Array.isArray(goals) ? goals : [],
-          assessments: Array.isArray(assessments) ? assessments : [],
-          applications: Array.isArray(applications) ? applications : [],
-          interviews: Array.isArray(interviews) ? interviews : [],
-          studySessions: Array.isArray(studySessions) ? studySessions : [],
-          activities: Array.isArray(activities) ? activities : [],
+          tasks: Array.isArray(tasks)
+            ? tasks
+            : [],
+
+          learning: Array.isArray(learning)
+            ? learning
+            : [],
+
+          goals: Array.isArray(goals)
+            ? goals
+            : [],
+
+          assessments: Array.isArray(assessments)
+            ? assessments
+            : [],
+
+          applications: Array.isArray(applications)
+            ? applications
+            : [],
+
+          interviews: Array.isArray(interviews)
+            ? interviews
+            : [],
+
+          studySessions: Array.isArray(studySessions)
+            ? studySessions
+            : [],
+
+          activities: Array.isArray(activities)
+            ? activities
+            : [],
         });
       } catch (error) {
-        console.error("Failed to load Daily Review data:", error);
+        console.error(
+          "Failed to load Daily Review data:",
+          error
+        );
       }
     }
 
@@ -408,8 +427,8 @@ function DailyReviewRoute() {
 }
 
 /* =========================================================
-   NAVIGATION
-   ========================================================= */
+   DESKTOP AND MOBILE MAIN NAVIGATION
+========================================================= */
 
 const navigation = [
   {
@@ -424,7 +443,6 @@ const navigation = [
     id: "study",
     label: "Study",
     icon: BookOpen,
-
     items: [
       {
         label: "Learning",
@@ -454,7 +472,6 @@ const navigation = [
     id: "career",
     label: "Career",
     icon: BriefcaseBusiness,
-
     items: [
       {
         label: "Job Preparation",
@@ -494,7 +511,6 @@ const navigation = [
     id: "productivity",
     label: "Productivity",
     icon: Target,
-
     items: [
       {
         label: "To-Do List",
@@ -524,7 +540,6 @@ const navigation = [
     id: "wellness",
     label: "Wellness",
     icon: HeartPulse,
-
     items: [
       {
         label: "Water",
@@ -536,6 +551,11 @@ const navigation = [
         path: "/activities",
         icon: Activity,
       },
+      {
+        label: "Challenges",
+        path: "/challenges",
+        icon: Target,
+      },
     ],
   },
 
@@ -544,7 +564,6 @@ const navigation = [
     id: "finance",
     label: "Finance",
     icon: Wallet,
-
     items: [
       {
         label: "Income",
@@ -569,7 +588,6 @@ const navigation = [
     id: "insights",
     label: "Insights",
     icon: BarChart3,
-
     items: [
       {
         label: "Reports",
@@ -591,6 +609,169 @@ const navigation = [
 
   {
     type: "single",
+    label: "YouTube Studio",
+    path: "/youtube-studio",
+    icon: Clapperboard,
+  },
+
+  {
+    type: "single",
+    label: "Story Studio",
+    path: "/story-studio",
+    icon: BookOpen,
+  },
+
+  {
+    type: "single",
+    label: "Creative Calendar",
+    path: "/creative-calendar",
+    icon: CalendarDays,
+  },
+
+  {
+    type: "single",
+    label: "Settings",
+    path: "/settings",
+    icon: SettingsIcon,
+  },
+];
+
+// Desktop shows Challenges as its own item; mobile keeps the existing menus.
+const desktopNavigation = navigation.flatMap((item) => {
+  if (item.id !== "wellness") return [item];
+  return [
+    {
+      ...item,
+      items: item.items.filter((child) => child.path !== "/challenges"),
+    },
+    {
+      type: "single",
+      label: "Challenges",
+      path: "/challenges",
+      icon: Target,
+    },
+  ];
+});
+
+/* =========================================================
+   MOBILE NAVIGATION ITEMS
+========================================================= */
+
+const mobilePrimaryNavigation = [
+  {
+    label: "Home",
+    path: "/",
+    icon: HomeIcon,
+  },
+  {
+    label: "Study",
+    path: "/learning",
+    icon: BookOpen,
+  },
+  {
+    label: "Career",
+    path: "/job-preparation",
+    icon: BriefcaseBusiness,
+  },
+];
+
+const mobileMoreNavigation = [
+  {
+    label: "Quick Tasks",
+    path: "/quick-tasks",
+    icon: ListTodo,
+  },
+  {
+    label: "Quick Notes",
+    path: "/quick-notes",
+    icon: StickyNote,
+  },
+  {
+    label: "Reminders",
+    path: "/reminders",
+    icon: Bell,
+  },
+  {
+    label: "Calendar",
+    path: "/calendar",
+    icon: CalendarDays,
+  },
+  {
+    label: "Assessments",
+    path: "/assessments",
+    icon: ClipboardCheck,
+  },
+  {
+    label: "Study Sessions",
+    path: "/study-sessions",
+    icon: Clock3,
+  },
+  {
+    label: "To-Do List",
+    path: "/todo-list",
+    icon: ListTodo,
+  },
+  {
+    label: "Water",
+    path: "/water",
+    icon: Droplets,
+  },
+  {
+    label: "Activities",
+    path: "/activities",
+    icon: Activity,
+  },
+  {
+    label: "Challenges",
+    path: "/challenges",
+    icon: Target,
+  },
+  {
+    label: "Income",
+    path: "/income",
+    icon: TrendingUp,
+  },
+  {
+    label: "Expenses",
+    path: "/expenses",
+    icon: TrendingDown,
+  },
+  {
+    label: "Budget",
+    path: "/budget",
+    icon: Wallet,
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: BarChart3,
+  },
+  {
+    label: "Daily Review",
+    path: "/daily-review",
+    icon: ClipboardCheck,
+  },
+  {
+    label: "Weekly Review",
+    path: "/weekly-review",
+    icon: CalendarDays,
+  },
+  {
+    label: "YouTube Studio",
+    path: "/youtube-studio",
+    icon: Clapperboard,
+  },
+  {
+    label: "Story Studio",
+    path: "/story-studio",
+    icon: BookOpen,
+  },
+  {
+    label: "Creative Calendar",
+    path: "/creative-calendar",
+    icon: CalendarDays,
+  },
+  {
     label: "Settings",
     path: "/settings",
     icon: SettingsIcon,
@@ -598,87 +779,106 @@ const navigation = [
 ];
 
 /* =========================================================
-   MOBILE NAVIGATION
-   ========================================================= */
+   MOBILE MAIN MENU
+========================================================= */
 
-const mobilePrimaryNavigation = [
-  { label: "Home", path: "/", icon: HomeIcon },
-  { label: "Study", path: "/learning", icon: BookOpen },
-  { label: "Career", path: "/job-preparation", icon: BriefcaseBusiness },
-];
-
-const mobileMoreNavigation = [
-  { label: "Quick Tasks", path: "/quick-tasks", icon: ListTodo },
-  { label: "Quick Notes", path: "/quick-notes", icon: StickyNote },
-  { label: "Reminders", path: "/reminders", icon: Bell },
-  { label: "Calendar", path: "/calendar", icon: CalendarDays },
-  { label: "Assessments", path: "/assessments", icon: ClipboardCheck },
-  { label: "Study Sessions", path: "/study-sessions", icon: Clock3 },
-  { label: "To-Do List", path: "/todo-list", icon: ListTodo },
-  { label: "Water", path: "/water", icon: Droplets },
-  { label: "Activities", path: "/activities", icon: Activity },
-  { label: "Income", path: "/income", icon: TrendingUp },
-  { label: "Expenses", path: "/expenses", icon: TrendingDown },
-  { label: "Budget", path: "/budget", icon: Wallet },
-  { label: "Reports", path: "/reports", icon: BarChart3 },
-  { label: "Daily Review", path: "/daily-review", icon: ClipboardCheck },
-  { label: "Weekly Review", path: "/weekly-review", icon: CalendarDays },
-  { label: "Settings", path: "/settings", icon: SettingsIcon },
-];
-
-/* Mobile top navigation uses the same main navigation structure as desktop.
-   Every section starts collapsed and opens vertically inside the dropdown. */
-function MobileMainMenu({ isOpen, openGroups, onToggleGroup, onNavigate }) {
-  if (!isOpen) return null;
+function MobileMainMenu({
+  isOpen,
+  openGroups,
+  onToggleGroup,
+  onNavigate,
+}) {
+  if (!isOpen) {
+    return null;
+  }
 
   return (
-    <div className="mobile-main-menu" role="navigation" aria-label="Main navigation">
+    <div
+      className="mobile-main-menu"
+      role="navigation"
+      aria-label="Main navigation"
+    >
       <div className="mobile-main-menu-inner">
         {navigation.map((item) => {
+          const Icon = item.icon;
+
           if (item.type === "single") {
-            const Icon = item.icon;
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 end={item.path === "/"}
-                className={({ isActive }) => `mobile-main-link ${isActive ? "active" : ""}`}
+                className={({ isActive }) =>
+                  `mobile-main-link ${
+                    isActive ? "active" : ""
+                  }`
+                }
                 onClick={onNavigate}
               >
-                <span className="mobile-main-link-left"><Icon size={20} /><span>{item.label}</span></span>
+                <span className="mobile-main-link-left">
+                  <Icon size={20} />
+                  <span>{item.label}</span>
+                </span>
+
                 <ChevronRight size={18} />
               </NavLink>
             );
           }
 
-          const Icon = item.icon;
-          const expanded = Boolean(openGroups[item.id]);
+          const expanded = Boolean(
+            openGroups[item.id]
+          );
 
           return (
-            <div className={`mobile-main-group ${expanded ? "open" : ""}`} key={item.id}>
+            <div
+              key={item.id}
+              className={`mobile-main-group ${
+                expanded ? "open" : ""
+              }`}
+            >
               <button
                 type="button"
                 className="mobile-main-link mobile-main-group-button"
-                onClick={() => onToggleGroup(item.id)}
+                onClick={() =>
+                  onToggleGroup(item.id)
+                }
                 aria-expanded={expanded}
               >
-                <span className="mobile-main-link-left"><Icon size={20} /><span>{item.label}</span></span>
-                {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                <span className="mobile-main-link-left">
+                  <Icon size={20} />
+                  <span>{item.label}</span>
+                </span>
+
+                {expanded ? (
+                  <ChevronDown size={18} />
+                ) : (
+                  <ChevronRight size={18} />
+                )}
               </button>
 
               {expanded && (
                 <div className="mobile-main-submenu">
-                  {item.items.map(({ label, path, icon: SubIcon }) => (
-                    <NavLink
-                      key={path}
-                      to={path}
-                      className={({ isActive }) => `mobile-main-sub-link ${isActive ? "active" : ""}`}
-                      onClick={onNavigate}
-                    >
-                      <SubIcon size={16} />
-                      <span>{label}</span>
-                    </NavLink>
-                  ))}
+                  {item.items.map(
+                    ({
+                      label,
+                      path,
+                      icon: SubIcon,
+                    }) => (
+                      <NavLink
+                        key={path}
+                        to={path}
+                        className={({ isActive }) =>
+                          `mobile-main-sub-link ${
+                            isActive ? "active" : ""
+                          }`
+                        }
+                        onClick={onNavigate}
+                      >
+                        <SubIcon size={16} />
+                        <span>{label}</span>
+                      </NavLink>
+                    )
+                  )}
                 </div>
               )}
             </div>
@@ -691,7 +891,7 @@ function MobileMainMenu({ isOpen, openGroups, onToggleGroup, onNavigate }) {
 
 /* =========================================================
    SIDEBAR GROUP
-   ========================================================= */
+========================================================= */
 
 function SidebarGroup({
   group,
@@ -699,89 +899,60 @@ function SidebarGroup({
   onToggle,
   onNavigate,
 }) {
-  const location =
-    useLocation();
+  const location = useLocation();
+  const GroupIcon = group.icon;
 
-  const hasActiveItem =
-    group.items.some(
-      (item) =>
-        location.pathname ===
-          item.path ||
-        location.pathname.startsWith(
-          `${item.path}/`
-        )
-    );
+  const hasActiveItem = group.items.some(
+    (item) =>
+      location.pathname === item.path ||
+      location.pathname.startsWith(
+        `${item.path}/`
+      )
+  );
 
   return (
     <div className="sidebar-group">
       <button
         type="button"
         className={`sidebar-group-header ${
-          hasActiveItem
-            ? "has-active-item"
-            : ""
+          hasActiveItem ? "has-active-item" : ""
         }`}
-        onClick={() =>
-          onToggle(group.id)
-        }
-        aria-expanded={
-          isOpen
-        }
+        onClick={() => onToggle(group.id)}
+        aria-expanded={isOpen}
       >
         <span className="sidebar-group-title">
-          <group.icon size={19} />
-
-          <span>
-            {group.label}
-          </span>
+          <GroupIcon size={19} />
+          <span>{group.label}</span>
         </span>
 
         {isOpen ? (
-          <ChevronDown
-            size={17}
-          />
+          <ChevronDown size={17} />
         ) : (
-          <ChevronRight
-            size={17}
-          />
+          <ChevronRight size={17} />
         )}
       </button>
 
       {isOpen && (
         <div className="sidebar-group-items">
-          {group.items.length ===
-          0 ? (
+          {group.items.length === 0 ? (
             <div className="sidebar-coming-soon">
               Coming soon
             </div>
           ) : (
             group.items.map(
-              ({
-                label,
-                path,
-                icon: Icon,
-              }) => (
+              ({ label, path, icon: Icon }) => (
                 <NavLink
                   key={path}
                   to={path}
-                  className={({
-                    isActive,
-                  }) =>
+                  className={({ isActive }) =>
                     `sidebar-link sidebar-sub-link ${
-                      isActive
-                        ? "active"
-                        : ""
+                      isActive ? "active" : ""
                     }`
                   }
-                  onClick={
-                    onNavigate
-                  }
+                  onClick={onNavigate}
                 >
                   <Icon size={17} />
-
-                  <span>
-                    {label}
-                  </span>
+                  <span>{label}</span>
                 </NavLink>
               )
             )
@@ -794,7 +965,7 @@ function SidebarGroup({
 
 /* =========================================================
    MOBILE MORE MENU
-   ========================================================= */
+========================================================= */
 
 function MobileMoreMenu({
   isOpen,
@@ -813,13 +984,8 @@ function MobileMoreMenu({
     >
       <div className="mobile-more-menu-header">
         <div>
-          <h2>
-            More
-          </h2>
-
-          <span>
-            Taskbar
-          </span>
+          <h2>More</h2>
+          <span>Taskbar</span>
         </div>
 
         <button
@@ -834,25 +1000,14 @@ function MobileMoreMenu({
 
       <nav className="mobile-more-menu-list">
         {mobileMoreNavigation.map(
-          ({
-            label,
-            path,
-            icon: Icon,
-          }) => (
+          ({ label, path, icon: Icon }) => (
             <NavLink
               key={path}
               to={path}
-              end={
-                path ===
-                "/profile"
-              }
-              className={({
-                isActive,
-              }) =>
+              end={path === "/profile"}
+              className={({ isActive }) =>
                 `mobile-more-link ${
-                  isActive
-                    ? "active"
-                    : ""
+                  isActive ? "active" : ""
                 }`
               }
               onClick={onClose}
@@ -861,9 +1016,7 @@ function MobileMoreMenu({
                 <Icon size={20} />
               </span>
 
-              <span>
-                {label}
-              </span>
+              <span>{label}</span>
             </NavLink>
           )
         )}
@@ -871,54 +1024,128 @@ function MobileMoreMenu({
     </div>
   );
 }
+
 /* =========================================================
    MOBILE BOTTOM NAVIGATION
-   ========================================================= */
+========================================================= */
 
-function MobileBottomNavigation({ onMore, moreOpen, onAdd, addOpen }) {
+function MobileBottomNavigation({
+  onMore,
+  moreOpen,
+  onAdd,
+  addOpen,
+}) {
   const location = useLocation();
-  const studyPaths = ["/learning", "/calendar", "/assessments", "/study-sessions"];
-  const careerPaths = ["/job-preparation", "/applications", "/saved-jobs", "/resumes", "/interviews", "/projects"];
-  const isMoreRoute = mobileMoreNavigation.some((item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`));
+
+  const studyPaths = [
+    "/learning",
+    "/calendar",
+    "/assessments",
+    "/study-sessions",
+  ];
+
+  const careerPaths = [
+    "/job-preparation",
+    "/applications",
+    "/saved-jobs",
+    "/resumes",
+    "/interviews",
+    "/projects",
+  ];
+
+  const matchesPath = (path) =>
+    location.pathname === path ||
+    location.pathname.startsWith(`${path}/`);
+
+  const isMoreRoute = mobileMoreNavigation.some(
+    (item) => matchesPath(item.path)
+  );
 
   return (
-    <nav className="mobile-bottom-navigation" aria-label="Mobile navigation">
-      {mobilePrimaryNavigation.map(({ label, path, icon: Icon }) => {
-        const isActive =
-          path === "/"
-            ? location.pathname === "/"
-            : path === "/learning"
-              ? studyPaths.some((itemPath) => location.pathname === itemPath || location.pathname.startsWith(`${itemPath}/`))
-              : path === "/job-preparation"
-                ? careerPaths.some((itemPath) => location.pathname === itemPath || location.pathname.startsWith(`${itemPath}/`))
-                : location.pathname === path || location.pathname.startsWith(`${path}/`);
-        return (
-          <NavLink key={path} to={path} end={path === "/"} className={`mobile-bottom-nav-item ${isActive ? "active" : ""}`}>
-            <Icon size={21} /><span>{label}</span>
-          </NavLink>
-        );
-      })}
-      <button type="button" className={`mobile-bottom-nav-item mobile-bottom-add ${addOpen ? "active" : ""}`} onClick={onAdd} aria-expanded={addOpen} aria-label="Add to TASKBAR">
-        {addOpen ? <X size={21} /> : <Plus size={22} />}<span>Add</span>
+    <nav
+      className="mobile-bottom-navigation"
+      aria-label="Mobile navigation"
+    >
+      {mobilePrimaryNavigation.map(
+        ({ label, path, icon: Icon }) => {
+          let isActive;
+
+          if (path === "/") {
+            isActive = location.pathname === "/";
+          } else if (path === "/learning") {
+            isActive = studyPaths.some(matchesPath);
+          } else if (path === "/job-preparation") {
+            isActive = careerPaths.some(matchesPath);
+          } else {
+            isActive = matchesPath(path);
+          }
+
+          return (
+            <NavLink
+              key={path}
+              to={path}
+              end={path === "/"}
+              className={`mobile-bottom-nav-item ${
+                isActive ? "active" : ""
+              }`}
+            >
+              <Icon size={21} />
+              <span>{label}</span>
+            </NavLink>
+          );
+        }
+      )}
+
+      <button
+        type="button"
+        className={`mobile-bottom-nav-item mobile-bottom-add ${
+          addOpen ? "active" : ""
+        }`}
+        onClick={onAdd}
+        aria-expanded={addOpen}
+        aria-label="Add to TASKBAR"
+      >
+        {addOpen ? (
+          <X size={21} />
+        ) : (
+          <Plus size={22} />
+        )}
+
+        <span>Add</span>
       </button>
-      <button type="button" className={`mobile-bottom-nav-item ${moreOpen || isMoreRoute ? "active" : ""}`} onClick={onMore} aria-expanded={moreOpen} aria-label="Open more navigation">
-        {moreOpen ? <X size={21} /> : <MoreHorizontal size={24} />}<span>More</span>
+
+      <button
+        type="button"
+        className={`mobile-bottom-nav-item ${
+          moreOpen || isMoreRoute
+            ? "active"
+            : ""
+        }`}
+        onClick={onMore}
+        aria-expanded={moreOpen}
+        aria-label="Open more navigation"
+      >
+        {moreOpen ? (
+          <X size={21} />
+        ) : (
+          <MoreHorizontal size={24} />
+        )}
+
+        <span>More</span>
       </button>
     </nav>
   );
 }
 
 /* =========================================================
-   BACKGROUND
-   ========================================================= */
+   PAGE BACKGROUND
+========================================================= */
 
 function PageBackground() {
-  const location =
-    useLocation();
+  const location = useLocation();
 
   const isProfilePage =
-    location.pathname ===
-    "/profile";
+    location.pathname === "/profile";
 
   const [
     backgroundImage,
@@ -928,8 +1155,7 @@ function PageBackground() {
       return (
         localStorage.getItem(
           "taskbar-custom-page-background"
-        ) ||
-        "/spiderman-bg.jpg"
+        ) || "/spiderman-bg.jpg"
       );
     } catch {
       return "/spiderman-bg.jpg";
@@ -942,8 +1168,7 @@ function PageBackground() {
         setBackgroundImage(
           localStorage.getItem(
             "taskbar-custom-page-background"
-          ) ||
-            "/spiderman-bg.jpg"
+          ) || "/spiderman-bg.jpg"
         );
       } catch {
         setBackgroundImage(
@@ -985,68 +1210,107 @@ function PageBackground() {
     <div
       className="taskbar-spiderman-background"
       style={{
-        "--taskbar-page-background": `url("${backgroundImage}")`,
+        "--taskbar-page-background":
+          `url("${backgroundImage}")`,
       }}
       aria-hidden="true"
     />
   );
 }
 
+/* =========================================================
+   ADD ACTION MENU
+========================================================= */
+
 function AddActionMenu({ isOpen, onClose }) {
-  if (!isOpen) return null;
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [isOpen]);
 
   const actions = [
-    { label: "Add Task", description: "Create a quick task", path: "/quick-tasks", icon: ListTodo },
-    { label: "Add Goal", description: "Create a new goal", path: "/goals", icon: Target },
-    { label: "Add Note", description: "Write a quick note", path: "/quick-notes", icon: StickyNote },
+    { label: "Add Task", description: "Create a personal task", path: "/todo-list", icon: ListTodo, direct: true },
+    { label: "Add Goal", description: "Open your goals", path: "/goals", icon: Target },
+    { label: "Add Note", description: "Open quick notes", path: "/quick-notes", icon: StickyNote },
+    { label: "Add Reminder", description: "Set a date and time", path: "/reminders", icon: Bell, direct: true },
+    { label: "Add Expense", description: "Record an expense", path: "/expenses", icon: Wallet, direct: true },
   ];
 
-  return (
-    <div className="taskbar-add-menu-overlay" role="dialog" aria-modal="true" aria-label="Add to TASKBAR" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="taskbar-add-menu">
-        <div className="taskbar-add-menu-header">
-          <div>
-            <span className="taskbar-add-menu-eyebrow">TASKBAR</span>
-            <h2>Add something</h2>
-            <p>Choose what you want to add.</p>
-          </div>
-          <button type="button" className="taskbar-add-menu-close" onClick={onClose} aria-label="Close add menu"><X size={21} /></button>
-        </div>
-        <div className="taskbar-add-menu-grid">
-          {actions.map(({ label, description, path, icon: Icon }) => (
-            <NavLink key={path} to={path} className="taskbar-add-action" onClick={onClose}>
-              <span className="taskbar-add-action-icon"><Icon size={21} /></span>
-              <span className="taskbar-add-action-copy"><strong>{label}</strong><small>{description}</small></span>
-            </NavLink>
-          ))}
-        </div>
-      </div>
-    </div>
+  if (!isOpen) return null;
+  return createPortal(
+    <dialog ref={dialogRef} className="tb-create-dialog" aria-labelledby="tb-create-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+      }}>
+      <header className="tb-create-heading">
+        <div><h2 id="tb-create-title">Add something</h2><p>Choose what you want to add.</p></div>
+        <button type="button" onClick={onClose} aria-label="Close add menu"><X size={22} /></button>
+      </header>
+      <nav className="tb-create-actions" aria-label="Create an item">
+        {actions.map(({ label, description, path, icon: Icon, direct }) => (
+          <NavLink key={path} to={path} state={direct ? { openCreateForm: true } : null}
+            className="tb-create-action" onClick={onClose}>
+            <Icon size={24} aria-hidden="true" />
+            <span><strong>{label}</strong><small>{description}</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </NavLink>
+        ))}
+      </nav>
+    </dialog>, document.body
   );
 }
 
 /* =========================================================
-   APP LAYOUT
-   ========================================================= */
+   APP HEADER
+========================================================= */
 
-function AppHeader({ isProfilePage, onMenuToggle, sidebarOpen, mobileMainMenuOpen }) {
+function AppHeader({
+  isProfilePage,
+  onMenuToggle,
+  sidebarOpen,
+  mobileMainMenuOpen,
+}) {
   const location = useLocation();
 
-  const [headerProfile, setHeaderProfile] = useState(null);
+  const [
+    headerProfile,
+    setHeaderProfile,
+  ] = useState(null);
 
   useEffect(() => {
     let active = true;
 
     async function loadHeaderProfile() {
       try {
-        const items = await getItemsFromFirestore("profile");
-        const profile = Array.isArray(items) ? items[0] || null : items || null;
+        const items =
+          await getItemsFromFirestore("profile");
+
+        const profile = Array.isArray(items)
+          ? items[0] || null
+          : items || null;
 
         if (active) {
           setHeaderProfile(profile);
         }
       } catch (error) {
-        console.error("Failed to load header profile:", error);
+        console.error(
+          "Failed to load header profile:",
+          error
+        );
       }
     }
 
@@ -1058,57 +1322,164 @@ function AppHeader({ isProfilePage, onMenuToggle, sidebarOpen, mobileMainMenuOpe
       }
     };
 
-    window.addEventListener("taskbar-profile-changed", handleProfileChanged);
+    window.addEventListener(
+      "taskbar-profile-changed",
+      handleProfileChanged
+    );
 
     return () => {
       active = false;
-      window.removeEventListener("taskbar-profile-changed", handleProfileChanged);
+
+      window.removeEventListener(
+        "taskbar-profile-changed",
+        handleProfileChanged
+      );
     };
   }, []);
+
   const pageTitles = {
-    "/": "Home", "/learning": "Learning",
-    "/calendar": "Calendar", "/assessments": "Assessments", "/study-sessions": "Study Sessions",
-    "/todo-list": "To-Do List", "/goals": "Goals", "/quick-notes": "Quick Notes",
-    "/reminders": "Reminders", "/water": "Water", "/activities": "Activities",
-    "/income": "Income", "/expenses": "Expenses", "/budget": "Budget", "/reports": "Reports",
-    "/daily-review": "Daily Review", "/weekly-review": "Weekly Review",
-    "/job-preparation": "Job Preparation", "/applications": "Applications", "/saved-jobs": "Saved Jobs",
-    "/resumes": "Resumes", "/interviews": "Interviews", "/projects": "Projects",
-    "/settings": "Settings", "/profile": "Profile",
+    "/": "Home",
+    "/learning": "Learning",
+    "/calendar": "Calendar",
+    "/assessments": "Assessments",
+    "/study-sessions": "Study Sessions",
+    "/todo-list": "To-Do List",
+    "/goals": "Goals",
+    "/quick-notes": "Quick Notes",
+    "/reminders": "Reminders",
+    "/water": "Water",
+    "/activities": "Activities",
+    "/challenges": "Challenges",
+    "/income": "Income",
+    "/expenses": "Expenses",
+    "/budget": "Budget",
+    "/reports": "Reports",
+    "/daily-review": "Daily Review",
+    "/weekly-review": "Weekly Review",
+    "/job-preparation": "Job Preparation",
+    "/applications": "Applications",
+    "/saved-jobs": "Saved Jobs",
+    "/resumes": "Resumes",
+    "/interviews": "Interviews",
+    "/projects": "Projects",
+    "/settings": "Settings",
+    "/profile": "Profile",
+    "/creative-calendar": "Creative Calendar",
+    "/youtube-studio": "YouTube Studio",
+    "/story-studio": "Story Studio",
   };
-  const exactTitle = pageTitles[location.pathname];
-  const fallbackPath = Object.keys(pageTitles).filter((path) => path !== "/" && location.pathname.startsWith(`${path}/`)).sort((a,b) => b.length-a.length)[0];
-  const title = exactTitle || pageTitles[fallbackPath] || "TASKBAR";
+
+  const exactTitle =
+    pageTitles[location.pathname];
+
+  const fallbackPath = Object.keys(pageTitles)
+    .filter(
+      (path) =>
+        path !== "/" &&
+        location.pathname.startsWith(`${path}/`)
+    )
+    .sort(
+      (a, b) => b.length - a.length
+    )[0];
+
+  const title =
+    exactTitle ||
+    pageTitles[fallbackPath] ||
+    "TASKBAR";
+
+  const menuOpen =
+    sidebarOpen || mobileMainMenuOpen;
+
+  const profileInitial = (
+    headerProfile?.name?.trim()?.charAt(0) ||
+    "P"
+  ).toUpperCase();
 
   return (
-    <header className={`taskbar-header ${isProfilePage ? "profile-header" : ""}`}>
+    <header
+      className={`taskbar-header ${
+        isProfilePage ? "profile-header" : ""
+      }`}
+    >
       <div className="taskbar-header-left">
-        <button type="button" className="taskbar-header-menu" onClick={onMenuToggle} aria-label={(sidebarOpen || mobileMainMenuOpen) ? "Close navigation" : "Open navigation"} aria-expanded={sidebarOpen || mobileMainMenuOpen}>
-          {sidebarOpen || mobileMainMenuOpen ? <X size={21} /> : <Menu size={21} />}
+        <button
+          type="button"
+          className="taskbar-header-menu"
+          onClick={onMenuToggle}
+          aria-label={
+            menuOpen
+              ? "Close navigation"
+              : "Open navigation"
+          }
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? (
+            <X size={21} />
+          ) : (
+            <Menu size={21} />
+          )}
         </button>
+
         <div className="taskbar-header-brand">
-          <span className="taskbar-header-logo-mark" aria-hidden="true"><Zap size={30} fill="currentColor" /></span>
+          <span
+            className="taskbar-header-logo-mark"
+            aria-hidden="true"
+          >
+            <Zap
+              size={30}
+              fill="currentColor"
+            />
+          </span>
+
           <strong>TASKBAR</strong>
           <span>{title}</span>
         </div>
       </div>
+
       <div className="taskbar-header-right">
-        <div className="taskbar-header-page-title">{title}</div>
-        <NavLink to="/reminders" className="taskbar-header-notification" aria-label="Open reminders">
+        <div className="taskbar-header-page-title">
+          {title}
+        </div>
+
+        <NavLink
+          to="/reminders"
+          className="taskbar-header-notification"
+          aria-label="Open reminders"
+        >
           <Bell size={25} />
-          <span className="taskbar-notification-dot" aria-hidden="true" />
+
+          <span
+            className="taskbar-notification-dot"
+            aria-hidden="true"
+          />
         </NavLink>
-        <NavLink to="/profile" className={`taskbar-header-profile ${isProfilePage ? "active" : ""}`} aria-label="Open profile">
-          <span className="taskbar-header-avatar" aria-hidden="true">
+
+        <NavLink
+          to="/profile"
+          className={`taskbar-header-profile ${
+            isProfilePage ? "active" : ""
+          }`}
+          aria-label="Open profile"
+        >
+          <span
+            className="taskbar-header-avatar"
+            aria-hidden="true"
+          >
             {headerProfile?.photo ? (
-              <img src={headerProfile.photo} alt="" />
+              <img
+                src={headerProfile.photo}
+                alt=""
+              />
             ) : (
-              (headerProfile?.name?.trim()?.charAt(0) || "P").toUpperCase()
+              profileInitial
             )}
           </span>
 
           <span className="taskbar-header-profile-copy">
-            <strong>{headerProfile?.name?.trim() || "Profile"}</strong>
+            <strong>
+              {headerProfile?.name?.trim() ||
+                "Profile"}
+            </strong>
           </span>
         </NavLink>
       </div>
@@ -1116,9 +1487,12 @@ function AppHeader({ isProfilePage, onMenuToggle, sidebarOpen, mobileMainMenuOpe
   );
 }
 
+/* =========================================================
+   APP LAYOUT
+========================================================= */
+
 function AppLayout() {
-  const location =
-    useLocation();
+  const location = useLocation();
 
   const [
     sidebarOpen,
@@ -1169,13 +1543,13 @@ function AppLayout() {
   });
 
   const isProfilePage =
-    location.pathname ===
-    "/profile";
+    location.pathname === "/profile";
 
   useEffect(() => {
     setMobileMoreOpen(false);
     setAddMenuOpen(false);
     setMobileMainMenuOpen(false);
+
     setMobileMainOpenGroups({
       study: false,
       career: false,
@@ -1186,18 +1560,11 @@ function AppLayout() {
     });
   }, [location.pathname]);
 
-  function toggleGroup(
-    groupId
-  ) {
-    setOpenGroups(
-      (previous) => ({
-        ...previous,
-        [groupId]:
-          !previous[
-            groupId
-          ],
-      })
-    );
+  function toggleGroup(groupId) {
+    setOpenGroups((previous) => ({
+      ...previous,
+      [groupId]: !previous[groupId],
+    }));
   }
 
   function toggleMobileMainGroup(groupId) {
@@ -1212,26 +1579,36 @@ function AppLayout() {
   }
 
   function handleHeaderMenuToggle() {
-    if (typeof window !== "undefined" && window.innerWidth <= 700) {
-      setMobileMainMenuOpen((previous) => !previous);
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth <= 700
+    ) {
+      setMobileMainMenuOpen(
+        (previous) => !previous
+      );
+
       setMobileMoreOpen(false);
       setAddMenuOpen(false);
       return;
     }
 
-    setSidebarOpen((previous) => !previous);
+    setSidebarOpen(
+      (previous) => !previous
+    );
   }
 
   function closeSidebar() {
-    if (typeof window !== "undefined" && window.innerWidth <= 700) {
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth <= 700
+    ) {
       setSidebarOpen(false);
     }
   }
 
   function toggleMobileMore() {
     setMobileMoreOpen(
-      (previous) =>
-        !previous
+      (previous) => !previous
     );
   }
 
@@ -1258,12 +1635,8 @@ function AppLayout() {
       />
 
       <MobileMoreMenu
-        isOpen={
-          mobileMoreOpen
-        }
-        onClose={
-          closeMobileMore
-        }
+        isOpen={mobileMoreOpen}
+        onClose={closeMobileMore}
       />
 
       <AddActionMenu
@@ -1272,12 +1645,16 @@ function AppLayout() {
       />
 
       <div
-        className={`app-shell ${sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${isProfilePage ? "profile-route-active" : "normal-route-active"}`}
+        className={[
+          "app-shell",
+          sidebarOpen
+            ? "sidebar-open"
+            : "sidebar-closed",
+          isProfilePage
+            ? "profile-route-active"
+            : "normal-route-active",
+        ].join(" ")}
       >
-        {/* =================================================
-            SIDEBAR
-        ================================================= */}
-
         <aside
           className={`sidebar ${
             sidebarOpen
@@ -1286,88 +1663,45 @@ function AppLayout() {
           }`}
         >
           <div className="sidebar-brand">
-            <h1>
-              Taskbar
-            </h1>
-
-            <span>
-              Personal Dashboard
-            </span>
+            <h1>Taskbar</h1>
+            <span>Personal Dashboard</span>
           </div>
 
           <nav className="sidebar-nav">
-            {navigation.map(
-              (item) => {
-                if (
-                  item.type ===
-                  "single"
-                ) {
-                  const Icon =
-                    item.icon;
-
-                  return (
-                    <NavLink
-                      key={
-                        item.path
-                      }
-                      to={
-                        item.path
-                      }
-                      end={
-                        item.path ===
-                        "/"
-                      }
-                      className={({
-                        isActive,
-                      }) =>
-                        `sidebar-link ${
-                          isActive
-                            ? "active"
-                            : ""
-                        }`
-                      }
-                      onClick={
-                        closeSidebar
-                      }
-                    >
-                      <Icon
-                        size={19}
-                      />
-
-                      <span>
-                        {
-                          item.label
-                        }
-                      </span>
-                    </NavLink>
-                  );
-                }
+            {desktopNavigation.map((item) => {
+              if (item.type === "single") {
+                const Icon = item.icon;
 
                 return (
-                  <SidebarGroup
-                    key={item.id}
-                    group={item}
-                    isOpen={
-                      openGroups[
-                        item.id
-                      ]
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === "/"}
+                    className={({ isActive }) =>
+                      `sidebar-link ${
+                        isActive ? "active" : ""
+                      }`
                     }
-                    onToggle={
-                      toggleGroup
-                    }
-                    onNavigate={
-                      closeSidebar
-                    }
-                  />
+                    onClick={closeSidebar}
+                  >
+                    <Icon size={19} />
+                    <span>{item.label}</span>
+                  </NavLink>
                 );
               }
-            )}
+
+              return (
+                <SidebarGroup
+                  key={item.id}
+                  group={item}
+                  isOpen={openGroups[item.id]}
+                  onToggle={toggleGroup}
+                  onNavigate={closeSidebar}
+                />
+              );
+            })}
           </nav>
         </aside>
-
-        {/* =================================================
-            MAIN CONTENT
-        ================================================= */}
 
         <main
           className={`main-content ${
@@ -1381,157 +1715,131 @@ function AppLayout() {
 
             <Route
               path="/"
-              element={
-                <Home />
-              }
+              element={<Home />}
             />
 
             {/* STUDY */}
 
             <Route
               path="/learning"
-              element={
-                <Learning />
-              }
+              element={<Learning />}
             />
 
             <Route
               path="/assessments"
-              element={
-                <Assessments />
-              }
+              element={<Assessments />}
             />
 
             <Route
               path="/study-sessions"
-              element={
-                <StudySessions />
-              }
+              element={<StudySessions />}
             />
 
             {/* PRODUCTIVITY */}
 
             <Route
               path="/todo-list"
-              element={
-                <TodoList />
-              }
+              element={<TodoList />}
             />
 
             <Route
               path="/goals"
-              element={
-                <Goals />
-              }
+              element={<Goals />}
             />
 
             <Route
               path="/quick-notes"
-              element={
-                <QuickNotes />
-              }
+              element={<QuickNotes />}
             />
 
             <Route
               path="/reminders"
-              element={
-                <Reminders />
-              }
+              element={<Reminders />}
             />
-
-            {/* Existing Quick Tasks page
-                remains available by URL for now */}
 
             <Route
               path="/quick-tasks"
-              element={
-                <QuickTasks />
-              }
+              element={<QuickTasks />}
             />
-
-            {/* Existing Daily Targets page
-                remains available by URL for now */}
 
             <Route
               path="/daily-targets"
-              element={
-                <DailyTargets />
-              }
+              element={<DailyTargets />}
             />
 
             {/* WELLNESS */}
 
             <Route
               path="/water"
-              element={
-                <Water />
-              }
+              element={<Water />}
             />
 
             <Route
               path="/activities"
-              element={
-                <Activities />
-              }
+              element={<Activities />}
             />
 
-            {/* CALENDAR */}
+            <Route
+              path="/challenges"
+              element={<Challenges />}
+            />
+
+            {/* CREATIVE STUDIOS */}
+
+            <Route
+              path="/youtube-studio"
+              element={<YouTubeStudio />}
+            />
+
+            <Route
+              path="/story-studio"
+              element={<StoryStudio />}
+            />
+
+            <Route
+              path="/creative-calendar"
+              element={<CreativeCalendar />}
+            />
+
+            {/* EXISTING CALENDAR */}
 
             <Route
               path="/calendar"
-              element={
-                <CalendarView />
-              }
+              element={<CalendarView />}
             />
 
-            {/* INSIGHTS */}
+            {/* INSIGHTS AND REVIEWS */}
 
             <Route
               path="/insights"
-              element={
-                <Reports />
-              }
+              element={<Reports />}
             />
-
-            {/* Keep existing Reports route available */}
 
             <Route
               path="/reports"
-              element={
-                <Reports />
-              }
+              element={<Reports />}
             />
 
             <Route
               path="/daily-review"
-              element={
-                <DailyReviewRoute />
-              }
+              element={<DailyReviewRoute />}
             />
 
             <Route
               path="/weekly-review"
-              element={
-                <WeeklyReview />
-              }
+              element={<WeeklyReview />}
             />
 
-            {/* PROFILE */}
+            {/* PROFILE AND SETTINGS */}
 
             <Route
               path="/profile"
-              element={
-                <Profile />
-              }
+              element={<Profile />}
             />
-
-            {/* SETTINGS */}
 
             <Route
               path="/settings"
-              element={
-                <Settings />
-              }
+              element={<Settings />}
             />
 
             {/* CAREER */}
@@ -1548,44 +1856,32 @@ function AppLayout() {
 
             <Route
               path="/job-preparation"
-              element={
-                <JobPreparation />
-              }
+              element={<JobPreparation />}
             />
 
             <Route
               path="/applications"
-              element={
-                <Applications />
-              }
+              element={<Applications />}
             />
 
             <Route
               path="/saved-jobs"
-              element={
-                <SavedJobs />
-              }
+              element={<SavedJobs />}
             />
 
             <Route
               path="/resumes"
-              element={
-                <Resumes />
-              }
+              element={<Resumes />}
             />
 
             <Route
               path="/interviews"
-              element={
-                <Interviews />
-              }
+              element={<Interviews />}
             />
 
             <Route
               path="/projects"
-              element={
-                <Projects />
-              }
+              element={<Projects />}
             />
 
             {/* FINANCE */}
@@ -1602,53 +1898,52 @@ function AppLayout() {
 
             <Route
               path="/income"
-              element={
-                <Income />
-              }
+              element={<Income />}
             />
 
             <Route
               path="/expenses"
-              element={
-                <Expenses />
-              }
+              element={<Expenses />}
             />
 
             <Route
               path="/budget"
-              element={
-                <Budget />
-              }
+              element={<Budget />}
             />
           </Routes>
         </main>
       </div>
 
-      {/* =================================================
-          MOBILE BOTTOM NAVIGATION
-      ================================================= */}
-
       <MobileBottomNavigation
         onMore={toggleMobileMore}
         moreOpen={mobileMoreOpen}
-        onAdd={() => setAddMenuOpen((previous) => !previous)}
+        onAdd={() =>
+          setAddMenuOpen(
+            (previous) => !previous
+          )
+        }
         addOpen={addMenuOpen}
       />
     </>
   );
 }
+
 /* =========================================================
    PIN GATE
-   ========================================================= */
+========================================================= */
 
 function PinGate() {
   const { user } = useAuth();
-  const [pinState, setPinState] = useState("checking");
+
+  const [
+    pinState,
+    setPinState,
+  ] = useState("checking");
 
   useEffect(() => {
     let cancelled = false;
 
-    const checkPin = async () => {
+    async function checkPin() {
       if (!user) {
         return;
       }
@@ -1656,7 +1951,8 @@ function PinGate() {
       setPinState("checking");
 
       try {
-        const pinStatus = await getPinStatus();
+        const pinStatus =
+          await getPinStatus();
 
         if (cancelled) {
           return;
@@ -1670,13 +1966,16 @@ function PinGate() {
           setPinState("locked");
         }
       } catch (error) {
-        console.error("PIN status check failed:", error);
+        console.error(
+          "PIN status check failed:",
+          error
+        );
 
         if (!cancelled) {
           setPinState("setup");
         }
       }
-    };
+    }
 
     checkPin();
 
@@ -1694,7 +1993,7 @@ function PinGate() {
           alignItems: "center",
           justifyContent: "center",
           background: "#0f0f0f",
-          color: "#fff",
+          color: "#ffffff",
           fontSize: "18px",
         }}
       >
@@ -1706,9 +2005,9 @@ function PinGate() {
   if (pinState === "setup") {
     return (
       <PinSetup
-        onComplete={() => {
-          setPinState("unlocked");
-        }}
+        onComplete={() =>
+          setPinState("unlocked")
+        }
       />
     );
   }
@@ -1716,12 +2015,12 @@ function PinGate() {
   if (pinState === "locked") {
     return (
       <PinLock
-        onSuccess={() => {
-          setPinState("unlocked");
-        }}
-        onForgotPin={() => {
-          setPinState("forgot");
-        }}
+        onSuccess={() =>
+          setPinState("unlocked")
+        }
+        onForgotPin={() =>
+          setPinState("forgot")
+        }
       />
     );
   }
@@ -1729,12 +2028,12 @@ function PinGate() {
   if (pinState === "forgot") {
     return (
       <ForgotPin
-        onBack={() => {
-          setPinState("locked");
-        }}
-        onComplete={() => {
-          setPinState("locked");
-        }}
+        onBack={() =>
+          setPinState("locked")
+        }
+        onComplete={() =>
+          setPinState("locked")
+        }
       />
     );
   }
@@ -1751,13 +2050,10 @@ function PinGate() {
 
 /* =========================================================
    PROTECTED APP
-   ========================================================= */
+========================================================= */
 
 function ProtectedApp() {
-  const {
-    user,
-    loading,
-  } = useAuth();
+  const { user, loading } = useAuth();
 
   if (loading) {
     return (
@@ -1768,7 +2064,7 @@ function ProtectedApp() {
           alignItems: "center",
           justifyContent: "center",
           background: "#0f0f0f",
-          color: "#fff",
+          color: "#ffffff",
           fontSize: "18px",
         }}
       >
@@ -1778,7 +2074,12 @@ function ProtectedApp() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
   }
 
   return <PinGate />;
@@ -1786,7 +2087,7 @@ function ProtectedApp() {
 
 /* =========================================================
    MAIN APP
-   ========================================================= */
+========================================================= */
 
 function App() {
   return (

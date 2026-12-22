@@ -1,3 +1,4 @@
+import useOpenCreateForm from "../../hooks/useOpenCreateForm";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   WalletCards,
@@ -352,6 +353,8 @@ export default function Expenses() {
   /* =========================================================
      ADD FORM
      ========================================================= */
+
+  useOpenCreateForm(openAddForm);
 
   function openAddForm() {
     setEditingId(null);

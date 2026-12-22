@@ -1,3 +1,4 @@
+import useOpenCreateForm from "../../hooks/useOpenCreateForm";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -807,6 +808,8 @@ function Reminders() {
   /* =========================================================
      ADD
   ========================================================= */
+
+  useOpenCreateForm(openAddForm);
 
   function openAddForm() {
     setEditingReminder(null);

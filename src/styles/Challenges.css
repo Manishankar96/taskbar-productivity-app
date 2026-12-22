@@ -1,0 +1,576 @@
+/* =========================================================
+   CHALLENGES
+   Uses the application's existing Settings theme
+   ========================================================= */
+
+html body .challenge-page {
+  --ch-accent: var(--taskbar-theme-main, #0066ff);
+  --ch-text: var(--tb-text, #ffffff);
+  --ch-muted: var(--tb-muted, #cbd5e1);
+  --ch-glass: var(--tb-glass, rgba(13, 13, 15, 0.76));
+  --ch-border: var(--tb-line, rgba(255, 255, 255, 0.16));
+
+  --ch-readable-accent: color-mix(
+    in srgb,
+    var(--ch-accent) 40%,
+    white
+  );
+
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 24px);
+
+  color: var(--ch-text) !important;
+  font-family: inherit;
+  line-height: 1.5;
+  color-scheme: dark;
+}
+
+html body .challenge-page *,
+html body .challenge-page *::before,
+html body .challenge-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- TEXT ---------- */
+
+html body .challenge-page :is(h1, h2, h3, label, strong) {
+  color: var(--ch-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html body .challenge-page h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+}
+
+html body .challenge-page h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+html body .challenge-page h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+html body .challenge-page p {
+  margin: 8px 0 14px;
+  color: var(--ch-muted) !important;
+  line-height: 1.65;
+}
+
+html body .challenge-page .challenge-eyebrow {
+  color: var(--ch-readable-accent) !important;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+html body .challenge-page .challenge-help {
+  font-size: 13px;
+}
+
+html body .challenge-page .challenge-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- GLASS CARDS ---------- */
+
+html body .challenge-page .challenge-card {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 26px);
+
+  background: var(--ch-glass) !important;
+  border: 1px solid var(--ch-border);
+  border-radius: 20px;
+
+  box-shadow: var(--tb-shadow, 0 14px 38px rgba(0, 0, 0, 0.25));
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* ---------- ROWS AND ACTIONS ---------- */
+
+html body .challenge-page :is(
+  .challenge-row,
+  .challenge-tabs,
+  .challenge-actions
+) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+html body .challenge-page .challenge-row {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+html body .challenge-page .challenge-row > * {
+  min-width: 0;
+}
+
+html body .challenge-page .challenge-actions {
+  margin-top: 14px;
+}
+
+/* ---------- NORMAL THEME BUTTONS ---------- */
+
+html body .challenge-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+
+  background: var(
+    --taskbar-theme-gradient,
+    linear-gradient(135deg, #0066ff, #004466)
+  ) !important;
+
+  border: 1px solid var(--ch-accent) !important;
+  border-radius: 11px;
+
+  box-shadow:
+    0 7px 17px var(--taskbar-theme-shadow, rgba(0, 0, 0, 0.25));
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  cursor: pointer;
+
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+
+html body .challenge-page button :is(span, strong, small, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body .challenge-page button:hover:not(:disabled) {
+  filter: brightness(1.1);
+
+  box-shadow:
+    0 10px 23px var(--taskbar-theme-shadow, rgba(0, 0, 0, 0.3));
+}
+
+html body .challenge-page button[aria-pressed="true"] {
+  border-color: #ffffff !important;
+
+  box-shadow:
+    inset 0 -3px 0 #ffffff,
+    0 7px 17px var(--taskbar-theme-shadow, rgba(0, 0, 0, 0.25));
+}
+
+html body .challenge-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+  box-shadow: none;
+}
+
+html body .challenge-page :focus-visible {
+  outline: 2px solid var(--ch-readable-accent) !important;
+  outline-offset: 3px;
+}
+
+/* ---------- FORM CONTROLS ---------- */
+
+html body .challenge-page label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html body .challenge-page :is(
+  input:not([type="checkbox"]),
+  select,
+  textarea
+) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 14px;
+
+  font: inherit;
+  font-size: 16px;
+
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+
+  background: rgba(9, 13, 22, 0.9) !important;
+  border: 1px solid var(--ch-border);
+  border-radius: 11px;
+  color-scheme: dark;
+}
+
+html body .challenge-page :is(input, textarea)::placeholder {
+  color: #aeb9ca !important;
+  -webkit-text-fill-color: #aeb9ca !important;
+  opacity: 1;
+}
+
+html body .challenge-page :is(
+  input:not([type="checkbox"]),
+  select,
+  textarea
+):focus {
+  border-color: var(--ch-accent) !important;
+
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,
+    var(--ch-accent) 20%,
+    transparent
+  ) !important;
+}
+
+html body .challenge-page select option {
+  background: #111722;
+  color: #ffffff;
+}
+
+html body .challenge-page textarea {
+  resize: vertical;
+}
+
+html body .challenge-page fieldset {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html body .challenge-page .challenge-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* ---------- DAILY CHECKLIST ---------- */
+
+html body .challenge-page .challenge-checklist {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+html body .challenge-page .challenge-check-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+
+  min-height: 66px;
+  padding: 16px;
+
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--ch-border);
+  border-radius: 13px;
+  cursor: pointer;
+}
+
+html body .challenge-page .challenge-check-row:has(input:checked) {
+  background: color-mix(
+    in srgb,
+    var(--ch-accent) 14%,
+    rgba(0, 0, 0, 0.4)
+  );
+
+  border-color: var(--ch-accent);
+}
+
+html body .challenge-page .challenge-check-row input {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+
+  position: static !important;
+  flex: 0 0 24px;
+
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+
+  opacity: 1 !important;
+  accent-color: var(--ch-accent);
+  cursor: pointer;
+}
+
+html body .challenge-page .challenge-check-row input:disabled {
+  cursor: default;
+}
+
+html body .challenge-page .challenge-check-row span {
+  min-width: 0;
+  color: var(--ch-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  overflow-wrap: anywhere;
+}
+
+html body .challenge-page .challenge-progress-text {
+  color: var(--ch-text) !important;
+  font-weight: 700;
+}
+
+/* ---------- PROGRESS BAR ---------- */
+
+html body .challenge-page progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  accent-color: var(--ch-accent);
+}
+
+html body .challenge-page progress::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+html body .challenge-page progress::-webkit-progress-value {
+  background: var(--taskbar-theme-gradient, var(--ch-accent));
+  border-radius: 999px;
+}
+
+html body .challenge-page progress::-moz-progress-bar {
+  background: var(--taskbar-theme-gradient, var(--ch-accent));
+  border-radius: 999px;
+}
+
+/* ---------- CUSTOM CHECKLIST EDITOR ---------- */
+
+html body .challenge-page .challenge-rule-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ch-border);
+}
+
+html body .challenge-page .challenge-rule-editor > label {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+html body .challenge-page .challenge-rule-editor .challenge-actions {
+  margin-top: 0;
+}
+
+/* ---------- DAILY HISTORY ---------- */
+
+html body .challenge-page .challenge-history {
+  display: grid;
+  gap: 10px;
+}
+
+html body .challenge-page .challenge-history button {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+}
+
+/* ---------- PAYMENT CARDS ---------- */
+
+html body .challenge-page .challenge-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 300px), 1fr)
+  );
+  gap: 16px;
+}
+
+html body .challenge-page .challenge-payment {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--ch-border);
+  border-top: 3px solid var(--ch-accent);
+  border-radius: 16px;
+}
+
+html body .challenge-page .challenge-payment > .challenge-actions {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+html body .challenge-page .challenge-amount {
+  display: block;
+  margin-bottom: 6px;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+html body .challenge-page .challenge-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+
+  background: #735617;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html body .challenge-page .challenge-badge.paid {
+  background: #146447;
+}
+
+html body .challenge-page .challenge-badge.overdue {
+  background: #8b263e;
+}
+
+/* ---------- REMINDER DETAILS ---------- */
+
+html body .challenge-page details {
+  margin: 14px 0;
+  color: var(--ch-text);
+  overflow-wrap: anywhere;
+}
+
+html body .challenge-page summary {
+  padding: 10px 0;
+  color: var(--ch-readable-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html body .challenge-page details ul {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+  padding-left: 22px;
+  color: var(--ch-muted);
+  font-size: 13px;
+}
+
+/* ---------- FEEDBACK ---------- */
+
+html body .challenge-page :is(
+  .challenge-error,
+  .challenge-message
+) {
+  margin: 0;
+  padding: 14px 16px;
+  color: #ffffff !important;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+html body .challenge-page .challenge-error {
+  background: #711f35;
+  border: 1px solid #ba536b;
+}
+
+html body .challenge-page .challenge-message {
+  background: #165d48;
+  border: 1px solid #39876e;
+}
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 640px) {
+  html body .challenge-page {
+    gap: 16px;
+    padding: 8px;
+  }
+
+  html body .challenge-page .challenge-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  html body .challenge-page .challenge-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html body .challenge-page .challenge-tabs > button {
+    flex: 1 1 140px;
+  }
+
+  html body .challenge-page .challenge-row {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  html body .challenge-page .challenge-actions {
+    gap: 8px;
+  }
+
+  html body .challenge-page .challenge-check-row {
+    padding: 14px;
+  }
+
+  html body .challenge-page .challenge-rule-editor > label {
+    flex-basis: 100%;
+  }
+
+  html body .challenge-page .challenge-payment {
+    padding: 16px;
+  }
+
+  html body .challenge-page .challenge-payment-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html body .challenge-page button {
+    transition: none;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  html body .challenge-page .challenge-card {
+    background: rgba(13, 13, 15, 0.96) !important;
+  }
+}

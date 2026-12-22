@@ -1,3 +1,4 @@
+import useOpenCreateForm from "../../hooks/useOpenCreateForm";
 import { useEffect, useMemo, useState } from "react";
 import {
   ListTodo,
@@ -434,6 +435,8 @@ function TodoList() {
    * ADD FORM
    * ============================================================
    */
+
+  useOpenCreateForm(openAddForm);
 
   function openAddForm() {
     setEditingTodo(null);
