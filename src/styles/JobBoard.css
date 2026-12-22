@@ -1,0 +1,213 @@
+/* JOB BOARD */
+
+.jobs-view-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 16px 0 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html body .jobs-view-toggle button {
+  padding: 7px 16px !important;
+  min-height: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #a8aec0 !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html body .jobs-view-toggle button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #e2231a, #7a0d12) !important;
+  color: #fff !important;
+}
+
+.jobs-followups {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(245, 183, 10, 0.1);
+  border: 1px solid rgba(245, 183, 10, 0.4);
+  color: #fde68a;
+}
+
+.jobs-followups svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.jobs-followups > div {
+  flex: 1;
+}
+
+.jobs-followups ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jobs-followups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #fef3c7;
+}
+
+html body .jobs-followups li button {
+  padding: 4px 12px !important;
+  min-height: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.jobs-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.jobs-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  min-height: 180px;
+  border-radius: 18px;
+  background: rgba(10, 12, 20, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid var(--col, #e2231a);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.jobs-column-0 { --col: #3b82f6; }
+.jobs-column-1 { --col: #a855f7; }
+.jobs-column-2 { --col: #f59e0b; }
+.jobs-column-3 { --col: #22c55e; }
+
+.jobs-column header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #fff;
+}
+
+.jobs-column header b {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--col) 25%, transparent);
+}
+
+.jobs-empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6f7689;
+}
+
+.jobs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f5f6fa;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.jobs-card:hover {
+  border-color: color-mix(in srgb, var(--col) 60%, transparent);
+  transform: translateY(-1px);
+}
+
+.jobs-card strong {
+  overflow-wrap: anywhere;
+}
+
+.jobs-card > span {
+  font-size: 13px;
+  color: #cbd0dc;
+}
+
+.jobs-card small {
+  font-size: 12px;
+  color: #a8aec0;
+}
+
+.jobs-card em {
+  font-style: normal;
+}
+
+.jobs-card em.is-due {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.jobs-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+html body .jobs-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px !important;
+  min-height: 0 !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html body .jobs-card-actions button:hover {
+  border-color: var(--col) !important;
+  background: color-mix(in srgb, var(--col) 20%, transparent) !important;
+}
+
+html body .jobs-card-actions .jobs-reject {
+  color: #fca5a5 !important;
+}
+
+.jobs-closed {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #a8aec0;
+}
+
+@media (max-width: 720px) {
+  .jobs-board {
+    grid-template-columns: repeat(4, 78%);
+  }
+}

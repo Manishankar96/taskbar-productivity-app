@@ -7,6 +7,7 @@ import { getLocalDateKey, formatCurrency, formatDisplayDate } from "../utils/cal
 import { cardLabel, cardUsage, daysUntil, nextDueDate, saveMoneyItem as saveItem, deleteMoneyItem as deleteItem, useMoneyCollection as useCollection } from "../services/moneyStore";
 import { CHALLENGE_COLLECTION, runStatus } from "../services/challenge21";
 import { confetti } from "../utils/confetti";
+import { dueFollowUps } from "../components/career/JobBoard";
 import { processRecurringTasks } from "../services/recurringTaskService";
 import "../styles/Today.css";
 
@@ -80,6 +81,7 @@ export default function Today() {
   const [payments] = useCollection("cardPayments");
   const [challenges] = useCollection(CHALLENGE_COLLECTION);
   const [countdowns] = useCollection(COUNTDOWN_COLLECTION);
+  const [applications] = useCollection("applications");
 
   const [name, setName] = useState("");
   const [now, setNow] = useState(() => new Date());
@@ -132,9 +134,11 @@ export default function Today() {
     .map((c) => ({ c, status: runStatus(c, today) }))
     .filter(({ status }) => !status.todayDone);
 
+  const followUps = dueFollowUps(applications, today);
+
   const sortedCountdowns = [...countdowns].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
-  const total = openTodos.length + todayReminders.length + todayInterviews.length + soonTests.length + cardBills.length + challengeTodo.length;
+  const total = openTodos.length + followUps.length + todayReminders.length + todayInterviews.length + soonTests.length + cardBills.length + challengeTodo.length;
 
   async function toggleTodo(todo) {
     const completed = todo.completed !== true;
@@ -265,7 +269,7 @@ export default function Today() {
               <CalendarClock size={18} /> Coming up
             </h2>
           </div>
-          {todayReminders.length + todayInterviews.length + soonTests.length + cardBills.length + challengeTodo.length === 0 ? (
+          {followUps.length + todayReminders.length + todayInterviews.length + soonTests.length + cardBills.length + challengeTodo.length === 0 ? (
             <p className="today-empty">Nothing else today.</p>
           ) : (
             <ul className="today-list today-links">
@@ -274,6 +278,13 @@ export default function Today() {
                   <Bell size={16} />
                   <Link to="/reminders">{r.title}</Link>
                   {r.time && <em className="today-tag">{r.time}</em>}
+                </li>
+              ))}
+              {followUps.map((a) => (
+                <li key={`f-${a.id}`}>
+                  <Briefcase size={16} />
+                  <Link to="/applications">Follow up: {a.company}{a.role ? ` (${a.role})` : ""}</Link>
+                  <em className="today-tag">Job</em>
                 </li>
               ))}
               {todayInterviews.map((i) => (

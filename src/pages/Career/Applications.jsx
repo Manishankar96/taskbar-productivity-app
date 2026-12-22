@@ -1,3 +1,5 @@
+import JobBoard, { FollowUpAlert } from "../../components/career/JobBoard";
+import "../../styles/JobBoard.css";
 import React, { useEffect, useMemo, useState } from "react";
 import { getApplications, saveApplications } from "../../utils/db";
 import {
@@ -65,6 +67,7 @@ export default function Applications() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [view, setView] = useState("board");
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -283,6 +286,22 @@ export default function Applications() {
     }
   }
 
+  // Follow-up done: clear the date so the alert goes away.
+  async function saveFollowUpDone(application) {
+    const updatedApplications = applications.map((item) =>
+      item.id === application.id
+        ? { ...item, followUpDate: "", updatedAt: new Date().toISOString() }
+        : item
+    );
+
+    try {
+      await saveApplications(updatedApplications);
+      setApplications(updatedApplications);
+    } catch (error) {
+      console.error("Failed to save follow-up:", error);
+    }
+  }
+
   async function updateStatus(id, status) {
     const currentApplication = applications.find(
       (application) => application.id === id
@@ -389,6 +408,24 @@ export default function Applications() {
         />
       </div>
 
+      <FollowUpAlert
+        applications={applications}
+        onDone={(application) => saveFollowUpDone(application)}
+      />
+
+      <div className="jobs-view-toggle" role="group" aria-label="View">
+        <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")}>Board</button>
+        <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
+      </div>
+
+      {view === "board" && (
+        <JobBoard
+          applications={applications}
+          onMove={(application, status) => updateStatus(application.id, status)}
+        />
+      )}
+
+      {view === "list" && <>
       {/* Filters */}
       <div className="applications-filters">
         <div className="applications-search-wrap">
@@ -429,6 +466,7 @@ export default function Applications() {
           ))}
         </select>
       </div>
+      </>}
 
       {/* Add Form */}
       {showForm && (
@@ -591,6 +629,7 @@ export default function Applications() {
       )}
 
       {/* Applications */}
+      {view === "list" && (
       <section className="applications-card">
         <div className="applications-list-header">
           <h2>
@@ -635,6 +674,7 @@ export default function Applications() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }
