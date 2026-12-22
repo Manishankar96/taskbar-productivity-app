@@ -1,0 +1,626 @@
+/* =========================================================
+   PHASE 1 — NEW MODULE SUPPORT
+   Added to the current Taskbar CSS without removing any
+   existing styles.
+========================================================= */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.notification-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+
+
+
+/* =========================================================
+   PHASE 1 — NOTES / TARGETS / REMINDERS / TODO / STUDY
+========================================================= */
+
+.phase1-list {
+  display: grid;
+  gap: 12px;
+}
+
+.phase1-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.phase1-item:hover {
+  transform: translateY(-2px);
+  border-color: #d5deea;
+  box-shadow: var(--shadow-sm);
+}
+
+.phase1-item-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.phase1-item-content strong,
+.phase1-item-content span,
+.phase1-item-content p {
+  overflow-wrap: anywhere;
+}
+
+.phase1-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.phase1-empty {
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.phase1-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.phase1-completed {
+  opacity: 0.68;
+}
+
+.phase1-completed .phase1-item-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.phase1-search {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.phase1-search input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--text);
+  outline: none;
+}
+
+.phase1-search input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09);
+}
+
+.phase1-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.phase1-inline-row > * {
+  min-width: 0;
+}
+
+.phase1-time-info {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.phase1-disabled-placeholder {
+  opacity: 0.58;
+  cursor: not-allowed !important;
+}
+
+/* =========================================================
+   PHASE 1 — MOBILE SUPPORT
+========================================================= */
+
+@media (max-width: 900px)  {
+  
+}
+
+@media (max-width: 640px)  {
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  .phase1-item {
+    flex-direction: column;
+  }
+
+  .phase1-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 420px)  {
+  
+
+  
+
+  .phase1-item-actions {
+    justify-content: stretch;
+  }
+
+  .phase1-item-actions button {
+    flex: 1;
+  }
+}
+
+
+/* =========================================================
+   FINAL TASKBAR APP SHELL FIX
+   IMPORTANT:
+   App.jsx uses className="app-shell"
+   NOT className="app".
+========================================================= */
+
+.app-shell {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  position: relative;
+}
+
+/* Desktop sidebar - fixed to the full viewport */
+.app-shell > .sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+
+  flex: 0 0 255px !important;
+  width: 255px !important;
+  min-width: 255px !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  z-index: 100 !important;
+}
+
+/* Main content takes remaining width */
+.app-shell > .main-content {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+
+  position: relative !important;
+  margin: 0 0 0 255px !important;
+
+  overflow-x: hidden !important;
+}
+
+/* Keep the decorative background inside the content area.
+   Do NOT use position: fixed here. */
+.app-shell > .main-content::before,
+.app-shell > .main-content::after {
+  position: absolute !important;
+  pointer-events: none !important;
+}
+
+/* Navigation names used by the current App.jsx */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px)  {
+  .app-shell {
+    flex-direction: column !important;
+  }
+
+  .app-shell > .sidebar {
+    position: relative !important;
+
+    width: 100% !important;
+    min-width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+
+    flex: none !important;
+  }
+
+  .app-shell > .main-content {
+    width: 100% !important;
+    flex: none !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* =========================================================
+   TASKBAR FINAL VISUAL OVERRIDES
+   Spider-Man background BELOW the main layout
+   + Learning active-state cleanup
+   + 17 noticeable sidebar icon click animations
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. MAIN CONTENT BACKGROUND
+   The page/layout stays on top. The Spider-Man artwork sits
+   underneath the layout toward the bottom of the main area.
+   --------------------------------------------------------- */
+
+body {
+  background: #dfe7f0 !important;
+}
+
+.app-shell {
+  position: relative !important;
+  isolation: isolate !important;
+  background: transparent !important;
+}
+
+.app-shell > .main-content {
+  position: relative !important;
+  isolation: isolate !important;
+  background: #dfe7f0 !important;
+  overflow-x: hidden !important;
+}
+
+/* Clear image layer at the bottom of the main content.
+   It is BEHIND all page components. */
+.app-shell > .main-content::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
+  height: 480px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+
+  background-image: url("/spiderman-bg.jpg") !important;
+  background-repeat: no-repeat !important;
+  background-position: center bottom !important;
+  background-size: cover !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Remove the old decorative white/blue overlays. */
+.app::before,
+.app-shell::before,
+.app-shell > .main-content::after {
+  background: none !important;
+  opacity: 0 !important;
+  display: none !important;
+  content: none !important;
+}
+
+/* Keep every actual page/layout above the artwork. */
+.app-shell > .main-content > * {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* ---------------------------------------------------------
+   2. LEARNING ACTIVE ITEM — NO BLUE/PURPLE BACKGROUND
+   Only Learning loses the filled active background.
+   All other sidebar active states remain unchanged.
+   --------------------------------------------------------- */
+
+.sidebar-nav .sidebar-link:nth-child(2).active {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #cbd5e1 !important;
+}
+
+.sidebar-nav .sidebar-link:nth-child(2).active:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: white !important;
+}
+
+.sidebar-nav .sidebar-link:nth-child(2).active::before {
+  height: 70% !important;
+  background: #60a5fa !important;
+}
+
+/* ---------------------------------------------------------
+   3. PROGRESS BARS
+   Empty track stays empty/light. Only the fill gets color.
+   --------------------------------------------------------- */
+
+.progress-bar,
+
+.progress-track,
+
+.water-progress-track,
+
+.report-progress-bar  {
+  background: #e7edf5 !important;
+  background-image: none !important;
+}
+
+.progress-fill,
+
+.report-progress-bar > *  {
+  background-image: linear-gradient(90deg, #5f8ff0, #7c3aed) !important;
+}
+
+/* ---------------------------------------------------------
+   4. 17 SIDEBAR ICON CLICK ANIMATIONS
+   App.jsx uses Lucide SVG icons. These selectors target the
+   corresponding navigation position without changing JSX.
+   The animation is triggered when the item is active.
+   --------------------------------------------------------- */
+
+.sidebar-nav .sidebar-link svg {
+  transform-origin: center center;
+  will-change: transform, filter, opacity;
+}
+
+/* HOME — house pop */
+.sidebar-nav .sidebar-link:nth-child(1).active svg {
+  animation: taskbarHome .75s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes taskbarHome {
+  0% { transform: scale(1); }
+  25% { transform: translateY(-4px) scale(1.18) rotate(-3deg); }
+  45% { transform: translateY(1px) scale(.94) rotate(2deg); }
+  65% { transform: translateY(-2px) scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* LEARNING — book opening */
+.sidebar-nav .sidebar-link:nth-child(2).active svg {
+  animation: taskbarLearning .8s ease-out both;
+}
+@keyframes taskbarLearning {
+  0% { transform: perspective(80px) rotateY(0) scale(1); }
+  30% { transform: perspective(80px) rotateY(-24deg) scale(1.12); }
+  55% { transform: perspective(80px) rotateY(18deg) scale(1.08); }
+  78% { transform: perspective(80px) rotateY(-8deg) scale(1.04); }
+  100% { transform: perspective(80px) rotateY(0) scale(1); }
+}
+
+/* TIMETABLE — calendar flip */
+.sidebar-nav .sidebar-link:nth-child(3).active svg {
+  animation: taskbarCalendar .8s ease-out both;
+}
+@keyframes taskbarCalendar {
+  0% { transform: rotateX(0) scale(1); }
+  30% { transform: rotateX(65deg) scale(1.08); }
+  55% { transform: rotateX(-35deg) scale(1.13); }
+  75% { transform: rotateX(12deg) scale(1.05); }
+  100% { transform: rotateX(0) scale(1); }
+}
+
+/* GOALS — target pulse */
+.sidebar-nav .sidebar-link:nth-child(4).active svg {
+  animation: taskbarGoal .75s ease-out both;
+}
+@keyframes taskbarGoal {
+  0% { transform: scale(.82); filter: drop-shadow(0 0 0 rgba(96,165,250,0)); }
+  35% { transform: scale(1.28); filter: drop-shadow(0 0 8px rgba(96,165,250,.9)); }
+  60% { transform: scale(.92); }
+  82% { transform: scale(1.1); filter: drop-shadow(0 0 5px rgba(96,165,250,.5)); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* WATER — drop ripple */
+.sidebar-nav .sidebar-link:nth-child(6).active svg {
+  animation: taskbarWater .8s ease-out both;
+}
+@keyframes taskbarWater {
+  0% { transform: translateY(-5px) scale(.82); opacity: .55; }
+  35% { transform: translateY(3px) scale(1.2); opacity: 1; }
+  55% { transform: translateY(-1px) scale(.96); }
+  75% { transform: translateY(1px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ACTIVITIES — heartbeat */
+.sidebar-nav .sidebar-link:nth-child(8).active svg {
+  animation: taskbarActivity .85s ease-in-out both;
+}
+@keyframes taskbarActivity {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.08) translateX(-2px); }
+  28% { transform: scale(.92) translateX(2px); }
+  40% { transform: scale(1.2) translateX(-1px); }
+  52% { transform: scale(.96) translateX(1px); }
+  68% { transform: scale(1.08); }
+}
+
+/* ASSESSMENTS — checklist tick */
+.sidebar-nav .sidebar-link:nth-child(9).active svg {
+  animation: taskbarAssessment .8s ease-out both;
+}
+@keyframes taskbarAssessment {
+  0% { transform: scale(1); }
+  28% { transform: translateX(-3px) scale(1.12); }
+  45% { transform: translateX(4px) scale(1.06); }
+  62% { transform: translateX(-2px) scale(1.12); }
+  80% { transform: translateX(0) scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* QUICK TASKS — lightning strike */
+.sidebar-nav .sidebar-link:nth-child(10).active svg {
+  animation: taskbarLightning .7s ease-out both;
+}
+@keyframes taskbarLightning {
+  0% { transform: scale(.8) rotate(-8deg); filter: brightness(1); }
+  22% { transform: scale(1.25) rotate(5deg); filter: brightness(1.8) drop-shadow(0 0 7px rgba(96,165,250,.9)); }
+  38% { transform: scale(.9) rotate(-4deg); }
+  55% { transform: scale(1.16) rotate(2deg); filter: brightness(1.45); }
+  100% { transform: scale(1) rotate(0); filter: none; }
+}
+
+/* QUICK NOTES — writing motion */
+.sidebar-nav .sidebar-link:nth-child(11).active svg {
+  animation: taskbarNotes .8s ease-out both;
+}
+@keyframes taskbarNotes {
+  0% { transform: translateX(-4px) rotate(-12deg); }
+  25% { transform: translateX(4px) rotate(8deg) scale(1.1); }
+  50% { transform: translateX(-3px) rotate(-6deg) scale(1.08); }
+  75% { transform: translateX(2px) rotate(4deg) scale(1.04); }
+  100% { transform: translateX(0) rotate(0) scale(1); }
+}
+
+/* DAILY TARGETS — target hit */
+.sidebar-nav .sidebar-link:nth-child(12).active svg {
+  animation: taskbarDailyTarget .8s ease-out both;
+}
+@keyframes taskbarDailyTarget {
+  0% { transform: scale(.72) translateX(7px); }
+  30% { transform: scale(1.2) translateX(-2px); filter: drop-shadow(0 0 8px rgba(96,165,250,.8)); }
+  48% { transform: scale(.9) translateX(2px); }
+  68% { transform: scale(1.1) translateX(0); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* REMINDERS — bell shake */
+.sidebar-nav .sidebar-link:nth-child(13).active svg {
+  animation: taskbarBell .8s ease-in-out both;
+}
+@keyframes taskbarBell {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(12deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-7deg); }
+  75% { transform: rotate(4deg); }
+}
+
+/* TO-DO LIST — checkbox pop */
+.sidebar-nav .sidebar-link:nth-child(14).active svg {
+  animation: taskbarTodo .8s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes taskbarTodo {
+  0% { transform: scale(.78) rotate(-4deg); }
+  30% { transform: scale(1.22) rotate(3deg); }
+  50% { transform: scale(.94) rotate(-2deg); }
+  70% { transform: scale(1.1) rotate(1deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* STUDY SESSIONS — clock hand spin */
+.sidebar-nav .sidebar-link:nth-child(15).active svg {
+  animation: taskbarClock .85s ease-out both;
+}
+@keyframes taskbarClock {
+  0% { transform: rotate(0) scale(1); }
+  65% { transform: rotate(145deg) scale(1.1); }
+  82% { transform: rotate(185deg) scale(1.04); }
+  100% { transform: rotate(180deg) scale(1); }
+}
+
+/* REPORTS — graph rise */
+.sidebar-nav .sidebar-link:nth-child(16).active svg {
+  animation: taskbarReports .85s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes taskbarReports {
+  0% { transform: translateY(5px) scaleY(.65) scaleX(.94); opacity: .65; }
+  35% { transform: translateY(-4px) scaleY(1.16) scaleX(1.08); opacity: 1; }
+  58% { transform: translateY(2px) scaleY(.94); }
+  78% { transform: translateY(-2px) scaleY(1.06); }
+  100% { transform: translateY(0) scaleY(1) scaleX(1); }
+}
+
+/* PROFILE — avatar pop */
+.sidebar-nav .sidebar-link:nth-child(17).active svg {
+  animation: taskbarProfile .8s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes taskbarProfile {
+  0% { transform: scale(.7); opacity: .55; }
+  35% { transform: scale(1.22); opacity: 1; filter: drop-shadow(0 0 7px rgba(96,165,250,.65)); }
+  55% { transform: scale(.92); }
+  75% { transform: scale(1.08); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* Re-triggerable animation when the user clicks another item.
+   NavLink active state controls the animation naturally. */
+.sidebar-nav .sidebar-link.active svg {
+  backface-visibility: hidden;
+}
+
+/* Respect accessibility preferences. */
+@media (prefers-reduced-motion: reduce)  {
+  .sidebar-nav .sidebar-link,
+  .sidebar-nav .sidebar-link svg,
+  .app-shell > .main-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+

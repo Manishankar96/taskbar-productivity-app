@@ -1,0 +1,858 @@
+/* =========================================================
+   WATER TRACKER - PREMIUM UI
+========================================================= */
+
+.water-page {
+  max-width: 1450px;
+  margin: 0 auto;
+}
+
+.water-main-card {
+  padding: 30px;
+  overflow: hidden;
+}
+
+.water-main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.water-label {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.water-main-header h2 {
+  margin: 6px 0;
+  font-size: 38px;
+  letter-spacing: -1px;
+}
+
+.water-main-header h2 small {
+  color: #64748b;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.water-date {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.water-header-icon {
+  color: #159fc2;
+}
+
+.water-glass-section {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.water-glass-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.water-glass {
+  position: relative;
+  width: 170px;
+  height: 260px;
+  overflow: hidden;
+  border: 5px solid #159fc2;
+  border-top: 5px solid #159fc2;
+  border-radius: 18px 18px 42px 42px;
+  background: rgba(230, 248, 255, 0.35);
+  box-shadow:
+    inset 0 0 25px rgba(21, 159, 194, 0.12),
+    0 15px 35px rgba(21, 159, 194, 0.12);
+}
+
+.water-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    linear-gradient(
+      180deg,
+      #55d5e8,
+      #159fc2
+    );
+  transition: height 0.65s cubic-bezier(.4,0,.2,1);
+  min-height: 0;
+}
+
+.water-wave {
+  position: absolute;
+  left: -10%;
+  top: -8px;
+  width: 120%;
+  height: 18px;
+  background: rgba(255,255,255,0.35);
+  border-radius: 50%;
+  animation: waterWave 2.5s ease-in-out infinite;
+}
+
+@keyframes waterWave {
+  0%, 100% {
+    transform: translateX(-3%);
+  }
+
+  50% {
+    transform: translateX(3%);
+  }
+}
+
+.water-bubble {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.42);
+  animation: bubbleRise 3s ease-in infinite;
+}
+
+.bubble-one {
+  width: 7px;
+  height: 7px;
+  left: 30px;
+  bottom: 30px;
+}
+
+.bubble-two {
+  width: 5px;
+  height: 5px;
+  right: 35px;
+  bottom: 65px;
+  animation-delay: 1s;
+}
+
+.bubble-three {
+  width: 4px;
+  height: 4px;
+  left: 65px;
+  bottom: 95px;
+  animation-delay: 1.7s;
+}
+
+@keyframes bubbleRise {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+
+.water-glass-shine {
+  position: absolute;
+  left: 20px;
+  top: 25px;
+  width: 14px;
+  height: 170px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.42);
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+.water-glass-percentage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3;
+  color: #159fc2;
+  font-size: 30px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.water-glass-value {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.water-glass-value strong {
+  font-size: 22px;
+}
+
+.water-glass-value span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.water-progress-section {
+  margin-bottom: 28px;
+}
+
+.water-progress-track {
+  width: 100%;
+  height: 13px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7edf4;
+}
+
+
+
+
+
+.water-quick-add {
+  padding-top: 22px;
+  border-top: 1px solid #e8eef3;
+}
+
+.water-quick-add h3 {
+  margin-bottom: 3px;
+}
+
+.water-quick-add p {
+  margin-bottom: 14px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.water-amount-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.water-amount-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 16px;
+  border: 1px solid #d8e5eb;
+  border-radius: 11px;
+  background: white;
+  color: #17324d;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.water-amount-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #58c9dd;
+  background: #ecfbfe;
+  color: #087f9b;
+  box-shadow:
+    0 8px 18px rgba(21,159,194,0.13);
+}
+
+.water-amount-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.water-amount-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.water-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e8eef3;
+}
+
+.water-target-setting {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.water-target-setting label {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.water-target-setting input {
+  width: 125px;
+  padding: 9px 11px;
+  border: 1px solid #d8e5eb;
+  border-radius: 9px;
+  outline: none;
+}
+
+.water-target-setting input:focus {
+  border-color: #159fc2;
+  box-shadow:
+    0 0 0 3px rgba(21,159,194,0.1);
+}
+
+.water-target-setting span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.water-clear-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid #f2caca;
+  border-radius: 9px;
+  background: #fff7f7;
+  color: #dc4444;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.water-clear-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #feecec;
+  border-color: #ef9999;
+}
+
+.water-clear-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.water-log-card {
+  margin-top: 22px;
+}
+
+.water-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.water-section-header h2 {
+  margin: 0;
+}
+
+.water-section-header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.water-section-header > strong {
+  color: #159fc2;
+  font-size: 18px;
+}
+
+.water-log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 5px;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.water-log-row:last-child {
+  border-bottom: none;
+}
+
+.water-log-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.water-log-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #e8f9fc;
+}
+
+.water-log-left strong {
+  display: block;
+}
+
+.water-log-left span {
+  display: block;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.water-log-time {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.water-empty {
+  padding: 40px 15px;
+  text-align: center;
+  border-radius: 13px;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.water-empty svg {
+  color: #9bd8e6;
+  margin-bottom: 8px;
+}
+
+.water-empty h3 {
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.water-empty p {
+  font-size: 13px;
+}
+
+
+
+
+
+.water-status-grid > div:hover {
+  transform: translateY(-2px);
+  background: #f0fbfd;
+  border-color: #c9edf3;
+}
+
+
+
+
+
+.water-disclaimer {
+  margin-top: 14px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+@media (max-width: 700px)  {
+
+  .water-main-card {
+    padding: 20px;
+  }
+
+  .water-main-header h2 {
+    font-size: 29px;
+  }
+
+  .water-main-header h2 small {
+    font-size: 18px;
+  }
+
+  .water-settings-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .water-target-setting {
+    flex-wrap: wrap;
+  }
+
+  .water-clear-button {
+    justify-content: center;
+  }
+
+  .water-amount-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .water-amount-button {
+    justify-content: center;
+  }
+
+  
+}
+
+@media (max-width: 450px)  {
+
+  .water-amount-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  
+
+  .water-glass {
+    width: 150px;
+    height: 230px;
+  }
+}
+
+
+/* =========================================================
+   WATER PAGE — FINAL COMPACT UI OVERRIDES
+   Replaces the old oversized water-glass presentation.
+========================================================= */
+
+.page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+
+
+.water-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background:
+    linear-gradient(
+      90deg,
+      #0891b2,
+      #38bdf8,
+      #2563eb
+    );
+}
+
+
+
+
+
+
+
+
+
+/* Small animated glass */
+
+.water-small-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 0 14px;
+}
+
+.water-small-glass {
+  position: relative;
+  width: 82px;
+  height: 108px;
+  overflow: hidden;
+  border: 3px solid #94a3b8;
+  border-top: 4px solid #64748b;
+  border-radius: 7px 7px 17px 17px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.9),
+      rgba(239, 246, 255, 0.65)
+    );
+  box-shadow:
+    inset 0 0 12px rgba(15, 23, 42, 0.08),
+    0 8px 18px rgba(15, 23, 42, 0.10);
+}
+
+.water-small-glass::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  width: 6px;
+  height: 68%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  transform: rotate(3deg);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.water-small-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  overflow: hidden;
+  min-height: 0;
+  background:
+    linear-gradient(
+      180deg,
+      #7dd3fc 0%,
+      #38bdf8 45%,
+      #0ea5e9 100%
+    );
+  transition:
+    height 700ms
+    cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow:
+    inset 0 5px 9px
+    rgba(255, 255, 255, 0.28);
+}
+
+.water-small-wave {
+  position: absolute;
+  left: -20%;
+  top: -7px;
+  width: 140%;
+  height: 15px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  animation:
+    smallWaterWave 2.4s
+    ease-in-out infinite;
+}
+
+.water-small-wave-two {
+  position: absolute;
+  left: -25%;
+  top: -4px;
+  width: 150%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  animation:
+    smallWaterWaveReverse 2.9s
+    ease-in-out infinite;
+}
+
+.water-small-bubble {
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  animation:
+    smallBubbleRise 2.5s
+    linear infinite;
+}
+
+.water-small-bubble-one {
+  left: 23%;
+}
+
+.water-small-bubble-two {
+  left: 57%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 0.7s;
+}
+
+.water-small-bubble-three {
+  left: 76%;
+  width: 6px;
+  height: 6px;
+  animation-delay: 1.2s;
+}
+
+@keyframes smallWaterWave {
+  0%,
+  100% {
+    transform: translateX(-7px);
+  }
+
+  50% {
+    transform: translateX(7px);
+  }
+}
+
+@keyframes smallWaterWaveReverse {
+  0%,
+  100% {
+    transform: translateX(7px);
+  }
+
+  50% {
+    transform: translateX(-7px);
+  }
+}
+
+@keyframes smallBubbleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  20% {
+    opacity: 0.75;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-85px);
+  }
+}
+
+.water-small-glass-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.water-small-percentage {
+  margin-top: 8px;
+  text-align: center;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Main amount */
+
+
+
+
+
+
+
+/* Progress */
+
+
+
+
+
+
+
+/* Controls */
+
+
+
+.water-target-section label,
+.water-amount-section label {
+  min-width: 105px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+
+
+
+
+
+.water-target-section input:hover,
+.water-amount-section select:hover {
+  border-color: #93c5fd;
+}
+
+.water-target-section input:focus,
+.water-amount-section select:focus {
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 0 4px
+    rgba(8, 145, 178, 0.09);
+}
+
+/* Buttons */
+
+
+
+
+
+.water-actions button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.water-actions button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+
+
+
+
+.water-add-button:hover:not(:disabled) {
+  box-shadow:
+    0 9px 20px
+    rgba(8, 145, 178, 0.28);
+}
+
+
+
+.water-remove-button:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+
+
+.water-reset-button:hover:not(:disabled) {
+  border-color: #cbd5e1;
+  background: var(--surface-soft);
+}
+
+/* Status */
+
+
+
+
+
+
+
+
+
+.water-status-grid > div:hover {
+  transform: translateY(-2px);
+  border-color: #c9edf3;
+  background: #f0fbfd;
+  box-shadow:
+    0 8px 18px
+    rgba(8, 145, 178, 0.08);
+}
+
+
+
+
+
+/* Mobile */
+
+@media (max-width: 700px)  {
+  .main-content {
+    padding: 20px;
+  }
+
+  
+
+  
+
+  
+
+  .water-small-glass {
+    width: 76px;
+    height: 100px;
+  }
+
+  
+
+  .water-target-section label,
+  .water-amount-section label {
+    min-width: auto;
+  }
+
+  
+
+  
+
+  
+
+  
+}
+
+@media (max-width: 450px)  {
+  
+
+  
+}
+

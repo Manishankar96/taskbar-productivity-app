@@ -1,0 +1,1332 @@
+/* =====================================================================
+   TASKBAR — RESPONSIVE LAYOUT AUTHORITY
+   ---------------------------------------------------------------------
+   Final responsive layer for desktop, tablet and phone.
+   This layer fixes layout collisions without changing React logic,
+   routes, Firebase, IndexedDB, data, or component functionality.
+
+   Breakpoints:
+   - Desktop: >= 1201px
+   - Tablet: 701px–1200px
+   - Phone: <= 700px
+   - Small phone: <= 420px
+   ===================================================================== */
+
+/* ---------- GLOBAL RESPONSIVE SAFETY ---------- */
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+/* ---------- APP / DESKTOP STRUCTURE ---------- */
+
+.app-shell {
+  width: 100% !important;
+  min-height: 100vh !important;
+  display: flex !important;
+  position: relative !important;
+}
+
+.app-shell > .sidebar {
+  flex: 0 0 255px;
+}
+
+.app-shell > .main-content {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  width: calc(100% - 255px);
+  max-width: none !important;
+  overflow-x: hidden !important;
+}
+
+/* ---------- HEADER ---------- */
+
+.taskbar-header {
+  position: relative;
+  z-index: 1100;
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  background: rgba(5, 5, 8, 0.92);
+  border-bottom: 1px solid rgba(255,255,255,.10);
+  color: #fff;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.taskbar-header-left,
+.taskbar-header-right {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.taskbar-header-left {
+  flex: 1 1 auto;
+}
+
+.taskbar-header-right {
+  flex: 0 0 auto;
+}
+
+.taskbar-header-menu,
+.taskbar-header-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 42px;
+  min-height: 42px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  background: rgba(255,255,255,.055);
+  color: #fff !important;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.taskbar-header-menu {
+  padding: 9px;
+}
+
+.taskbar-header-menu:hover,
+.taskbar-header-menu:focus-visible,
+.taskbar-header-profile:hover,
+.taskbar-header-profile:focus-visible {
+  background: color-mix(in srgb, var(--taskbar-theme-main) 14%, transparent);
+  border-color: color-mix(in srgb, var(--taskbar-theme-main) 45%, transparent);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.taskbar-header-profile {
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.taskbar-header-profile svg {
+  color: #fff !important;
+  flex: 0 0 auto;
+}
+
+.taskbar-header-brand {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.taskbar-header-brand strong {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
+
+.taskbar-header-brand span {
+  color: #a1a1aa;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taskbar-header-page-title {
+  color: #f4f4f5;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 28vw;
+}
+
+/* ---------- DESKTOP SIDEBAR ---------- */
+
+@media (min-width: 1201px)  {
+  .app-shell {
+    align-items: stretch !important;
+  }
+
+  .app-shell > .sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: 255px !important;
+    min-width: 255px !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 1200 !important;
+  }
+
+  .app-shell > .main-content {
+    margin-left: 255px !important;
+    width: calc(100% - 255px) !important;
+    padding: 30px clamp(22px, 3vw, 42px) 42px !important;
+  }
+
+  .taskbar-header {
+    margin-left: 255px;
+    width: calc(100% - 255px);
+    min-height: 64px;
+    padding-left: clamp(18px, 2vw, 30px);
+    padding-right: clamp(18px, 2vw, 30px);
+  }
+
+  .taskbar-header-menu {
+    display: none;
+  }
+
+  .main-content > * {
+    min-width: 0;
+    max-width: 1450px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ---------- LARGE TABLET / SMALL LAPTOP ---------- */
+
+@media (min-width: 701px) and (max-width: 1200px)  {
+  .app-shell {
+    align-items: stretch !important;
+  }
+
+  .app-shell > .sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: 230px !important;
+    min-width: 230px !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+    z-index: 1200 !important;
+  }
+
+  .app-shell > .main-content {
+    margin-left: 230px !important;
+    width: calc(100% - 230px) !important;
+    padding: 24px 22px 34px !important;
+  }
+
+  .taskbar-header {
+    margin-left: 230px;
+    width: calc(100% - 230px);
+  }
+
+  .taskbar-header-menu {
+    display: none;
+  }
+
+  .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .two-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .sidebar-group-items {
+    padding-left: 5px;
+  }
+
+  .sidebar-link,
+  .sidebar-group-header {
+    min-width: 0;
+  }
+}
+
+/* ---------- COMMON FLUID CONTAINERS ---------- */
+
+.main-content,
+
+.main-content > *,
+
+.home-page,
+
+.page-header,
+
+.home-header  {
+  max-width: 100%;
+}
+
+.page-header,
+.home-header {
+  min-width: 0;
+}
+
+.page-header > *,
+.home-header > * {
+  min-width: 0;
+}
+
+.page-header h1,
+.home-header h1,
+.section-title h2,
+.card h1,
+.card h2,
+.card h3,
+.card h4,
+.section-card h1,
+.section-card h2,
+.section-card h3,
+.section-card h4 {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- RESPONSIVE GRIDS ---------- */
+
+.home-grid,
+
+.two-column,
+
+.stats-grid,
+
+.learning-grid,
+
+.goals-grid,
+
+.goal-grid,
+
+.cards-grid,
+
+.card-grid,
+
+.report-grid,
+
+.report-overview,
+
+.finance-grid,
+
+.finance-summary-grid,
+
+.water-grid,
+
+.activities-grid,
+
+.assessment-grid,
+
+.projects-grid,
+
+.applications-grid,
+
+.saved-jobs-grid,
+
+.resumes-grid,
+
+.interviews-grid,
+
+.dashboard-grid,
+
+.quick-tasks-grid,
+
+.quick-notes-grid,
+
+.form-grid,
+
+.settings-grid  {
+  min-width: 0;
+}
+
+.home-grid > *,
+
+.two-column > *,
+
+.stats-grid > *,
+
+.learning-grid > *,
+
+.goals-grid > *,
+
+.goal-grid > *,
+
+.cards-grid > *,
+
+.card-grid > *,
+
+.report-grid > *,
+
+.report-overview > *,
+
+.finance-grid > *,
+
+.finance-summary-grid > *,
+
+.water-grid > *,
+
+.activities-grid > *,
+
+.assessment-grid > *,
+
+.projects-grid > *,
+
+.applications-grid > *,
+
+.saved-jobs-grid > *,
+
+.resumes-grid > *,
+
+.interviews-grid > *,
+
+.dashboard-grid > *,
+
+.quick-tasks-grid > *,
+
+.quick-notes-grid > *,
+
+.form-grid > *,
+
+.settings-grid > *  {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---------- TABLET CONTENT ---------- */
+
+@media (min-width: 701px) and (max-width: 1000px)  {
+  .main-content {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+
+  .page-header,
+  .home-header {
+    gap: 14px;
+  }
+
+  .page-header h1,
+  .home-header h1 {
+    font-size: clamp(26px, 4vw, 32px);
+  }
+
+  .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .two-column {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .card,
+  .section-card,
+  .home-card {
+    padding: 18px !important;
+  }
+
+  .datetime-card {
+    gap: 14px !important;
+  }
+
+  .taskbar-header-page-title {
+    max-width: 35vw;
+  }
+}
+
+/* ---------- PHONE ---------- */
+
+@media (max-width: 700px)  {
+  body {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: hidden !important;
+  }
+
+  #root {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: hidden !important;
+  }
+
+  /* Header becomes the stable mobile top bar. */
+  .taskbar-header {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    min-height: 58px !important;
+    height: auto !important;
+    padding: 8px 10px !important;
+    margin: 0 !important;
+    z-index: 12000 !important;
+    gap: 8px !important;
+  }
+
+  .taskbar-header-left,
+  .taskbar-header-right {
+    gap: 8px !important;
+  }
+
+  .taskbar-header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .taskbar-header-menu,
+  .taskbar-header-profile {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 11px !important;
+  }
+
+  .taskbar-header-menu {
+    padding: 8px !important;
+  }
+
+  .taskbar-header-profile {
+    padding: 8px !important;
+  }
+
+  .taskbar-header-profile span {
+    display: none;
+  }
+
+  .taskbar-header-page-title {
+    display: none;
+  }
+
+  .taskbar-header-brand strong {
+    font-size: 14px;
+  }
+
+  .taskbar-header-brand span {
+    font-size: 10px;
+  }
+
+  /* The app shell must not create a second horizontal layout. */
+  .app-shell {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Closed mobile sidebar is truly out of the layout. */
+  .app-shell > .sidebar {
+    display: none !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(86vw, 330px) !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: max(18px, env(safe-area-inset-top)) 12px 24px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    z-index: 13001 !important;
+    box-shadow: 20px 0 55px rgba(0,0,0,.45) !important;
+  }
+
+  /* Open mobile sidebar becomes a real drawer. */
+  .app-shell.sidebar-open > .sidebar,
+  .app-shell > .sidebar.sidebar-mobile-open {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .sidebar-brand {
+    flex: 0 0 auto;
+  }
+
+  .sidebar-nav {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 20px;
+  }
+
+  .sidebar-link,
+  .sidebar-group-header,
+  .sidebar-sub-link {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .sidebar-link span,
+  .sidebar-group-title span,
+  .sidebar-sub-link span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Overlay was missing a reliable mobile layer. */
+  .sidebar-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: rgba(0,0,0,.58) !important;
+    backdrop-filter: blur(3px) !important;
+    -webkit-backdrop-filter: blur(3px) !important;
+    z-index: 13000 !important;
+    cursor: pointer !important;
+  }
+
+  /* Main content is the only normal document column. */
+  .app-shell > .main-content {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: calc(100vh - 58px) !important;
+    margin: 0 !important;
+    padding: 16px 12px calc(92px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+  }
+
+  .main-content > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Mobile bottom navigation. */
+  .mobile-bottom-navigation {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    min-height: 68px !important;
+    height: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom)) !important;
+    background: rgba(7,7,10,.96) !important;
+    border-top: 1px solid rgba(255,255,255,.11) !important;
+    box-shadow: 0 -12px 35px rgba(0,0,0,.40) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    z-index: 12500 !important;
+  }
+
+  .mobile-bottom-nav-item {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 54px !important;
+    padding: 6px 2px !important;
+    gap: 3px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+  }
+
+  .mobile-bottom-nav-item svg {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 auto;
+  }
+
+  .mobile-bottom-nav-item span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .mobile-bottom-nav-item.active {
+    transform: translateY(-1px);
+    background: color-mix(in srgb, var(--taskbar-theme-main) 13%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--taskbar-theme-main) 20%, transparent);
+  }
+
+  /* ---------- PAGE HEADERS ---------- */
+
+  .page-header,
+  .home-header {
+    width: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .page-header > *,
+  .home-header > * {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .page-header h1,
+  .home-header h1 {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(23px, 7.5vw, 31px) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.7px !important;
+    overflow-wrap: anywhere;
+  }
+
+  .page-header p,
+  .home-subtitle {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- GRID COLLISION PREVENTION ---------- */
+
+  .home-grid,
+
+  .two-column,
+
+  .stats-grid,
+
+  .learning-grid,
+
+  .goals-grid,
+
+  .goal-grid,
+
+  .cards-grid,
+
+  .card-grid,
+
+  .report-grid,
+
+  .report-overview,
+
+  .finance-grid,
+
+  .finance-summary-grid,
+
+  .water-grid,
+
+  .activities-grid,
+
+  .assessment-grid,
+
+  .projects-grid,
+
+  .applications-grid,
+
+  .saved-jobs-grid,
+
+  .resumes-grid,
+
+  .interviews-grid,
+
+  .dashboard-grid,
+
+  .quick-tasks-grid,
+
+  .quick-notes-grid,
+
+  .settings-grid  {
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 12px !important;
+  }
+
+  /* Catch common two-column/grid patterns even when named differently. */
+  [class*="grid"] {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Do not force tiny internal icon grids into full-width cards. */
+  .mobile-more-menu-list,
+  .taskbar-add-menu-grid {
+    min-width: 0;
+  }
+
+  /* ---------- CARDS / PANELS ---------- */
+
+  .card,
+
+  .section-card,
+
+  .home-card,
+
+  .profile-form-card,
+
+  .water-overview,
+
+  .stat-card,
+
+  .datetime-card,
+
+  .report-card,
+
+  .report-panel,
+
+  .content-card  {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .card,
+  .section-card {
+    padding: 16px !important;
+  }
+
+  .home-card {
+    padding: 17px !important;
+  }
+
+  .section-title {
+    min-width: 0;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .section-title h2 {
+    min-width: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- FORMS ---------- */
+
+  form,
+  .form,
+  .form-grid {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .form-group,
+  .field,
+  .input-group {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  /* ---------- BUTTONS ---------- */
+
+  .main-content button,
+
+  .main-content .primary-button,
+
+  .main-content .secondary-button,
+
+  .main-content .import-button,
+
+  .main-content .view-button,
+
+  .main-content .edit-button,
+
+  .main-content .delete-button,
+
+  .main-content button[type="submit"]  {
+    min-height: 40px;
+    max-width: 100%;
+  }
+
+  /* Never allow a flex button row to push the viewport wider. */
+  .button-group,
+  .button-row,
+  .actions,
+  .form-actions,
+  .card-actions,
+  .page-actions,
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .button-group > *,
+  .button-row > *,
+  .actions > *,
+  .form-actions > *,
+  .card-actions > *,
+  .page-actions > *,
+  .action-buttons > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* ---------- DATE / STATS ---------- */
+
+  .datetime-card {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    padding: 15px !important;
+  }
+
+  .datetime-card div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- TASKS / LISTS ---------- */
+
+  .task-item {
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start;
+    padding: 11px 0;
+  }
+
+  .task-checkbox-label {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .task-checkbox-label span {
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- TABLES ---------- */
+
+  .main-content table {
+    width: 100%;
+    min-width: 600px;
+  }
+
+  .table-wrapper,
+  .table-container,
+  .responsive-table,
+  .data-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ---------- LONG TEXT / BADGES ---------- */
+
+  .badge,
+  .tag,
+  .status,
+  .chip,
+  .pill {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- MODALS ---------- */
+
+  .modal-overlay,
+  .taskbar-add-menu-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    padding: 12px !important;
+    overflow-y: auto !important;
+    z-index: 14000 !important;
+  }
+
+  .modal-card,
+  .taskbar-add-menu {
+    width: min(100%, 560px) !important;
+    max-width: 560px !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: auto !important;
+    overflow-y: auto !important;
+  }
+
+  /* ---------- MORE DRAWER ---------- */
+
+  .mobile-more-menu {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    padding: max(14px, env(safe-area-inset-top)) 12px max(86px, calc(74px + env(safe-area-inset-bottom))) !important;
+    overflow-y: auto !important;
+    z-index: 14001 !important;
+  }
+
+  .mobile-more-menu-header {
+    min-width: 0;
+  }
+
+  .mobile-more-menu-list {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mobile-more-link {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* =========================================================
+   ADD ACTION MENU
+   ========================================================= */
+
+.taskbar-add-menu-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  background: rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  z-index: 20001 !important;
+}
+
+.taskbar-add-menu {
+  width: min(560px, 100%) !important;
+  max-height: min(720px, calc(100dvh - 40px)) !important;
+  overflow-y: auto !important;
+  padding: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 22px !important;
+  background: rgba(12, 12, 18, 0.78) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48) !important;
+  color: #fff !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+}
+
+.taskbar-add-menu-header {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin-bottom: 20px !important;
+}
+
+.taskbar-add-menu-eyebrow {
+  display: block !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em !important;
+}
+
+.taskbar-add-menu h2 {
+  margin: 3px 0 4px !important;
+  color: #fff !important;
+  font-size: 25px !important;
+  font-weight: 850 !important;
+}
+
+.taskbar-add-menu-header p {
+  margin: 0 !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  font-size: 14px !important;
+}
+
+.taskbar-add-menu-close {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,255,.07) !important;
+  color: #fff !important;
+  cursor: pointer !important;
+}
+
+.taskbar-add-menu-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+
+.taskbar-add-action {
+  display: flex !important;
+  align-items: center !important;
+  gap: 13px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 14px !important;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  border-radius: 15px !important;
+  background: rgba(255,255,255,.055) !important;
+  color: #fff !important;
+  text-decoration: none !important;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease !important;
+}
+
+.taskbar-add-action:hover {
+  background: color-mix(in srgb, var(--taskbar-theme-main) 12%, rgba(255,255,255,.055)) !important;
+  border-color: color-mix(in srgb, var(--taskbar-theme-main) 38%, transparent) !important;
+  transform: translateY(-1px) !important;
+}
+
+.taskbar-add-action-icon {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--taskbar-theme-main) 12%, transparent) !important;
+  color: var(--taskbar-theme-main) !important;
+}
+
+.taskbar-add-action-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  gap: 2px !important;
+}
+
+.taskbar-add-action-copy strong {
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.taskbar-add-action-copy small {
+  color: rgba(255,255,255,.64) !important;
+  font-size: 12px !important;
+}
+
+/* ---------- ADD MENU ---------- */
+
+  .taskbar-add-menu-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .taskbar-add-action {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* ---------- SMALL PHONES ---------- */
+
+@media (max-width: 420px)  {
+  .taskbar-header {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .taskbar-header-brand span {
+    max-width: 130px;
+  }
+
+  .main-content > .home-page {
+    width: 100%;
+  }
+
+  .main-content {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .mobile-bottom-navigation {
+    gap: 1px !important;
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+  }
+
+  .mobile-bottom-nav-item {
+    border-radius: 10px !important;
+    padding-left: 1px !important;
+    padding-right: 1px !important;
+  }
+
+  .mobile-bottom-nav-item svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .mobile-bottom-nav-item span {
+    font-size: 9px !important;
+  }
+
+  .card,
+  .section-card {
+    padding: 14px !important;
+  }
+
+  .page-header h1,
+  .home-header h1 {
+    font-size: 23px !important;
+  }
+}
+
+/* ---------- ACCESSIBILITY / MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce)  {
+  .taskbar-header *,
+  .sidebar *,
+  .mobile-bottom-navigation *,
+  .mobile-more-menu *,
+  .main-content * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ---------- LANDSCAPE PHONES ---------- */
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 560px)  {
+  .taskbar-header {
+    min-height: 52px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .main-content {
+    padding-bottom: 82px !important;
+  }
+
+  .mobile-bottom-navigation {
+    min-height: 58px !important;
+  }
+
+  .mobile-bottom-nav-item {
+    min-height: 46px !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+  }
+}
+
+/* =====================================================================
+   TASKBAR — FINAL RESPONSIVE FIX v2
+   Purpose:
+   - Fix mobile/tablet layout collisions
+   - Make Focus Mode truly single-column on phones
+   - Make Calendar readable on small screens
+   - Make every Modal component responsive
+   - Make all form modals fit inside the viewport
+   - Prevent inline/grid/flex content from creating horizontal overflow
+   - Preserve existing functionality and desktop styling
+   ===================================================================== */
+
+/* ---------- GLOBAL SIZE SAFETY ---------- */
+html,
+body,
+#root,
+.app-shell,
+.main-content {
+  max-width: 100%;
+}
+
+.app-shell,
+.main-content,
+.main-content > *,
+.main-content section,
+.main-content article,
+.main-content form,
+.main-content fieldset,
+.main-content .card,
+.main-content .section-card {
+  min-width: 0;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+/* Never let inline/flex children force a page wider than its parent. */
+.main-content [style*="display: flex"],
+.main-content [style*="display:flex"],
+.main-content [style*="display: grid"],
+.main-content [style*="display:grid"] {
+  min-width: 0;
+}
+

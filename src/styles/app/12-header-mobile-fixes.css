@@ -1,0 +1,1663 @@
+/* =====================================================================
+   TASKBAR — FINAL HEADER + RESPONSIVE UI
+   Desktop follows the supplied desktop reference.
+   Mobile follows the supplied mobile reference.
+   The existing background image/video architecture is intentionally kept.
+   ===================================================================== */
+
+/* ---------------- DESKTOP HEADER ---------------- */
+.taskbar-header {
+  min-height: 80px !important;
+  padding: 12px 28px !important;
+  background: rgba(5, 8, 14, 0.84) !important;
+  border-bottom: 1px solid rgba(255,255,255,.09) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.18) !important;
+}
+
+.taskbar-header-left {
+  gap: 18px !important;
+}
+
+.taskbar-header-right {
+  gap: 16px !important;
+}
+
+.taskbar-header-menu {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  padding: 7px !important;
+}
+
+.taskbar-header-menu svg {
+  width: 27px !important;
+  height: 27px !important;
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+.taskbar-header-brand {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: max-content !important;
+}
+
+.taskbar-header-logo-mark {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ff173d !important;
+  filter: drop-shadow(0 0 10px rgba(255,23,61,.28));
+}
+
+.taskbar-header-logo-mark svg {
+  color: #ff173d !important;
+  stroke: #ff173d !important;
+}
+
+.taskbar-header-brand strong {
+  font-size: 27px !important;
+  line-height: 1 !important;
+  letter-spacing: .2px !important;
+  color: #fff !important;
+}
+
+.taskbar-header-brand > span:not(.taskbar-header-logo-mark) {
+  display: none !important;
+}
+
+.taskbar-header-search {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: min(635px, 48vw) !important;
+  min-width: 260px !important;
+  height: 48px !important;
+  margin-left: 20px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 10px !important;
+  background: rgba(18,25,38,.82) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025) !important;
+}
+
+.taskbar-header-search svg {
+  flex: 0 0 auto;
+  color: #aeb8c9 !important;
+  stroke: currentColor !important;
+}
+
+.taskbar-header-search input {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.taskbar-header-search input::placeholder {
+  color: #9ba5b6 !important;
+  opacity: 1 !important;
+}
+
+.taskbar-header-search kbd {
+  flex: 0 0 auto;
+  color: #9ca7b9;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.taskbar-header-page-title {
+  display: none !important;
+}
+
+.taskbar-header-icon-button {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+.taskbar-header-icon-button svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+.taskbar-header-theme-button svg {
+  color: #ffd21c !important;
+  stroke: #ffd21c !important;
+}
+
+.taskbar-header-notification-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff334f;
+  box-shadow: 0 0 0 2px #080b12, 0 0 10px rgba(255,51,79,.55);
+}
+
+.taskbar-header-profile {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 205px !important;
+  min-height: 52px !important;
+  padding: 5px 4px 5px 8px !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+.taskbar-header-avatar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #efeaff, #d9d0ff) !important;
+  color: #3e2a98 !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+
+.taskbar-header-avatar img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.taskbar-header-profile-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  line-height: 1.15 !important;
+}
+
+.taskbar-header-profile-copy strong {
+  color: #fff !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.taskbar-header-profile-copy small {
+  margin-top: 5px !important;
+  color: #b6bfce !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+
+.taskbar-header-profile-chevron {
+  margin-left: auto !important;
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+/* Desktop sidebar matches the supplied 1536px reference. */
+@media (min-width: 1201px) {
+  .app-shell > .sidebar {
+    width: 270px !important;
+    min-width: 270px !important;
+  }
+
+  .app-shell > .main-content {
+    margin-left: 270px !important;
+    width: calc(100% - 270px) !important;
+  }
+
+  .taskbar-header {
+    margin-left: 270px !important;
+    width: calc(100% - 270px) !important;
+  }
+
+  .sidebar-brand {
+    padding-left: 10px !important;
+  }
+}
+
+/* ---------------- MOBILE HEADER + NAV ---------------- */
+@media (max-width: 700px) {
+  .taskbar-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    margin: 0 !important;
+    padding: 7px 9px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.10) !important;
+    border-radius: 0 0 24px 24px !important;
+    background:
+      radial-gradient(circle at 78% 0%, rgba(180,0,40,.12), transparent 40%),
+      rgba(7,10,16,.92) !important;
+    box-shadow: 0 8px 26px rgba(0,0,0,.22) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    z-index: 12000 !important;
+  }
+
+  .taskbar-header-left,
+  .taskbar-header-right {
+    gap: 5px !important;
+  }
+
+  .taskbar-header-left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .taskbar-header-right {
+    flex: 0 0 auto !important;
+  }
+
+  .taskbar-header-menu {
+    width: 45px !important;
+    height: 45px !important;
+    min-width: 45px !important;
+    min-height: 45px !important;
+    padding: 7px !important;
+  }
+
+  .taskbar-header-menu svg {
+    width: 31px !important;
+    height: 31px !important;
+  }
+
+  .taskbar-header-brand {
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+
+  .taskbar-header-logo-mark svg {
+    width: 31px !important;
+    height: 31px !important;
+  }
+
+  .taskbar-header-brand strong {
+    font-size: 21px !important;
+    letter-spacing: 0 !important;
+  }
+
+  .taskbar-header-brand > span:not(.taskbar-header-logo-mark) {
+    display: none !important;
+  }
+
+  .taskbar-header-search,
+  .taskbar-header-page-title,
+  .taskbar-header-theme-button {
+    display: none !important;
+  }
+
+  .taskbar-header-notification {
+    width: 43px !important;
+    height: 43px !important;
+    min-width: 43px !important;
+    min-height: 43px !important;
+  }
+
+  .taskbar-header-notification svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .taskbar-header-notification-dot {
+    top: 5px !important;
+    right: 5px !important;
+    width: 9px !important;
+    height: 9px !important;
+  }
+
+  .taskbar-header-profile {
+    min-width: 43px !important;
+    width: 43px !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    padding: 0 !important;
+    border-left: 0 !important;
+    gap: 0 !important;
+  }
+
+  .taskbar-header-avatar {
+    flex: 0 0 43px !important;
+    width: 43px !important;
+    height: 43px !important;
+    font-size: 18px !important;
+  }
+
+  .taskbar-header-profile-copy,
+  .taskbar-header-profile-chevron {
+    display: none !important;
+  }
+
+  .app-shell {
+    padding-top: 58px !important;
+  }
+
+  .app-shell > .main-content {
+    padding-top: 16px !important;
+    padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .mobile-bottom-navigation {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    min-height: 74px !important;
+    padding: 5px 8px max(7px, env(safe-area-inset-bottom)) !important;
+    gap: 2px !important;
+    border: 1px solid rgba(255,255,255,.10) !important;
+    border-bottom: 0 !important;
+    border-radius: 28px 28px 0 0 !important;
+    background:
+      radial-gradient(circle at 18% 100%, rgba(180,0,40,.16), transparent 34%),
+      rgba(7,10,16,.94) !important;
+    box-shadow: 0 -12px 34px rgba(0,0,0,.42) !important;
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+    z-index: 12500 !important;
+  }
+
+  .mobile-bottom-nav-item {
+    position: relative !important;
+    min-height: 62px !important;
+    padding: 7px 3px !important;
+    border-radius: 18px !important;
+    color: #e8edf6 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    gap: 4px !important;
+    background: transparent !important;
+    transition: transform .18s ease, color .18s ease, filter .18s ease !important;
+  }
+
+  .mobile-bottom-nav-item svg {
+    width: 31px !important;
+    height: 31px !important;
+    stroke-width: 2 !important;
+  }
+
+  .mobile-bottom-nav-item span {
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+
+  .mobile-bottom-nav-item.active {
+    color: #ff4b68 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: translateY(-1px) scale(1.03) !important;
+    filter: drop-shadow(0 0 9px rgba(255,55,85,.18));
+  }
+
+  .mobile-bottom-nav-item.active svg {
+    color: #ff4b68 !important;
+    stroke: #ff4b68 !important;
+  }
+
+  .mobile-bottom-nav-item.active::before {
+    content: "" !important;
+    position: absolute !important;
+    top: -5px !important;
+    left: 50% !important;
+    width: 58px !important;
+    height: 3px !important;
+    border-radius: 999px !important;
+    transform: translateX(-50%) !important;
+    background: #ff3558 !important;
+    box-shadow: 0 0 10px rgba(255,53,88,.65) !important;
+  }
+
+  .mobile-bottom-nav-item.active::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: 1px !important;
+    left: 50% !important;
+    width: 62px !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    transform: translateX(-50%) !important;
+    background: #ff4b68 !important;
+    box-shadow: 0 0 12px rgba(255,75,104,.65) !important;
+  }
+
+  .mobile-bottom-add {
+    color: #fff !important;
+  }
+
+  .mobile-bottom-add::before,
+  .mobile-bottom-add::after {
+    display: none !important;
+  }
+
+  .mobile-bottom-add svg {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 6px !important;
+    box-sizing: content-box !important;
+    border-radius: 50% !important;
+    background: #ff3558 !important;
+    color: #fff !important;
+    stroke: #fff !important;
+    box-shadow: 0 7px 20px rgba(255,53,88,.35) !important;
+  }
+
+  .mobile-bottom-add span {
+    color: #fff !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .taskbar-header {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  .taskbar-header-menu,
+  .taskbar-header-notification,
+  .taskbar-header-profile {
+    width: 41px !important;
+    min-width: 41px !important;
+    height: 41px !important;
+    min-height: 41px !important;
+  }
+
+  .taskbar-header-avatar {
+    flex-basis: 41px !important;
+    width: 41px !important;
+    height: 41px !important;
+  }
+
+  .taskbar-header-brand strong {
+    font-size: 19px !important;
+  }
+
+  .taskbar-header-logo-mark svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .mobile-bottom-navigation {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .mobile-bottom-nav-item svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .mobile-bottom-nav-item span {
+    font-size: 11px !important;
+  }
+
+  .mobile-bottom-add svg {
+    width: 29px !important;
+    height: 29px !important;
+  }
+}
+
+
+/* =========================================================
+   FINAL HEADER PROFILE FIX
+   Desktop: show avatar + name + status + chevron
+   Mobile: show avatar only
+========================================================= */
+
+@media (min-width: 701px) {
+  .taskbar-header-profile {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    min-width: 205px !important;
+    min-height: 52px !important;
+    height: auto !important;
+    padding: 5px 4px 5px 8px !important;
+    gap: 12px !important;
+    border-left: 1px solid rgba(255,255,255,.16) !important;
+    border-top: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+  }
+
+  .taskbar-header-profile-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    line-height: 1.15 !important;
+  }
+
+  .taskbar-header-profile-copy strong {
+    display: block !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+
+  .taskbar-header-profile-copy small {
+    display: block !important;
+    margin-top: 5px !important;
+    color: #b6bfce !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  .taskbar-header-profile-chevron {
+    display: block !important;
+    margin-left: auto !important;
+    color: #fff !important;
+    stroke: #fff !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .taskbar-header-profile {
+    display: inline-flex !important;
+    width: 43px !important;
+    min-width: 43px !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,.08) !important;
+  }
+
+  .taskbar-header-profile-copy,
+  .taskbar-header-profile-chevron {
+    display: none !important;
+  }
+
+  .taskbar-header-avatar {
+    width: 43px !important;
+    height: 43px !important;
+    min-width: 43px !important;
+    flex-basis: 43px !important;
+  }
+}
+
+
+/* =========================================================
+   TASKBAR RESPONSIVE NAVIGATION — FINAL STRUCTURE OVERRIDES
+   Navigation/layout only. Existing page/business logic,
+   backgrounds, videos, routes and data are untouched.
+========================================================= */
+
+/* ---------- DESKTOP / TABLET NAVIGATION ---------- */
+@media (min-width: 701px) {
+  .taskbar-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 14000 !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .app-shell {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: calc(100vh - 64px) !important;
+  }
+
+  .app-shell > .sidebar {
+    position: fixed !important;
+    top: 64px !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 255px !important;
+    min-width: 255px !important;
+    height: calc(100vh - 64px) !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 12000 !important;
+  }
+
+  .app-shell > .main-content {
+    flex: 1 1 auto !important;
+    width: calc(100% - 255px) !important;
+    min-width: 0 !important;
+    margin-left: 255px !important;
+    padding: 30px clamp(22px, 3vw, 42px) 42px !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Desktop header menu is not needed because the sidebar is permanent. */
+  .taskbar-header-menu {
+    display: none !important;
+  }
+
+  .sidebar-overlay {
+    display: none !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .app-shell > .sidebar {
+    width: 230px !important;
+    min-width: 230px !important;
+  }
+
+  .app-shell > .main-content {
+    width: calc(100% - 230px) !important;
+    margin-left: 230px !important;
+  }
+}
+
+/* ---------- MOBILE NAVIGATION ---------- */
+@media (max-width: 700px) {
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .taskbar-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 14000 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    min-height: 64px !important;
+  }
+
+  /* Mobile hamburger is the ONLY top-level navigation trigger. */
+  .taskbar-header-menu {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+  }
+
+  .taskbar-header-page-title {
+    display: none !important;
+  }
+
+  .taskbar-header-profile {
+    min-width: 42px !important;
+    width: 42px !important;
+    padding: 8px !important;
+  }
+
+  .taskbar-header-profile span {
+    display: none !important;
+  }
+
+  .taskbar-header-brand {
+    flex: 1 1 auto !important;
+  }
+
+  .taskbar-header-brand span {
+    display: none !important;
+  }
+
+  .taskbar-header-brand .taskbar-header-logo-mark {
+    display: none !important;
+  }
+
+  /* Downward dropdown: no drawer, no overlay, no full-screen menu. */
+  .mobile-main-menu {
+    position: fixed !important;
+    top: 64px !important;
+    left: 10px !important;
+    right: auto !important;
+    width: 30vw !important;
+    min-width: 240px !important;
+    max-width: 340px !important;
+    max-height: calc(100dvh - 78px) !important;
+    overflow-y: auto !important;
+    z-index: 13500 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+
+    background: rgba(12, 12, 16, .97) !important;
+    border: 1px solid rgba(255,255,255,.13) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 45px rgba(0,0,0,.42) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+  }
+
+  .mobile-main-menu-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+
+  .mobile-main-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 11px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #f4f4f5 !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    font-weight: 650 !important;
+    text-align: left !important;
+  }
+
+  .mobile-main-link:hover,
+  .mobile-main-link:focus-visible,
+  .mobile-main-link.active {
+    background: rgba(255,255,255,.075) !important;
+    color: #fff !important;
+    outline: none !important;
+  }
+
+  .mobile-main-link-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+  }
+
+  .mobile-main-link-left svg {
+    flex: 0 0 auto !important;
+  }
+
+  .mobile-main-group {
+    width: 100% !important;
+  }
+
+  .mobile-main-group-button {
+    cursor: pointer !important;
+    font: inherit !important;
+  }
+
+  /* Submenus open downward INSIDE the dropdown. */
+  .mobile-main-submenu {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    margin: 0 0 4px 13px !important;
+    padding: 3px 0 3px 10px !important;
+    border-left: 1px solid rgba(255,255,255,.13) !important;
+  }
+
+  .mobile-main-sub-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    color: #c9c9cf !important;
+    text-decoration: none !important;
+    font-size: 13px !important;
+  }
+
+  .mobile-main-sub-link:hover,
+  .mobile-main-sub-link:focus-visible,
+  .mobile-main-sub-link.active {
+    background: rgba(255,255,255,.065) !important;
+    color: #fff !important;
+    outline: none !important;
+  }
+
+  /* Never show the desktop sidebar or its overlay on mobile. */
+  .app-shell > .sidebar,
+  .sidebar-overlay {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+    width: 100% !important;
+    min-height: calc(100vh - 64px) !important;
+  }
+
+  .app-shell > .main-content {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: calc(100vh - 64px) !important;
+    margin: 0 !important;
+    padding: 16px 12px calc(94px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Exactly five bottom-navigation slots. */
+  .mobile-bottom-navigation {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 14000 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-height: 68px !important;
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .mobile-bottom-nav-item {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 54px !important;
+    padding: 6px 3px !important;
+  }
+
+  .mobile-bottom-nav-item span {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* Keep existing More/Add functionality; only prevent the old
+     More drawer from being mistaken for the hamburger dropdown. */
+  .mobile-more-menu {
+    z-index: 13900 !important;
+  }
+}
+
+/* Small phones: preserve the 30% target while using a safe minimum. */
+@media (max-width: 420px) {
+  .mobile-main-menu {
+    left: 8px !important;
+    width: 30vw !important;
+    min-width: 220px !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+}
+
+/* =========================================================
+   TASKBAR — FINAL DESKTOP HEADER / SIDEBAR STRUCTURE FIX
+   ---------------------------------------------------------
+   Desktop:
+   - Sidebar starts at the very top and stays fixed.
+   - Header starts AFTER the sidebar, never above it.
+   - Header stays fixed while page content scrolls.
+   - Main content starts AFTER the header and NEXT TO the sidebar.
+   - Existing mobile navigation is untouched.
+========================================================= */
+
+@media (min-width: 701px) {
+
+  /* One source of truth for the desktop sidebar width. */
+  :root {
+    --taskbar-desktop-sidebar-width: 255px;
+    --taskbar-desktop-header-height: 80px;
+  }
+
+  /* SIDEBAR
+     Full-height left navigation. It does not scroll with the page. */
+  .app-shell > .sidebar,
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+
+    width: var(--taskbar-desktop-sidebar-width) !important;
+    min-width: var(--taskbar-desktop-sidebar-width) !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    z-index: 15000 !important;
+  }
+
+  /* HEADER
+     Header occupies only the area to the RIGHT of the sidebar. */
+  .taskbar-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: var(--taskbar-desktop-sidebar-width) !important;
+    right: 0 !important;
+
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: var(--taskbar-desktop-header-height) !important;
+    min-height: var(--taskbar-desktop-header-height) !important;
+
+    margin: 0 !important;
+
+    z-index: 16000 !important;
+  }
+
+  /* MAIN CONTENT
+     It starts to the right of the sidebar and below the fixed header. */
+  .app-shell > .main-content {
+    width: calc(100% - var(--taskbar-desktop-sidebar-width)) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+
+    margin-left: var(--taskbar-desktop-sidebar-width) !important;
+
+    padding-top: calc(
+      var(--taskbar-desktop-header-height) + 30px
+    ) !important;
+
+    overflow-x: hidden !important;
+  }
+
+  /* The app shell itself must not create a second top offset. */
+  .app-shell {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+  }
+
+  /* Prevent old desktop rules from moving the header back to full width. */
+  .taskbar-header.profile-header {
+    left: var(--taskbar-desktop-sidebar-width) !important;
+    right: 0 !important;
+    margin-left: 0 !important;
+    width: auto !important;
+  }
+}
+
+/* Large desktop: keep the existing wider 270px sidebar design. */
+@media (min-width: 1201px) {
+
+  :root {
+    --taskbar-desktop-sidebar-width: 270px;
+  }
+
+  .app-shell > .sidebar,
+  .sidebar {
+    width: 270px !important;
+    min-width: 270px !important;
+  }
+
+  .taskbar-header {
+    left: 270px !important;
+    right: 0 !important;
+    width: auto !important;
+    margin-left: 0 !important;
+  }
+
+  .app-shell > .main-content {
+    width: calc(100% - 270px) !important;
+    margin-left: 270px !important;
+  }
+}
+
+/* Tablet desktop-mode: keep the sidebar/header relationship intact. */
+@media (min-width: 701px) and (max-width: 1100px) {
+
+  :root {
+    --taskbar-desktop-header-height: 80px;
+  }
+
+  .app-shell > .main-content {
+    padding-top: calc(
+      var(--taskbar-desktop-header-height) + 26px
+    ) !important;
+  }
+}
+
+/* =========================================================
+   END — FINAL DESKTOP HEADER / SIDEBAR STRUCTURE FIX
+========================================================= */
+
+
+/* =========================================================
+   CALENDAR MOBILE-ONLY FIX
+   Only the Calendar page + Home calendar visibility are changed.
+   Desktop/PC calendar remains unchanged.
+   ========================================================= */
+
+@media (max-width: 700px) {
+  .home-calendar-section {
+    display: none !important;
+  }
+
+  .taskbar-calendar-view {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .taskbar-calendar-view .calendar-header {
+    margin-bottom: 14px !important;
+    padding: 12px 12px 10px !important;
+    border-radius: 14px !important;
+  }
+
+  .taskbar-calendar-view .calendar-header > div:last-child {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 40px minmax(0, 1fr) 40px !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .taskbar-calendar-view .calendar-header > div:last-child > .view-button {
+    display: none !important;
+  }
+
+  .taskbar-calendar-view .calendar-header > div:last-child > strong {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 14px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  .taskbar-calendar-view .calendar-header > div:last-child > .icon-button {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+  }
+
+  .taskbar-calendar-view .calendar-grid {
+    width: 100% !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .taskbar-calendar-view .calendar-weekday {
+    min-width: 0 !important;
+    padding: 5px 1px !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell {
+    min-width: 0 !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    padding: 4px !important;
+    border-radius: 8px !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell-header {
+    min-height: 100% !important;
+    margin: 0 !important;
+    justify-content: center !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell-header strong {
+    min-width: 27px !important;
+    width: 27px !important;
+    height: 27px !important;
+    font-size: 11px !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell-header span {
+    display: none !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell-tasks {
+    display: none !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell button {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    padding: 0 !important;
+  }
+
+  .taskbar-calendar-view .calendar-selected-date {
+    margin-top: 14px !important;
+    padding: 14px !important;
+    border-radius: 14px !important;
+  }
+
+  .taskbar-calendar-view .calendar-selected-date h3 {
+    font-size: 17px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .taskbar-calendar-view .calendar-grid {
+    gap: 3px !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell {
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 2px !important;
+  }
+
+  .taskbar-calendar-view .calendar-cell-header strong {
+    width: 25px !important;
+    min-width: 25px !important;
+    height: 25px !important;
+    font-size: 10px !important;
+  }
+
+  .taskbar-calendar-view .calendar-weekday {
+    font-size: 9px !important;
+  }
+}
+
+
+/* =========================================================
+   MOBILE THEME NAV + PROFILE VISIBILITY — REQUESTED FIX ONLY
+   ========================================================= */
+@media (max-width: 700px) {
+  /* Active navigation follows the current TASKBAR theme. */
+  .mobile-bottom-nav-item.active {
+    color: var(--taskbar-theme-main) !important;
+    filter: drop-shadow(0 0 9px color-mix(in srgb, var(--taskbar-theme-main) 25%, transparent)) !important;
+  }
+
+  .mobile-bottom-nav-item.active svg {
+    color: var(--taskbar-theme-main) !important;
+    stroke: var(--taskbar-theme-main) !important;
+  }
+
+  .mobile-bottom-nav-item.active::before,
+  .mobile-bottom-nav-item.active::after {
+    background: var(--taskbar-theme-main) !important;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--taskbar-theme-main) 60%, transparent) !important;
+  }
+
+  /* Add remains visually different, while using the current theme color. */
+  .mobile-bottom-add {
+    color: #fff !important;
+    transform: none !important;
+  }
+
+  .mobile-bottom-add svg {
+    background: var(--taskbar-theme-main) !important;
+    color: #fff !important;
+    stroke: #fff !important;
+    box-shadow: 0 7px 20px color-mix(in srgb, var(--taskbar-theme-main) 38%, transparent) !important;
+    transform: scale(1.08) !important;
+  }
+
+  .mobile-bottom-add span {
+    color: #fff !important;
+  }
+
+  /* Keep the profile avatar visible on mobile. */
+  .taskbar-header-profile {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 43px !important;
+    min-width: 43px !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,.08) !important;
+  }
+
+  .taskbar-header-profile > .taskbar-header-avatar {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 43px !important;
+    min-width: 43px !important;
+    height: 43px !important;
+    flex: 0 0 43px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    background: linear-gradient(145deg, #efeaff, #d9d0ff) !important;
+    color: #3e2a98 !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .taskbar-header-profile,
+  .taskbar-header-profile > .taskbar-header-avatar {
+    width: 41px !important;
+    min-width: 41px !important;
+    height: 41px !important;
+    flex-basis: 41px !important;
+  }
+}
+
+
+/* =========================================================
+   FINAL MOBILE FIXES — ADD MENU + PROFILE PHOTO
+   ========================================================= */
+@media (max-width: 700px) {
+  .taskbar-add-menu-overlay {
+    align-items: flex-end !important;
+    padding: 10px !important;
+    background: rgba(0,0,0,.38) !important;
+  }
+
+  .taskbar-add-menu {
+    width: 100% !important;
+    max-width: 560px !important;
+    max-height: calc(100dvh - 20px) !important;
+    padding: 18px !important;
+    border-radius: 20px !important;
+    background: rgba(12,12,18,.82) !important;
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+  }
+
+  .taskbar-add-menu-header {
+    margin-bottom: 16px !important;
+  }
+
+  .taskbar-add-menu h2 {
+    font-size: 22px !important;
+  }
+
+  .taskbar-add-action {
+    padding: 12px !important;
+  }
+
+  .taskbar-header-avatar {
+    overflow: hidden !important;
+    background: rgba(255,255,255,.10) !important;
+  }
+
+  .taskbar-header-avatar img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+}
+
+@media (min-width: 701px) {
+  .taskbar-header-avatar img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+}
+
+/* =========================================================
+   NEXT ACTION TASK TITLE - THEME ONLY
+   ========================================================= */
+.planner-next-action strong {
+  color: var(--taskbar-theme-main) !important;
+  -webkit-text-fill-color: var(--taskbar-theme-main) !important;
+}
+
+/* =========================================================
+   REPORTS — THEME-ADAPTIVE GOAL PROGRESS BARS
+   Keep this block at the end so it overrides older hardcoded
+   blue/purple progress-bar rules above.
+   ========================================================= */
+.main-content .reports-page .report-progress-bar,
+.reports-page .report-progress-bar {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--taskbar-theme-main, var(--tb-red, #e50914)) 65%, #000),
+    var(--taskbar-theme-main, var(--tb-red, #e50914)),
+    var(--taskbar-theme-main, var(--tb-red, #e50914))
+  ) !important;
+  background-size: 200% 100%;
+}
+
+/* The bar itself is the filled portion; do not style it as a track. */
+.main-content .reports-page .report-progress,
+.reports-page .report-progress {
+  background: rgba(255, 255, 255, 0.10);
+}
+/* =========================================================
+   HOME PAGE — LAYOUT ONLY
+   Keep all existing CSS above this block.
+   ========================================================= */
+
+/* Main dashboard layout */
+html body .main-content .home-page {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 24px !important;
+  width: 100% !important;
+  min-width: 0;
+  margin-inline: auto;
+  align-items: start;
+}
+
+/* Consistent spacing between existing sections */
+html body .main-content .home-page > :is(
+  header,
+  section,
+  .section-card,
+  .home-grid,
+  .two-column
+) {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Welcome section */
+html body .main-content .home-page .home-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 8px;
+}
+
+html body .main-content .home-page .home-header > div {
+  min-width: 0;
+}
+
+html body .main-content .home-page .home-header h1 {
+  margin: 6px 0 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+html body .main-content .home-page .home-greeting,
+html body .main-content .home-page .home-subtitle {
+  margin-block: 0;
+}
+
+/* Date and time */
+html body .main-content .home-page .datetime-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 16px !important;
+  padding: 18px 22px !important;
+}
+
+html body .main-content .home-page .datetime-card > div {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+html body .main-content .home-page .datetime-card svg {
+  flex-shrink: 0;
+}
+
+/* Three overview cards */
+html body .main-content .home-page .home-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  align-items: stretch;
+}
+
+html body .main-content .home-page .home-grid > .home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  height: 100%;
+  margin: 0 !important;
+  padding: 24px !important;
+}
+
+html body .main-content .home-page .home-card h2 {
+  margin-block: 14px 8px;
+}
+
+html body .main-content .home-page .home-card p {
+  margin-block: 0 12px;
+}
+
+/* Paired dashboard sections */
+html body .main-content .home-page .two-column {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  align-items: stretch;
+}
+
+html body .main-content .home-page .two-column > * {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* A section containing only one card uses the full row */
+html body .main-content .home-page .two-column > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* Consistent card padding */
+html body .main-content .home-page .section-card {
+  min-width: 0;
+  padding: 24px !important;
+}
+
+/* Section headings */
+html body .main-content .home-page .section-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+html body .main-content .home-page .section-title h2 {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+html body .main-content .home-page .section-title > svg {
+  flex-shrink: 0;
+}
+
+/* Suggestions and list content */
+html body .main-content .home-page .smart-suggestions-list {
+  display: grid;
+  gap: 12px;
+}
+
+html body .main-content .home-page .smart-suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+html body .main-content .home-page .smart-suggestion-icon {
+  flex-shrink: 0;
+}
+
+html body .main-content .home-page .smart-suggestion-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html body .main-content .home-page :is(
+  .assessment-item,
+  .task-item,
+  .home-list-item
+) {
+  min-width: 0;
+  gap: 12px;
+}
+
+html body .main-content .home-page :is(
+  .assessment-item,
+  .task-item,
+  .home-list-item
+) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Keep charts and calendars inside their cards */
+html body .main-content .home-page .home-calendar-section,
+html body .main-content .home-page .recharts-responsive-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  html body .main-content .home-page .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body .main-content .home-page .two-column {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  html body .main-content .home-page {
+    gap: 16px !important;
+  }
+
+  html body .main-content .home-page .home-grid,
+  html body .main-content .home-page .two-column {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  html body .main-content .home-page .section-card,
+  html body .main-content .home-page .home-grid > .home-card {
+    padding: 16px !important;
+  }
+
+  html body .main-content .home-page .datetime-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  html body .main-content .home-page .section-title {
+    margin-bottom: 14px;
+  }
+}
+/* HOME — DATE AND TIME ALIGNMENT */
+html body .main-content .home-page .datetime-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html body .main-content .home-page .datetime-card > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+
+  min-width: 0;
+  min-height: 68px;
+  padding: 16px 20px !important;
+
+  background: var(--tb-glass, rgba(13, 13, 15, 0.72)) !important;
+  border: 1px solid var(--tb-line, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 16px;
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html body .main-content .home-page .datetime-card > div > svg {
+  position: static !important;
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+
+  color: var(--taskbar-theme-main) !important;
+}
+
+html body .main-content .home-page .datetime-card > div > span {
+  min-width: 0;
+  margin: 0 !important;
+
+  color: var(--tb-text, #ffffff) !important;
+  font-size: 16px !important;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+html body .main-content .home-page .datetime-card > div:last-child {
+  min-width: 190px;
+}
+
+html body .main-content .home-page .datetime-card > div:last-child > span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Stack neatly on mobile */
+@media (max-width: 640px) {
+  html body .main-content .home-page .datetime-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  html body .main-content .home-page .datetime-card > div {
+    min-width: 0 !important;
+    min-height: 60px;
+    padding: 14px 16px !important;
+  }
+}
+/* Shown while a page is loading */
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+}

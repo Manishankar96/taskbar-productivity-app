@@ -1,0 +1,1192 @@
+/* =====================================================================
+   TASKBAR — DYNAMIC THEME VISUAL SYSTEM
+   ---------------------------------------------------------------
+   RULES:
+   - First theme color = card/icon main color.
+   - Both theme colors = gradients for titles, buttons and progress.
+   - Page/header icons keep their original/icon-specific colors.
+   - Text inside glass cards is white.
+   - Profile video/background functionality is untouched.
+   ===================================================================== */
+
+:root {
+  --taskbar-theme-main: #e50914;
+  --taskbar-theme-secondary: #050505;
+  --taskbar-theme-gradient: linear-gradient(
+    135deg,
+    var(--taskbar-theme-main) 0%,
+    var(--taskbar-theme-secondary) 100%
+  );
+  --taskbar-theme-gradient-horizontal: linear-gradient(
+    90deg,
+    var(--taskbar-theme-main) 0%,
+    var(--taskbar-theme-secondary) 100%
+  );
+  --taskbar-theme-shadow: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 28%,
+    transparent
+  );
+}
+
+html[data-taskbar-theme="default"] {
+  --taskbar-theme-main: #e50914;
+  --taskbar-theme-secondary: #050505;
+}
+
+html[data-taskbar-theme="blue-cyan"] {
+  --taskbar-theme-main: #0066ff;
+  --taskbar-theme-secondary: #00e5ff;
+}
+
+html[data-taskbar-theme="purple-pink"] {
+  --taskbar-theme-main: #6a00ff;
+  --taskbar-theme-secondary: #ff1493;
+}
+
+html[data-taskbar-theme="green-teal"] {
+  --taskbar-theme-main: #00a86b;
+  --taskbar-theme-secondary: #00c9a7;
+}
+
+html[data-taskbar-theme="orange-gold"] {
+  --taskbar-theme-main: #ff6600;
+  --taskbar-theme-secondary: #ffd700;
+}
+
+html[data-taskbar-theme="red-violet"] {
+  --taskbar-theme-main: #ff0000;
+  --taskbar-theme-secondary: #8a2be2;
+}
+
+html[data-taskbar-theme="cyan-purple"] {
+  --taskbar-theme-main: #00ffff;
+  --taskbar-theme-secondary: #8000ff;
+}
+
+/* ---------- PAGE NAMES / HEADERS: BOTH COLORS ---------- */
+.main-content .page-header h1,
+
+.main-content .home-header h1,
+
+.main-content .water-page h1,
+
+.main-content .activities-page h1,
+
+.main-content .quick-tasks-page h1,
+
+.main-content .quick-notes-page h1,
+
+.main-content .daily-targets-page h1,
+
+.main-content .reminders-page h1,
+
+.main-content .todo-page h1,
+
+.main-content .study-sessions-page h1,
+
+.main-content .reports-page h1,
+
+.main-content .profile-page h1  {
+  background: var(--taskbar-theme-gradient-horizontal) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: var(--taskbar-theme-main) !important;
+  text-shadow: none !important;
+}
+
+/* Header/page icons are NOT theme recolored. They inherit their
+   original component/page-specific color. */
+.main-content .page-header > svg,
+.main-content .page-header h1 > svg,
+.main-content .home-header > svg,
+.main-content .home-header h1 > svg,
+.main-content .section-heading > svg,
+.main-content .settings-section-header > svg,
+.main-content .applications-title-row > svg,
+.main-content .interviews-title-row > svg,
+.main-content .job-preparation-title-row > svg {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  background-image: none !important;
+  filter: none !important;
+}
+
+/* ---------- CARD ICONS: MAIN COLOR ONLY ---------- */
+.main-content .card-icon,
+
+.main-content .stat-icon,
+
+.main-content .expense-icon,
+
+.main-content .income-icon,
+
+.main-content .water-icon,
+
+.main-content .profile-icon,
+
+.main-content .applications-search-icon,
+
+.main-content .applications-empty-icon,
+
+.main-content .interviews-empty-icon,
+
+.main-content .job-preparation-muted-icon,
+
+.main-content .custom-shortcut-icon,
+
+.main-content .settings-section-icon,
+
+.main-content .settings-background-panel-icon,
+
+.main-content .section-title svg,
+
+.main-content .datetime-card svg,
+
+.main-content .water-log-icon svg  {
+  color: var(--taskbar-theme-main) !important;
+  stroke: currentColor;
+}
+
+/* Any icon that belongs to a glass/card surface follows the main color. */
+.main-content .card svg:not(.recharts-surface):not(.recharts-layer),
+.main-content .section-card svg:not(.recharts-surface):not(.recharts-layer),
+.main-content .content-card svg:not(.recharts-surface):not(.recharts-layer) {
+  color: var(--taskbar-theme-main) !important;
+  stroke: currentColor;
+}
+
+/* Common card icon containers also use the main color as their accent. */
+.main-content .card-icon,
+.main-content .stat-icon,
+.main-content .settings-section-icon {
+  background-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 13%,
+    transparent
+  ) !important;
+}
+
+/* Do not recolor semantic/page-specific icons such as water icons. */
+/* ---------- BUTTONS: BOTH COLORS ---------- */
+.main-content .primary-button,
+
+.main-content .import-button,
+
+.main-content .view-button,
+
+.main-content .settings-primary-button,
+
+.main-content .settings-reset-button,
+
+.main-content .applications-button-primary,
+
+.main-content .interviews-button-primary,
+
+.main-content .job-preparation-button-primary,
+
+.main-content button[type="submit"]  {
+  background: var(--taskbar-theme-gradient) !important;
+  background-image: var(--taskbar-theme-gradient) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 24px var(--taskbar-theme-shadow) !important;
+}
+
+.main-content .primary-button:hover,
+
+.main-content .import-button:hover,
+
+.main-content .view-button:hover,
+
+.main-content .settings-primary-button:hover,
+
+.main-content .settings-reset-button:hover,
+
+.main-content .applications-button-primary:hover,
+
+.main-content .interviews-button-primary:hover,
+
+.main-content .job-preparation-button-primary:hover,
+
+.main-content button[type="submit"]:hover  {
+  background: var(--taskbar-theme-gradient) !important;
+  background-image: var(--taskbar-theme-gradient) !important;
+}
+
+/* Icons on gradient buttons stay white for contrast. */
+.main-content .primary-button svg,
+
+.main-content .import-button svg,
+
+.main-content .view-button svg,
+
+.main-content .settings-primary-button svg,
+
+.main-content .settings-reset-button svg,
+
+.main-content .applications-button-primary svg,
+
+.main-content .interviews-button-primary svg,
+
+.main-content .job-preparation-button-primary svg,
+
+.main-content button[type="submit"] svg  {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+
+/* ---------- PROGRESS: BOTH COLORS ---------- */
+.main-content .progress-fill,
+
+.main-content .job-preparation-progress-fill,
+
+.main-content .water-progress-fill,
+
+.main-content .report-progress-fill,
+
+.main-content .report-progress-bar > * {
+  background: var(--taskbar-theme-gradient-horizontal) !important;
+  background-image: var(--taskbar-theme-gradient-horizontal) !important;
+  box-shadow: 0 0 14px var(--taskbar-theme-shadow) !important;
+}
+
+/* Learning-specific percentage badges remain readable. */
+
+
+/* ---------- CARD TEXT: WHITE ---------- */
+.main-content .card,
+
+.main-content .section-card,
+
+.main-content .home-card,
+
+.main-content .stat-card,
+
+.main-content .datetime-card,
+
+.main-content .backup-card,
+
+.main-content .report-card,
+
+.main-content .report-panel,
+
+.main-content .water-card,
+
+.main-content .water-log-card,
+
+.main-content .water-main-card,
+
+.main-content .water-status-card,
+
+.main-content .content-card,
+
+.main-content .modal-card,
+
+.main-content .settings-card,
+
+.main-content .settings-danger-card,
+
+.main-content .settings-info-box,
+
+.main-content .profile-box,
+
+.main-content .interviews-card,
+
+.main-content .interviews-stat-card,
+
+.main-content .interviews-form-card,
+
+.main-content .applications-card,
+
+.main-content .applications-stat-card,
+
+.main-content .applications-form-card,
+
+.main-content .resume-card,
+
+.main-content .resumes-card,
+
+.main-content .saved-job-card,
+
+.main-content .saved-jobs-card,
+
+.main-content .project-card,
+
+.main-content .projects-card,
+
+.main-content .job-card,
+
+.main-content .application-card,
+
+.main-content .interview-card  {
+  color: #ffffff !important;
+}
+
+.main-content .card h1,
+.main-content .card h2,
+.main-content .card h3,
+.main-content .card h4,
+.main-content .card h5,
+.main-content .card h6,
+.main-content .card p,
+.main-content .card span,
+.main-content .card label,
+.main-content .card strong,
+.main-content .card small,
+.main-content .section-card h1,
+.main-content .section-card h2,
+.main-content .section-card h3,
+.main-content .section-card h4,
+.main-content .section-card h5,
+.main-content .section-card h6,
+.main-content .section-card p,
+.main-content .section-card span,
+.main-content .section-card label,
+.main-content .section-card strong,
+.main-content .section-card small,
+.main-content .content-card h1,
+.main-content .content-card h2,
+.main-content .content-card h3,
+.main-content .content-card h4,
+.main-content .content-card h5,
+.main-content .content-card h6,
+.main-content .content-card p,
+.main-content .content-card span,
+.main-content .content-card label,
+.main-content .content-card strong,
+.main-content .content-card small {
+  color: #ffffff !important;
+}
+
+/* Keep form controls readable and do not force SVG/chart internals. */
+.main-content .card input,
+.main-content .card select,
+.main-content .card textarea,
+.main-content .section-card input,
+.main-content .section-card select,
+.main-content .section-card textarea,
+.main-content .content-card input,
+.main-content .content-card select,
+.main-content .content-card textarea {
+  color: #ffffff !important;
+}
+
+.main-content .success,
+.main-content .success-text,
+.main-content .completed,
+.main-content .status-success {
+  color: #22c55e !important;
+}
+
+.main-content .danger,
+.main-content .danger-text,
+.main-content .status-danger {
+  color: #ef4444 !important;
+}
+
+.main-content .warning,
+.main-content .warning-text,
+.main-content .status-warning {
+  color: #f59e0b !important;
+}
+
+/* Charts retain their own series colors. */
+.main-content .recharts-wrapper,
+.main-content .recharts-wrapper svg,
+.main-content .recharts-wrapper svg * {
+  color: inherit !important;
+}
+
+/* ---------- ACTIVE SIDEBAR ACCENT ---------- */
+.sidebar-nav .sidebar-link.active {
+  background: var(--taskbar-theme-gradient) !important;
+  box-shadow: 0 8px 24px var(--taskbar-theme-shadow) !important;
+}
+
+/* Keep sidebar icons in their existing/original colors. */
+.sidebar-nav .sidebar-link svg {
+  color: inherit !important;
+}
+
+/* ---------- SETTINGS THEME CONTROLS ---------- */
+.settings-theme-option.active,
+.theme-option.active,
+.settings-theme-card.active {
+  border-color: var(--taskbar-theme-main) !important;
+  box-shadow: 0 0 0 2px color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 28%,
+    transparent
+  ) !important;
+}
+
+/* =========================================================
+   PROFILE VIDEO ISOLATION
+   Profile keeps its own video background.
+   Do not apply the global theme background here.
+   ========================================================= */
+
+.profile-video-page {
+  position: relative;
+}
+
+.profile-video-content,
+.profile-video-portal {
+  position: relative;
+}
+
+/* Mobile keeps the same theme system. */
+@media (max-width: 700px)  {
+  .main-content .primary-button,
+
+  .main-content .settings-primary-button,
+
+  .main-content .settings-reset-button  {
+    background: var(--taskbar-theme-gradient) !important;
+  }
+}
+
+
+/* =========================================================
+   TASKBAR SETTINGS — DYNAMIC THEME ACCENT FIX
+   ---------------------------------------------------------
+   IMPORTANT:
+   - Does NOT change Spider-Man backgrounds.
+   - Does NOT change Profile video.
+   - Does NOT change sidebar styling/layout.
+   - Does NOT change glass surfaces.
+   - Only connects Settings accent/border/hover/toggle
+     colors to the EXISTING Taskbar theme variables.
+   ========================================================= */
+
+/* Settings option cards */
+.main-content .settings-option-modern {
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 24%,
+    rgba(255,255,255,.08)
+  ) !important;
+}
+
+.main-content .settings-option-modern:hover {
+  border-color: var(--taskbar-theme-main) !important;
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 7%,
+    transparent
+  ) !important;
+  box-shadow: 0 0 0 1px color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 16%,
+    transparent
+  ) !important;
+}
+
+/* Settings toggle — ON state follows selected theme */
+.main-content .settings-toggle-modern input:checked + .settings-toggle-track {
+  background: var(--taskbar-theme-gradient) !important;
+  border-color: var(--taskbar-theme-main) !important;
+  box-shadow:
+    0 0 0 3px color-mix(
+      in srgb,
+      var(--taskbar-theme-main) 13%,
+      transparent
+    ),
+    0 5px 16px var(--taskbar-theme-shadow) !important;
+}
+
+.main-content .settings-section-icon {
+  color: var(--taskbar-theme-main) !important;
+}
+
+.main-content .settings-title-icon {
+  background: var(--taskbar-theme-gradient) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 45%,
+    transparent
+  ) !important;
+  box-shadow: 0 10px 26px var(--taskbar-theme-shadow) !important;
+}
+
+/* Appearance/background panels */
+.main-content .settings-background-panel:hover {
+  border-color: var(--taskbar-theme-main) !important;
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 6%,
+    rgba(255,255,255,.026)
+  ) !important;
+}
+
+.main-content .settings-background-panel-icon {
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 10%,
+    transparent
+  ) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 28%,
+    transparent
+  ) !important;
+}
+
+/* Settings primary button */
+.main-content .settings-primary-button,
+.main-content .settings-change-pin-button {
+  background: var(--taskbar-theme-gradient) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 45%,
+    transparent
+  ) !important;
+  box-shadow: 0 7px 17px var(--taskbar-theme-shadow) !important;
+}
+
+.main-content .settings-primary-button:hover,
+.main-content .settings-change-pin-button:hover {
+  background: var(--taskbar-theme-gradient) !important;
+  box-shadow: 0 10px 23px var(--taskbar-theme-shadow) !important;
+}
+
+/* Outline button hover */
+.main-content .settings-outline-button:hover {
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 9%,
+    transparent
+  ) !important;
+  border-color: var(--taskbar-theme-main) !important;
+}
+
+/* PIN/security controls */
+.main-content .settings-pin-box {
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 22%,
+    rgba(255,255,255,.08)
+  ) !important;
+}
+
+.main-content .settings-pin-input-wrap input:hover,
+.main-content .settings-pin-input-wrap input:focus {
+  border-color: var(--taskbar-theme-main) !important;
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 10%,
+    transparent
+  ) !important;
+}
+
+.main-content .settings-pin-input-wrap button:hover {
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 10%,
+    transparent
+  ) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 28%,
+    transparent
+  ) !important;
+}
+
+/* Settings information sections */
+.main-content .settings-info-list-modern {
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 20%,
+    rgba(255,255,255,.07)
+  ) !important;
+}
+
+.main-content .settings-info-list-modern .settings-info-row {
+  border-bottom-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 12%,
+    rgba(255,255,255,.06)
+  ) !important;
+}
+
+/* Reset Settings card — cleaner theme-aware design.
+   Semantic reset action remains visually distinct. */
+.main-content .settings-reset-modern {
+  position: relative !important;
+  overflow: hidden !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 30%,
+    rgba(255,255,255,.08)
+  ) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(
+        in srgb,
+        var(--taskbar-theme-main) 7%,
+        transparent
+      ),
+      rgba(255,255,255,.018)
+    ) !important;
+}
+
+.main-content .settings-reset-button {
+  color: #fff !important;
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 14%,
+    transparent
+  ) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 42%,
+    transparent
+  ) !important;
+}
+
+.main-content .settings-reset-button:hover {
+  color: #fff !important;
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 23%,
+    transparent
+  ) !important;
+  border-color: var(--taskbar-theme-main) !important;
+  box-shadow: 0 7px 18px var(--taskbar-theme-shadow) !important;
+}
+
+
+/* =========================================================
+   TASKBAR FINAL THEME AUTHORITY
+   ---------------------------------------------------------
+   This block is intentionally LAST.
+   The selected data-taskbar-theme controls the app accent.
+   Glass surfaces, page functionality, original icon colors,
+   and the Profile video are preserved.
+========================================================= */
+
+:root {
+  --taskbar-theme-main: #e50914;
+  --taskbar-theme-secondary: #050505;
+  --taskbar-theme-gradient: linear-gradient(
+    135deg,
+    var(--taskbar-theme-main) 0%,
+    var(--taskbar-theme-secondary) 100%
+  );
+  --taskbar-theme-gradient-horizontal: linear-gradient(
+    90deg,
+    var(--taskbar-theme-main) 0%,
+    var(--taskbar-theme-secondary) 100%
+  );
+  --taskbar-theme-shadow: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 28%,
+    transparent
+  );
+}
+
+html[data-taskbar-theme="default"] {
+  --taskbar-theme-main: #e50914;
+  --taskbar-theme-secondary: #050505;
+}
+html[data-taskbar-theme="blue-cyan"] {
+  --taskbar-theme-main: #0066ff;
+  --taskbar-theme-secondary: #00e5ff;
+}
+html[data-taskbar-theme="purple-pink"] {
+  --taskbar-theme-main: #6a00ff;
+  --taskbar-theme-secondary: #ff1493;
+}
+html[data-taskbar-theme="green-teal"] {
+  --taskbar-theme-main: #00a86b;
+  --taskbar-theme-secondary: #00c9a7;
+}
+html[data-taskbar-theme="orange-gold"] {
+  --taskbar-theme-main: #ff6600;
+  --taskbar-theme-secondary: #ffd700;
+}
+html[data-taskbar-theme="red-violet"] {
+  --taskbar-theme-main: #ff0000;
+  --taskbar-theme-secondary: #8a2be2;
+}
+html[data-taskbar-theme="cyan-purple"] {
+  --taskbar-theme-main: #00ffff;
+  --taskbar-theme-secondary: #8000ff;
+}
+
+/* ---------- Global theme accents ---------- */
+body {
+  color: var(--text, #f8fafc) !important;
+}
+
+/* Keep the Spider-Man image architecture, but remove the old
+   hard-coded blue/red page paint that fought the theme. */
+.app-shell,
+.app-shell.normal-route-active,
+.app-shell > .main-content,
+.app-shell.normal-route-active > .main-content {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* ---------- Sidebar ---------- */
+.app-shell > .sidebar,
+.sidebar {
+  background:
+    radial-gradient(
+      circle at 15% 5%,
+      color-mix(in srgb, var(--taskbar-theme-main) 20%, transparent),
+      transparent 30%
+    ),
+    linear-gradient(
+      180deg,
+      #050505 0%,
+      color-mix(in srgb, var(--taskbar-theme-main) 7%, #090909) 55%,
+      #050505 100%
+    ) !important;
+  border-right-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 35%,
+    transparent
+  ) !important;
+}
+
+.sidebar a::before,
+.sidebar-link::before {
+  background: var(--taskbar-theme-main) !important;
+}
+
+.sidebar a:hover,
+.sidebar-link:hover {
+  background: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 9%,
+    rgba(255,255,255,.04)
+  ) !important;
+}
+
+.sidebar a.active,
+.sidebar-link.active {
+  background: var(--taskbar-theme-gradient) !important;
+  box-shadow: 0 8px 22px var(--taskbar-theme-shadow) !important;
+  color: #fff !important;
+}
+
+/* Do not recolor SVGs globally. Existing icon colors stay intact. */
+.sidebar svg {
+  color: inherit;
+}
+
+/* ---------- Page headings ---------- */
+.main-content .page-header h1,
+
+.main-content .home-header h1,
+
+.main-content .water-page h1,
+
+.main-content .activities-page h1,
+
+.main-content .quick-tasks-page h1,
+
+.main-content .quick-notes-page h1,
+
+.main-content .daily-targets-page h1,
+
+.main-content .reminders-page h1,
+
+.main-content .todo-page h1,
+
+.main-content .study-sessions-page h1,
+
+.main-content .reports-page h1  {
+  background: var(--taskbar-theme-gradient-horizontal) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: var(--taskbar-theme-main) !important;
+  text-shadow: none !important;
+}
+
+.main-content .home-greeting,
+
+.main-content .section-title svg,
+
+.main-content .card-icon,
+
+.main-content .datetime-card svg,
+
+.main-content .view-button  {
+  color: var(--taskbar-theme-main) !important;
+}
+
+/* ---------- Buttons ---------- */
+.main-content .primary-button,
+
+.main-content .import-button,
+
+.main-content .settings-primary-button,
+
+.main-content .settings-change-pin-button  {
+  color: #fff !important;
+  background: var(--taskbar-theme-gradient) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 45%,
+    transparent
+  ) !important;
+  box-shadow: 0 7px 17px var(--taskbar-theme-shadow) !important;
+}
+
+.main-content .primary-button:hover,
+
+.main-content .import-button:hover,
+
+.main-content .settings-primary-button:hover,
+
+.main-content .settings-change-pin-button:hover  {
+  background: var(--taskbar-theme-gradient) !important;
+  box-shadow: 0 10px 23px var(--taskbar-theme-shadow) !important;
+}
+
+/* ---------- Progress ---------- */
+.main-content .progress-fill {
+  background: var(--taskbar-theme-gradient-horizontal) !important;
+  box-shadow: 0 0 12px var(--taskbar-theme-shadow) !important;
+}
+
+/* ---------- Form focus / selects ---------- */
+.main-content input:focus,
+
+.main-content textarea:focus,
+
+.main-content select:focus {
+  border-color: var(--taskbar-theme-main) !important;
+  box-shadow: 0 0 0 4px color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 10%,
+    transparent
+  ) !important;
+  outline: none;
+}
+
+.main-content .settings-section-icon {
+  color: var(--taskbar-theme-main) !important;
+}
+
+.main-content .settings-title-icon {
+  background: var(--taskbar-theme-gradient) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--taskbar-theme-main) 45%,
+    transparent
+  ) !important;
+  box-shadow: 0 10px 26px var(--taskbar-theme-shadow) !important;
+}
+
+.main-content .settings-toggle-modern input:checked + .settings-toggle-track {
+  background: var(--taskbar-theme-gradient) !important;
+  border-color: var(--taskbar-theme-main) !important;
+  box-shadow: 0 5px 16px var(--taskbar-theme-shadow) !important;
+}
+
+.main-content .settings-toggle-modern input:focus-visible + .settings-toggle-track {
+  outline-color: var(--taskbar-theme-main) !important;
+}
+
+.main-content .settings-background-panel:hover,
+.main-content .settings-outline-button:hover,
+.main-content .settings-reset-button:hover {
+  border-color: var(--taskbar-theme-main) !important;
+}
+
+/* ---------- Preserve glass cards ---------- */
+/* No generic .card background, backdrop-filter, border-radius,
+   or shadow is changed here. Existing glass styling remains. */
+
+/* ---------- Profile video: completely isolated ---------- */
+.app-shell.profile-route-active,
+.app-shell.profile-route-active > .main-content,
+.app-shell.profile-route-active .profile-main-content,
+.app-shell.profile-route-active .profile-video-page {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.app-shell.profile-route-active .profile-background-video {
+  z-index: 0 !important;
+}
+
+.app-shell.profile-route-active .profile-video-overlay {
+  z-index: 1 !important;
+}
+
+.app-shell.profile-route-active .profile-video-content,
+.app-shell.profile-route-active .profile-content,
+.app-shell.profile-route-active .profile-video-page > *:not(.profile-background-video):not(.profile-video-overlay) {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce)  {
+  .sidebar-nav .sidebar-link,
+  .sidebar-nav .sidebar-link svg,
+  .app-shell > .main-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Responsive layout is left to the existing rules ---------- */
+
+/* =========================================================
+   TASKBAR FINAL BUTTON AUTHORITY
+   ---------------------------------------------------------
+   RULES:
+   - Button text is always white.
+   - Button icons are always white.
+   - Buttons have comfortable internal padding.
+   - Text/icons never sit against the button border.
+   - Only button presentation is affected.
+   - Existing backgrounds, functions and layouts are preserved.
+========================================================= */
+
+.main-content button,
+.sidebar button {
+  box-sizing: border-box;
+  color: #ffffff !important;
+  font-family: inherit;
+}
+
+.main-content button svg,
+.sidebar button svg {
+  color: #ffffff !important;
+  stroke: currentColor !important;
+  flex: 0 0 auto;
+}
+
+/* Text inside buttons */
+.main-content button span,
+.sidebar button span {
+  color: #ffffff !important;
+}
+
+/* Action buttons: comfortable text/icon spacing */
+.main-content .primary-button,
+
+.main-content .import-button,
+
+.main-content .view-button,
+
+.main-content .edit-button,
+
+.main-content .delete-button,
+
+.main-content .secondary-button,
+
+.main-content .close-button,
+
+.main-content .settings-primary-button,
+
+.main-content .settings-outline-button,
+
+.main-content .settings-reset-button,
+
+.main-content .settings-change-pin-button,
+
+.main-content .applications-button,
+
+.main-content .applications-button-primary,
+
+.main-content .applications-button-secondary,
+
+.main-content .applications-action-button,
+
+.main-content .saved-jobs-button,
+
+.main-content .saved-jobs-button-primary,
+
+.main-content .saved-jobs-button-secondary,
+
+.main-content .saved-jobs-action-button,
+
+.main-content .resumes-button,
+
+.main-content .resumes-button-primary,
+
+.main-content .resumes-button-secondary,
+
+.main-content .interviews-button,
+
+.main-content .interviews-button-primary,
+
+.main-content .interviews-button-secondary,
+
+.main-content .interviews-action-button,
+
+.main-content .projects-button-primary,
+
+.main-content .projects-button-secondary,
+
+.main-content .projects-action-button,
+
+.main-content .job-preparation-button,
+
+.main-content .job-preparation-button-primary,
+
+.main-content .water-add-button,
+
+.main-content .water-remove-button,
+
+.main-content .water-reset-button,
+
+.main-content button[type="submit"]  {
+  min-height: 40px;
+  padding: 9px 14px !important;
+  gap: 8px;
+  color: #ffffff !important;
+}
+
+/* Keep icon-only controls usable without forcing text width. */
+.main-content .icon-button,
+.main-content .applications-icon-button,
+.main-content .saved-jobs-icon-button,
+.main-content .resumes-icon-button,
+.main-content .interviews-icon-button,
+.main-content .projects-icon-button,
+.main-content .job-preparation-icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 9px !important;
+  color: #ffffff !important;
+}
+
+/* Button labels must never inherit a dark theme color. */
+.main-content button > span,
+.main-content button > strong,
+.main-content button > small,
+.sidebar button > span,
+.sidebar button > strong,
+.sidebar button > small {
+  color: #ffffff !important;
+}
+
+/* Mobile: keep the same internal breathing room. */
+@media (max-width: 640px)  {
+  .main-content .primary-button,
+
+  .main-content .import-button,
+
+  .main-content .view-button,
+
+  .main-content .edit-button,
+
+  .main-content .delete-button,
+
+  .main-content .settings-primary-button,
+
+  .main-content .settings-outline-button,
+
+  .main-content .settings-reset-button,
+
+  .main-content .settings-change-pin-button,
+
+  .main-content button[type="submit"]  {
+    padding: 9px 12px !important;
+    gap: 7px;
+  }
+}
+
+/* =========================================================
+   FINAL STUDY SESSIONS BUTTON FIX
+   ---------------------------------------------------------
+   Fixes the Reset button becoming too small because of
+   earlier button/flex rules.
+   - Keeps full text visible
+   - Gives comfortable horizontal padding
+   - Keeps icon + text together
+   - Prevents the button from shrinking
+   - Keeps button text/icons white
+   - Does not change timer/session logic
+========================================================= */
+
+.main-content .study-sessions-page button {
+  box-sizing: border-box !important;
+  min-height: 40px !important;
+  height: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  padding: 9px 14px !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffffff !important;
+}
+
+.main-content .study-sessions-page button svg {
+  flex: 0 0 auto !important;
+  width: 18px;
+  height: 18px;
+  color: #ffffff !important;
+  stroke: currentColor !important;
+}
+
+.main-content .study-sessions-page button span,
+.main-content .study-sessions-page button strong,
+.main-content .study-sessions-page button small {
+  color: #ffffff !important;
+  white-space: nowrap !important;
+}
+
+/* Reset must never collapse to an icon-sized button. */
+.main-content .study-sessions-page button.reset-button,
+.main-content .study-sessions-page button[class*="reset"],
+.main-content .study-sessions-page .reset-button,
+.main-content .study-sessions-page [class*="reset-button"] {
+  min-width: 96px !important;
+  width: auto !important;
+  padding: 9px 14px !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Start Focus should have the same comfortable button height. */
+.main-content .study-sessions-page button[class*="start"],
+.main-content .study-sessions-page .start-focus-button,
+.main-content .study-sessions-page .focus-button {
+  min-height: 40px !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  padding: 9px 16px !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 640px)  {
+  .main-content .study-sessions-page button {
+    min-height: 40px !important;
+    padding: 9px 12px !important;
+    gap: 7px !important;
+  }
+
+  .main-content .study-sessions-page button.reset-button,
+  .main-content .study-sessions-page button[class*="reset"],
+  .main-content .study-sessions-page .reset-button,
+  .main-content .study-sessions-page [class*="reset-button"] {
+    min-width: 92px !important;
+    padding: 9px 12px !important;
+  }
+}
+
+
+
