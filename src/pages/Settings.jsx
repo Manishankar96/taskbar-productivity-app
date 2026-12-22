@@ -17,8 +17,10 @@ import {
   LockKeyhole,
   Eye,
   EyeOff,
+  Download,
 } from "lucide-react";
 import "./../styles/Settings.css";
+import { downloadBackup } from "../services/backupService";
 import { useTheme } from "../context/ThemeContext";
 
 import {
@@ -233,6 +235,45 @@ function compressImage(
 
     image.src = objectUrl;
   });
+}
+
+function BackupOption() {
+  const [state, setState] = useState("");
+
+  async function handleBackup() {
+    setState("working");
+    try {
+      const count = await downloadBackup();
+      setState(`Downloaded ${count} items ✓`);
+    } catch (error) {
+      setState(error.message || "Backup failed.");
+    }
+  }
+
+  return (
+    <div className="settings-option settings-option-modern">
+      <div className="settings-option-info">
+        <strong>Backup</strong>
+        <span>
+          Download all your data (tasks, money, cards, jobs, studios,
+          challenges) as one file. Keep it safe.
+        </span>
+        {state && state !== "working" && (
+          <span role="status">{state}</span>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="primary-button"
+        onClick={handleBackup}
+        disabled={state === "working"}
+      >
+        <Download size={16} />
+        {state === "working" ? "Preparing…" : "Download backup"}
+      </button>
+    </div>
+  );
 }
 
 export default function Settings() {
@@ -1799,6 +1840,8 @@ export default function Settings() {
             </p>
           </div>
         </div>
+
+        <BackupOption />
       </div>
 
       {/* App */}

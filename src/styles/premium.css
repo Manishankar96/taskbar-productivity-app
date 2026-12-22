@@ -562,3 +562,158 @@ html body .normal-route-active > .main-content {
     opacity: 0.2;
   }
 }
+
+/* Header search button */
+html body .taskbar-header-search {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  margin-right: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f5f6fa;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+html body .taskbar-header-search:hover {
+  background: rgba(226, 35, 26, 0.18);
+  border-color: rgba(226, 35, 26, 0.5);
+}
+
+/* Ctrl+K search popup */
+.cmdk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: rgba(2, 3, 6, 0.66);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.cmdk {
+  width: min(640px, 100%);
+  border-radius: 20px;
+  background: #0d0f18;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(226, 35, 26, 0.15);
+  overflow: hidden;
+  color: #f5f6fa;
+  font-family: Inter, system-ui, sans-serif;
+  animation: pm-page-in 0.18s ease;
+}
+
+.cmdk-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cmdk-input svg {
+  color: #e2231a;
+  flex: none;
+}
+
+html body .cmdk-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #fff !important;
+  font-size: 16px;
+  padding: 4px 0 !important;
+}
+
+.cmdk kbd {
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #a8aec0;
+}
+
+.cmdk-message {
+  margin: 0;
+  padding: 8px 16px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+  font-size: 13px;
+}
+
+.cmdk-results {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: min(56vh, 440px);
+  overflow-y: auto;
+}
+
+.cmdk-results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #d7dbe6;
+}
+
+.cmdk-results li svg {
+  flex: none;
+  color: #a8aec0;
+}
+
+.cmdk-results li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdk-results li small {
+  flex: none;
+  font-size: 11px;
+  color: #a8aec0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cmdk-results li.is-active {
+  background: linear-gradient(90deg, rgba(226, 35, 26, 0.28), rgba(226, 35, 26, 0.08));
+  color: #fff;
+}
+
+.cmdk-results li.is-active svg {
+  color: #fff;
+}
+
+.cmdk-foot {
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  color: #6f7689;
+}
+
+@media (max-width: 600px) {
+  .cmdk-overlay {
+    padding-top: 8vh;
+  }
+
+  .cmdk-foot {
+    display: none;
+  }
+}

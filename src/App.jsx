@@ -39,6 +39,8 @@ import {
   MoreHorizontal,
   Clapperboard,
   CreditCard,
+  Sun,
+  Search,
   PiggyBank,
 } from "lucide-react";
 
@@ -88,6 +90,8 @@ const Income = lazy(() => import("./pages/Finance/Income"));
 const Expenses = lazy(() => import("./pages/Finance/Expenses"));
 const Budget = lazy(() => import("./pages/Finance/Budget"));
 const Cards = lazy(() => import("./pages/Finance/Cards"));
+const Today = lazy(() => import("./pages/Today"));
+import CommandPalette, { OPEN_SEARCH_EVENT } from "./components/common/CommandPalette";
 const Savings = lazy(() => import("./pages/Finance/Savings"));
 
 // Profile and settings
@@ -420,6 +424,13 @@ const navigation = [
   },
 
   {
+    type: "single",
+    label: "Today",
+    path: "/today",
+    icon: Sun,
+  },
+
+  {
     type: "group",
     id: "study",
     label: "Study",
@@ -666,7 +677,19 @@ const mobilePrimaryNavigation = [
   },
 ];
 
+// Every page, for Ctrl+K search.
+const SEARCH_PAGES = navigation.flatMap((entry) =>
+  entry.type === "group"
+    ? entry.items.map(({ label, path }) => ({ label, path }))
+    : [{ label: entry.label, path: entry.path }]
+);
+
 const mobileMoreNavigation = [
+  {
+    label: "Today",
+    path: "/today",
+    icon: Sun,
+  },
   {
     label: "Quick Tasks",
     path: "/quick-tasks",
@@ -1340,6 +1363,7 @@ function AppHeader({
 
   const pageTitles = {
     "/": "Home",
+    "/today": "Today",
     "/learning": "Learning",
     "/calendar": "Calendar",
     "/assessments": "Assessments",
@@ -1443,6 +1467,16 @@ function AppHeader({
         <div className="taskbar-header-page-title">
           {title}
         </div>
+
+        <button
+          type="button"
+          className="taskbar-header-search"
+          aria-label="Search (Ctrl+K)"
+          title="Search (Ctrl+K)"
+          onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
+        >
+          <Search size={22} />
+        </button>
 
         <NavLink
           to="/reminders"
@@ -1916,6 +1950,11 @@ function AppLayout() {
             />
 
             <Route
+              path="/today"
+              element={<Today />}
+            />
+
+            <Route
               path="/cards"
               element={<Cards />}
             />
@@ -1928,6 +1967,8 @@ function AppLayout() {
           </Suspense>
         </main>
       </div>
+
+      <CommandPalette pages={SEARCH_PAGES} />
 
       <MobileBottomNavigation
         onMore={toggleMobileMore}

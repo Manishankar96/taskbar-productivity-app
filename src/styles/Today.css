@@ -1,0 +1,333 @@
+/* TODAY PAGE */
+
+.today-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: #f5f6fa;
+}
+
+.today-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 380px);
+  gap: 18px;
+  align-items: end;
+}
+
+.today-eyebrow {
+  margin: 0 0 6px;
+  color: #ff4d45;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.today-date {
+  margin: 10px 0 4px;
+  color: #a8aec0;
+}
+
+.today-summary {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.today-quote {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(226, 35, 26, 0.18), rgba(11, 31, 75, 0.35));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-style: italic;
+  line-height: 1.5;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.today-quote svg {
+  flex: none;
+  color: #facc15;
+  margin-top: 2px;
+}
+
+.today-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+}
+
+.today-countdowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.today-countdown {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(10, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f5f6fa;
+}
+
+.today-countdown.is-close {
+  border-color: rgba(226, 35, 26, 0.6);
+  box-shadow: 0 0 0 1px rgba(226, 35, 26, 0.25), 0 10px 30px rgba(226, 35, 26, 0.15);
+}
+
+.today-countdown-emoji {
+  font-size: 24px;
+}
+
+.today-countdown > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.today-countdown strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-countdown small {
+  color: #a8aec0;
+  font-size: 12px;
+}
+
+.today-countdown > b {
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.today-countdown > b small {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html body .today-page .today-countdown-new {
+  justify-content: center;
+  border-style: dashed !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: #a8aec0 !important;
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 70px;
+  box-shadow: none !important;
+}
+
+.today-countdown-form {
+  grid-column: span 2;
+  flex-wrap: wrap;
+}
+
+.today-countdown-form input:not([type="date"]) {
+  flex: 1;
+  min-width: 120px;
+}
+
+.today-countdown-form select {
+  width: 60px;
+}
+
+html body .today-page .today-icon-button {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #a8aec0 !important;
+  width: 30px;
+  height: 30px;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  display: grid;
+  place-items: center;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html body .today-page .today-add {
+  padding: 8px 14px !important;
+  min-height: 0 !important;
+}
+
+.today-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.today-card {
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(10, 12, 20, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.today-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.today-card-head h2 {
+  margin: 0;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.today-card-head h2 svg {
+  color: var(--pm-accent, #e2231a);
+}
+
+.today-card-head span {
+  font-size: 13px;
+  color: #a8aec0;
+  font-weight: 700;
+}
+
+.today-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.today-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e2231a, #ff7a59);
+  transition: width 0.4s ease;
+}
+
+.today-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.today-list li > span,
+.today-list li > a {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.today-list li.is-done > span {
+  text-decoration: line-through;
+  color: #6f7689;
+}
+
+.today-links li > svg {
+  flex: none;
+  color: #a8aec0;
+}
+
+.today-links a {
+  color: #f5f6fa;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.today-links a:hover {
+  text-decoration: underline;
+}
+
+html body .today-page .today-check {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  color: #a8aec0 !important;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+html body .today-page .today-check[aria-pressed="true"] {
+  color: #22c55e !important;
+}
+
+.today-tag {
+  flex: none;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd0dc;
+}
+
+.today-tag.is-late {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+
+.today-empty {
+  margin: 0;
+  color: #a8aec0;
+}
+
+.today-empty a {
+  color: #ff6b63;
+}
+
+.today-win {
+  margin: 0;
+  font-weight: 700;
+  color: #86efac;
+}
+
+@media (max-width: 760px) {
+  .today-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .today-countdown-form {
+    grid-column: auto;
+  }
+
+  .today-grid {
+    grid-template-columns: 1fr;
+  }
+}
