@@ -17,6 +17,7 @@ import {
   createId,
   formatDisplayDate,
 } from "../../utils/calculations";
+import { FormField, StatCard } from "../../components/common/FormParts";
 const APPLICATIONS_UPDATED_EVENT = "taskbarApplicationsUpdated";
 const HISTORY_CATEGORY = "Career Applications";
 
@@ -362,27 +363,27 @@ export default function Applications() {
 
       {/* Stats */}
       <div className="applications-stats-grid">
-        <StatCard
+        <StatCard prefix="applications"
           label="Total"
           value={stats.total}
         />
 
-        <StatCard
+        <StatCard prefix="applications"
           label="Applied"
           value={stats.applied}
         />
 
-        <StatCard
+        <StatCard prefix="applications"
           label="Interviews"
           value={stats.interview}
         />
 
-        <StatCard
+        <StatCard prefix="applications"
           label="Selected"
           value={stats.selected}
         />
 
-        <StatCard
+        <StatCard prefix="applications"
           label="Rejected"
           value={stats.rejected}
         />
@@ -454,7 +455,7 @@ export default function Applications() {
           </div>
 
           <div className="applications-form-grid">
-            <FormField label="Company *">
+            <FormField prefix="applications" label="Company *">
               <input
                 type="text"
                 value={form.company}
@@ -469,7 +470,7 @@ export default function Applications() {
               />
             </FormField>
 
-            <FormField label="Job Role *">
+            <FormField prefix="applications" label="Job Role *">
               <input
                 type="text"
                 value={form.role}
@@ -484,7 +485,7 @@ export default function Applications() {
               />
             </FormField>
 
-            <FormField label="Applied Date">
+            <FormField prefix="applications" label="Applied Date">
               <input
                 type="date"
                 value={form.appliedDate}
@@ -498,7 +499,7 @@ export default function Applications() {
               />
             </FormField>
 
-            <FormField label="Follow-up Date">
+            <FormField prefix="applications" label="Follow-up Date">
               <input
                 type="date"
                 value={form.followUpDate}
@@ -512,7 +513,7 @@ export default function Applications() {
               />
             </FormField>
 
-            <FormField label="Status">
+            <FormField prefix="applications" label="Status">
               <select
                 value={form.status}
                 onChange={(e) =>
@@ -534,7 +535,7 @@ export default function Applications() {
               </select>
             </FormField>
 
-            <FormField label="Job Link">
+            <FormField prefix="applications" label="Job Link">
               <input
                 type="url"
                 value={form.jobLink}
@@ -551,7 +552,7 @@ export default function Applications() {
           </div>
 
           <div className="applications-notes-field">
-            <FormField label="Notes">
+            <FormField prefix="applications" label="Notes">
               <textarea
                 value={form.notes}
                 onChange={(e) =>
@@ -737,28 +738,7 @@ function ApplicationCard({
   );
 }
 
-function StatCard({ label, value }) {
-  return (
-    <div className="applications-stat-card">
-      <div className="applications-stat-label">
-        {label}
-      </div>
 
-      <div className="applications-stat-value">
-        {value}
-      </div>
-    </div>
-  );
-}
-
-function FormField({ label, children }) {
-  return (
-    <label className="applications-form-field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
 
 
 const formatDate = (value) => formatDisplayDate(value, "");

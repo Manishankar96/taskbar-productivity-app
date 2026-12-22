@@ -21,6 +21,7 @@ import {
   createId,
   formatDisplayDate,
 } from "../../utils/calculations";
+import { FormField, StatCard } from "../../components/common/FormParts";
 const INTERVIEWS_COLLECTION = "interviews";
 const INTERVIEWS_UPDATED_EVENT = "taskbarInterviewsUpdated";
 
@@ -480,27 +481,27 @@ export default function Interviews() {
 
       {/* Stats */}
       <div className="interviews-stats-grid">
-        <StatCard
+        <StatCard prefix="interviews"
           label="Total"
           value={stats.total}
         />
 
-        <StatCard
+        <StatCard prefix="interviews"
           label="Scheduled"
           value={stats.scheduled}
         />
 
-        <StatCard
+        <StatCard prefix="interviews"
           label="Completed"
           value={stats.completed}
         />
 
-        <StatCard
+        <StatCard prefix="interviews"
           label="Passed"
           value={stats.passed}
         />
 
-        <StatCard
+        <StatCard prefix="interviews"
           label="Failed"
           value={stats.failed}
         />
@@ -566,7 +567,7 @@ export default function Interviews() {
           </div>
 
           <div className="interviews-form-grid">
-            <FormField label="Company *">
+            <FormField prefix="interviews" label="Company *">
               <input
                 type="text"
                 value={form.company}
@@ -581,7 +582,7 @@ export default function Interviews() {
               />
             </FormField>
 
-            <FormField label="Job Role *">
+            <FormField prefix="interviews" label="Job Role *">
               <input
                 type="text"
                 value={form.role}
@@ -596,7 +597,7 @@ export default function Interviews() {
               />
             </FormField>
 
-            <FormField label="Interview Date *">
+            <FormField prefix="interviews" label="Interview Date *">
               <input
                 type="date"
                 value={form.date}
@@ -610,7 +611,7 @@ export default function Interviews() {
               />
             </FormField>
 
-            <FormField label="Interview Time">
+            <FormField prefix="interviews" label="Interview Time">
               <input
                 type="time"
                 value={form.time}
@@ -624,7 +625,7 @@ export default function Interviews() {
               />
             </FormField>
 
-            <FormField label="Round">
+            <FormField prefix="interviews" label="Round">
               <select
                 value={form.round}
                 onChange={(e) =>
@@ -646,7 +647,7 @@ export default function Interviews() {
               </select>
             </FormField>
 
-            <FormField label="Status">
+            <FormField prefix="interviews" label="Status">
               <select
                 value={form.status}
                 onChange={(e) =>
@@ -668,7 +669,7 @@ export default function Interviews() {
               </select>
             </FormField>
 
-            <FormField label="Interviewer">
+            <FormField prefix="interviews" label="Interviewer">
               <input
                 type="text"
                 value={form.interviewer}
@@ -683,7 +684,7 @@ export default function Interviews() {
               />
             </FormField>
 
-            <FormField label="Meeting Link">
+            <FormField prefix="interviews" label="Meeting Link">
               <input
                 type="url"
                 value={form.meetingLink}
@@ -700,7 +701,7 @@ export default function Interviews() {
           </div>
 
           <div className="interviews-notes-field">
-            <FormField label="Notes">
+            <FormField prefix="interviews" label="Notes">
               <textarea
                 value={form.notes}
                 onChange={(e) =>
@@ -906,26 +907,3 @@ function InterviewCard({
   );
 }
 
-function StatCard({ label, value }) {
-  return (
-    <div className="interviews-stat-card">
-      <div className="interviews-stat-label">
-        {label}
-      </div>
-
-      <strong className="interviews-stat-value">
-        {value}
-      </strong>
-    </div>
-  );
-}
-
-function FormField({ label, children }) {
-  return (
-    <label className="interviews-form-field">
-      <span>{label}</span>
-
-      {children}
-    </label>
-  );
-}

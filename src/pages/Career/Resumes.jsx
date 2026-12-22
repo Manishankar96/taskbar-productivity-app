@@ -22,6 +22,7 @@ import {
   createId,
   formatDisplayDate,
 } from "../../utils/calculations";
+import { FormField } from "../../components/common/FormParts";
 const RESUMES_COLLECTION = "resumes";
 
 const RESUMES_UPDATED_EVENT = "taskbarResumesUpdated";
@@ -390,7 +391,7 @@ m && (
           </div>
 
           <div className="resumes-form-grid">
-            <FormField label="Resume Name *">
+            <FormField prefix="resumes" label="Resume Name *">
               <input
                 type="text"
                 value={form.name}
@@ -405,7 +406,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Target Role *">
+            <FormField prefix="resumes" label="Target Role *">
               <input
                 type="text"
                 value={form.targetRole}
@@ -420,7 +421,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Resume Link">
+            <FormField prefix="resumes" label="Resume Link">
               <input
                 type="url"
                 value={form.link}
@@ -437,7 +438,7 @@ m && (
           </div>
 
           <div>
-            <FormField label="Notes">
+            <FormField prefix="resumes" label="Notes">
               <textarea
                 value={form.notes}
                 onChange={(e) =>
@@ -653,17 +654,5 @@ function SummaryCard({
         {value}
       </strong>
     </div>
-  );
-}
-
-function FormField({
-  label,
-  children,
-}) {
-  return (
-    <label className="resumes-form-field">
-      <span>{label}</span>
-      {children}
-    </label>
   );
 }

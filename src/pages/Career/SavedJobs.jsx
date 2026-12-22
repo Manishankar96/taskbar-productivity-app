@@ -23,6 +23,7 @@ import {
   createId,
   formatDisplayDate,
 } from "../../utils/calculations";
+import { FormField } from "../../components/common/FormParts";
 const SAVED_JOBS_COLLECTION = "savedJobs";
 const SAVED_JOBS_UPDATED_EVENT = "taskbarSavedJobsUpdated";
 
@@ -331,7 +332,7 @@ m && (
           </div>
 
           <div className="saved-jobs-form-grid">
-            <FormField label="Company *">
+            <FormField prefix="saved-jobs" label="Company *">
               <input
                 type="text"
                 value={form.company}
@@ -343,7 +344,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Job Role *">
+            <FormField prefix="saved-jobs" label="Job Role *">
               <input
                 type="text"
                 value={form.role}
@@ -355,7 +356,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Location">
+            <FormField prefix="saved-jobs" label="Location">
               <input
                 type="text"
                 value={form.location}
@@ -367,7 +368,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Salary">
+            <FormField prefix="saved-jobs" label="Salary">
               <input
                 type="text"
                 value={form.salary}
@@ -379,7 +380,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Job Link">
+            <FormField prefix="saved-jobs" label="Job Link">
               <input
                 type="url"
                 value={form.jobLink}
@@ -391,7 +392,7 @@ m && (
               />
             </FormField>
 
-            <FormField label="Action Date">
+            <FormField prefix="saved-jobs" label="Action Date">
               <input
                 type="date"
                 value={form.actionDate}
@@ -404,7 +405,7 @@ m && (
           </div>
 
           <div>
-            <FormField label="Notes">
+            <FormField prefix="saved-jobs" label="Notes">
               <textarea
                 value={form.notes}
                 onChange={(e) =>
@@ -582,14 +583,5 @@ function SummaryCard({ icon, label, value }) {
         {value}
       </strong>
     </div>
-  );
-}
-
-function FormField({ label, children }) {
-  return (
-    <label className="saved-jobs-form-field">
-      <span>{label}</span>
-      {children}
-    </label>
   );
 }

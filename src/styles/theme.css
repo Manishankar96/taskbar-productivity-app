@@ -5,12 +5,12 @@
 ========================================================= */
 
 :root {
-  --taskbar-theme-start: #8b0000;
-  --taskbar-theme-middle: #3d0000;
-  --taskbar-theme-end: #050505;
+  --taskbar-theme-start: #e2231a;
+  --taskbar-theme-middle: #7a0d12;
+  --taskbar-theme-end: #05060a;
 
-  --taskbar-theme-primary: #8b0000;
-  --taskbar-theme-secondary: #050505;
+  --taskbar-theme-primary: #e2231a;
+  --taskbar-theme-secondary: #0b1f4b;
 
   --taskbar-theme-main: var(--taskbar-theme-primary);
 
@@ -67,12 +67,13 @@
    THEME PALETTE
 ========================================================= */
 
+/* Default = Spider-Man red + blue */
 html[data-taskbar-theme="default"] {
-  --taskbar-theme-start: #8b0000;
-  --taskbar-theme-middle: #3d0000;
-  --taskbar-theme-end: #050505;
-  --taskbar-theme-primary: #8b0000;
-  --taskbar-theme-secondary: #050505;
+  --taskbar-theme-start: #e2231a;
+  --taskbar-theme-middle: #7a0d12;
+  --taskbar-theme-end: #05060a;
+  --taskbar-theme-primary: #e2231a;
+  --taskbar-theme-secondary: #0b1f4b;
 }
 
 html[data-taskbar-theme="blue-cyan"] {

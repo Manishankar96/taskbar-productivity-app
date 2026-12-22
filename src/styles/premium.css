@@ -1,0 +1,537 @@
+/* =========================================================
+   TASKBAR PREMIUM — SPIDER-MAN THEME
+   Loaded LAST (see main.jsx), so it sits on top of App.css.
+   Colors follow the selected theme (theme.css); the default
+   theme is Spider-Man red + blue.
+   The Profile page keeps its own video design.
+   ========================================================= */
+
+:root {
+  --pm-accent: var(--taskbar-theme-primary, #e2231a);
+  --pm-accent-2: var(--taskbar-theme-secondary, #0b1f4b);
+  --pm-accent-soft: color-mix(in srgb, var(--pm-accent) 18%, transparent);
+  --pm-accent-glow: color-mix(in srgb, var(--pm-accent) 45%, transparent);
+  --pm-blue: #2f6bff;
+
+  --pm-bg: #05060a;
+  --pm-glass: rgba(10, 12, 20, 0.78);
+  --pm-glass-strong: rgba(13, 15, 24, 0.9);
+  --pm-glass-hover: rgba(18, 20, 32, 0.8);
+  --pm-inner: rgba(255, 255, 255, 0.04);
+  --pm-border: rgba(255, 255, 255, 0.09);
+  --pm-border-strong: rgba(255, 255, 255, 0.16);
+
+  --pm-text: #f5f6fa;
+  --pm-muted: #a8aec0;
+  --pm-faint: #6f7689;
+  --pm-success: #22c55e;
+  --pm-warning: #f5b70a;
+  --pm-danger: #ff4d4f;
+
+  --pm-radius: 18px;
+  --pm-radius-sm: 12px;
+  --pm-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --pm-font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* ---------- BASE ---------- */
+
+html body {
+  background: var(--pm-bg) !important;
+  color: var(--pm-text);
+  font-family: var(--pm-font) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+html body button,
+html body input,
+html body select,
+html body textarea {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--pm-accent-glow);
+  color: #fff;
+}
+
+/* ---------- SPIDER-MAN BACKGROUND (your image is kept) ---------- */
+
+html body .taskbar-spiderman-background {
+  background-color: var(--pm-bg) !important;
+  background-position: center center !important;
+  background-size: cover !important;
+}
+
+/* dark fade so cards stay readable over the artwork */
+html body .taskbar-spiderman-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 60% 35%, transparent 0%, rgba(5, 6, 10, 0.35) 50%, rgba(5, 6, 10, 0.85) 100%),
+    linear-gradient(180deg, rgba(5, 6, 10, 0.15) 0%, rgba(5, 6, 10, 0.55) 100%);
+}
+
+/* subtle spider-web lines */
+html body .taskbar-spiderman-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none' stroke='white' stroke-width='1'%3E%3Cpath d='M0 0L240 240M240 0L0 240M120 0V240M0 120H240'/%3E%3Ccircle cx='120' cy='120' r='30'/%3E%3Ccircle cx='120' cy='120' r='65'/%3E%3Ccircle cx='120' cy='120' r='105'/%3E%3C/svg%3E");
+  background-size: 320px 320px;
+  pointer-events: none;
+}
+
+/* ---------- TOP HEADER ---------- */
+
+html body .taskbar-header:not(.profile-header) {
+  background: rgba(6, 7, 12, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--pm-border) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+html body .taskbar-header-logo-mark {
+  color: var(--pm-accent) !important;
+  filter: drop-shadow(0 0 10px var(--pm-accent-glow));
+}
+
+html body .taskbar-header-brand {
+  letter-spacing: 0.06em;
+}
+
+html body .taskbar-header-avatar {
+  background: linear-gradient(135deg, var(--pm-accent), var(--pm-accent-2)) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 6px 18px var(--pm-accent-glow) !important;
+}
+
+/* ---------- SIDEBAR ---------- */
+
+html body .sidebar {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pm-accent) 14%, transparent) 0%, transparent 32%),
+    rgba(7, 8, 13, 0.86) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid var(--pm-border) !important;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+html body .sidebar-brand h1,
+html body .sidebar-brand h2 {
+  color: #fff !important;
+  letter-spacing: 0.02em;
+}
+
+html body .sidebar .sidebar-link {
+  color: var(--pm-muted) !important;
+  border-radius: var(--pm-radius-sm) !important;
+  border: 1px solid transparent !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+}
+
+html body .sidebar .sidebar-link:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  transform: translateX(2px);
+}
+
+html body .sidebar .sidebar-link.active,
+html body .sidebar-nav .sidebar-link:nth-child(2).active {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--pm-accent) 0%, color-mix(in srgb, var(--pm-accent) 55%, var(--pm-accent-2)) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 22px var(--pm-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+html body .sidebar-group-header {
+  color: var(--pm-text) !important;
+  border-radius: var(--pm-radius-sm) !important;
+}
+
+html body .sidebar-group-header:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* ---------- PAGE TITLES ---------- */
+
+html body .normal-route-active .main-content :is(.page-header, .page-title, .home-title) h1,
+html body .normal-route-active .main-content h1.page-title,
+html body .normal-route-active .main-content .page-header h1 {
+  color: #fff !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+html body .normal-route-active .main-content .page-header h1::after,
+html body .normal-route-active .main-content h1.page-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--pm-accent), var(--pm-blue));
+}
+
+html body .normal-route-active .main-content :is(.page-header p, .home-subtitle, .section-description, .page-subtitle) {
+  color: var(--pm-muted) !important;
+  -webkit-text-fill-color: var(--pm-muted) !important;
+}
+
+html body .normal-route-active .main-content :is(h2, h3, .section-title, .section-heading) {
+  color: var(--pm-text) !important;
+  -webkit-text-fill-color: var(--pm-text) !important;
+}
+
+/* Home welcome title */
+html body .normal-route-active .main-content .home-header h1 {
+  color: #fff !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+html body .normal-route-active .main-content .home-greeting {
+  color: var(--pm-accent) !important;
+  -webkit-text-fill-color: var(--pm-accent) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 13px !important;
+}
+
+/* ---------- CARDS (one glass style everywhere) ---------- */
+
+html body .normal-route-active .main-content :is(
+  .section-card, .content-card, .home-card, .stat-card, .finance-card,
+  .report-card, .report-panel, .settings-card, .challenge-card,
+  .module-form-card, .learning-section, .finance-alert,
+  .applications-stat-card, .interviews-stat-card, .projects-stat-card,
+  .cs-card, .pm-card
+) {
+  background: var(--pm-glass) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 40%) !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: var(--pm-radius) !important;
+  box-shadow: var(--pm-shadow) !important;
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  color: var(--pm-text) !important;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+html body .normal-route-active .main-content :is(
+  .section-card, .content-card, .home-card, .stat-card, .finance-card,
+  .report-card, .challenge-card, .pm-card
+):hover {
+  border-color: color-mix(in srgb, var(--pm-accent) 45%, var(--pm-border)) !important;
+  box-shadow: var(--pm-shadow), 0 0 0 1px color-mix(in srgb, var(--pm-accent) 20%, transparent), 0 12px 40px color-mix(in srgb, var(--pm-accent) 16%, transparent) !important;
+}
+
+/* inner rows / list items */
+html body .normal-route-active .main-content :is(
+  .topic-row, .task-item, .challenge-row, .flow-box, .saved-jobs-meta-item, .learning-stat
+) {
+  background: var(--pm-inner) !important;
+  border: 1px solid var(--pm-border) !important;
+  border-radius: var(--pm-radius-sm) !important;
+  color: var(--pm-text) !important;
+}
+
+html body .normal-route-active .main-content :is(.stat-label, .flow-label, .form-label, label > span) {
+  color: var(--pm-muted) !important;
+}
+
+html body .normal-route-active .main-content :is(.stat-value, .flow-value) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 800 !important;
+}
+
+html body .normal-route-active .main-content .stat-icon {
+  border-radius: 14px !important;
+  background: var(--pm-accent-soft) !important;
+  color: var(--pm-accent) !important;
+}
+
+/* ---------- BUTTONS ---------- */
+
+html body .normal-route-active .main-content :is(
+  .primary-button, .primary-btn, .add-topic-button, .save-topic-button,
+  .cs-primary, .job-preparation-button, .pm-button-primary
+),
+html body .taskbar-modal-overlay :is(.primary-button, .primary-btn, .save-topic-button, button[type="submit"]) {
+  background: linear-gradient(135deg, var(--pm-accent) 0%, color-mix(in srgb, var(--pm-accent) 70%, #000) 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: var(--pm-radius-sm) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 22px var(--pm-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+html body .normal-route-active .main-content :is(
+  .primary-button, .primary-btn, .add-topic-button, .save-topic-button,
+  .cs-primary, .job-preparation-button, .pm-button-primary
+):hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+html body .normal-route-active .main-content :is(
+  .secondary-button, .secondary-btn, .view-button, .edit-button, .close-button,
+  .icon-button, .pm-button
+),
+html body .taskbar-modal-overlay :is(.secondary-button, .secondary-btn, .close-button, .taskbar-modal-close) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--pm-text) !important;
+  border: 1px solid var(--pm-border-strong) !important;
+  border-radius: var(--pm-radius-sm) !important;
+  box-shadow: none !important;
+  transition: background 0.2s ease, border-color 0.2s ease !important;
+}
+
+html body .normal-route-active .main-content :is(
+  .secondary-button, .secondary-btn, .view-button, .edit-button, .close-button,
+  .icon-button, .pm-button
+):hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html body .normal-route-active .main-content .delete-button {
+  background: color-mix(in srgb, var(--pm-danger) 12%, transparent) !important;
+  color: #ff8a8c !important;
+  border: 1px solid color-mix(in srgb, var(--pm-danger) 40%, transparent) !important;
+  border-radius: var(--pm-radius-sm) !important;
+}
+
+html body .normal-route-active .main-content .delete-button:hover {
+  background: color-mix(in srgb, var(--pm-danger) 24%, transparent) !important;
+}
+
+/* ---------- FORMS ---------- */
+
+html body :is(.normal-route-active .main-content, .taskbar-modal-overlay, .tb-create-dialog)
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--pm-text) !important;
+  -webkit-text-fill-color: var(--pm-text) !important;
+  border: 1px solid var(--pm-border-strong) !important;
+  border-radius: var(--pm-radius-sm) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+html body :is(.normal-route-active .main-content, .taskbar-modal-overlay, .tb-create-dialog)
+  :is(input, select, textarea)::placeholder {
+  color: var(--pm-faint) !important;
+  -webkit-text-fill-color: var(--pm-faint) !important;
+}
+
+html body :is(.normal-route-active .main-content, .taskbar-modal-overlay, .tb-create-dialog)
+  :is(input, select, textarea):focus {
+  outline: none !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--pm-accent) !important;
+  box-shadow: 0 0 0 3px var(--pm-accent-soft) !important;
+}
+
+html body select option {
+  background: #12141d;
+  color: var(--pm-text);
+}
+
+html body input[type="checkbox"],
+html body input[type="radio"],
+html body input[type="range"] {
+  accent-color: var(--pm-accent);
+}
+
+html body input[type="date"]::-webkit-calendar-picker-indicator,
+html body input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.7);
+}
+
+/* ---------- MODALS ---------- */
+
+html body .taskbar-modal-overlay,
+html body .tb-create-dialog::backdrop {
+  background: rgba(2, 3, 6, 0.72) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html body .taskbar-modal-overlay > div,
+html body .tb-create-dialog {
+  background: var(--pm-glass-strong) !important;
+  border: 1px solid var(--pm-border-strong) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, var(--pm-accent) 12%, transparent) !important;
+  color: var(--pm-text) !important;
+}
+
+html body .taskbar-modal-title,
+html body .tb-create-heading h2 {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* ---------- PROGRESS BARS ---------- */
+
+html body .normal-route-active .main-content :is(.progress-bar, .pm-progress) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+
+html body .normal-route-active .main-content :is(.progress-fill, .pm-progress > span) {
+  background: linear-gradient(90deg, var(--pm-accent), color-mix(in srgb, var(--pm-accent) 50%, var(--pm-blue))) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 12px var(--pm-accent-glow);
+}
+
+/* ---------- EMPTY STATES ---------- */
+
+html body .normal-route-active .main-content :is(.empty-state, .empty-topics) {
+  border: 1px dashed var(--pm-border-strong) !important;
+  border-radius: var(--pm-radius) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  color: var(--pm-muted) !important;
+}
+
+html body .normal-route-active .main-content .empty-state-icon {
+  color: var(--pm-accent) !important;
+}
+
+/* ---------- MOBILE BOTTOM NAV ---------- */
+
+html body .mobile-bottom-navigation {
+  background: rgba(8, 9, 14, 0.88) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-top: 1px solid var(--pm-border) !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+html body .mobile-bottom-nav-item.active {
+  color: var(--pm-accent) !important;
+}
+
+html body .mobile-bottom-add {
+  background: linear-gradient(135deg, var(--pm-accent), color-mix(in srgb, var(--pm-accent) 60%, #000)) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px var(--pm-accent-glow) !important;
+}
+
+html body :is(.mobile-more-menu, .mobile-main-menu) {
+  background: var(--pm-glass-strong) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: var(--pm-border) !important;
+}
+
+/* ---------- LOADING ---------- */
+
+html body .page-loading {
+  gap: 12px;
+  color: var(--pm-muted);
+}
+
+html body .page-loading::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--pm-accent);
+  animation: pm-spin 0.8s linear infinite;
+}
+
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- SCROLLBAR ---------- */
+
+html body ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html body ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html body ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html body ::-webkit-scrollbar-thumb:hover {
+  background: var(--pm-accent-glow);
+  background-clip: padding-box;
+}
+
+/* ---------- ACCESSIBILITY ---------- */
+
+html body :focus-visible {
+  outline: 2px solid var(--pm-accent) !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body *,
+  html body *::before,
+  html body *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- SMALL SCREENS: lighter blur for speed ---------- */
+
+@media (max-width: 768px) {
+  html body .normal-route-active .main-content :is(
+    .section-card, .content-card, .home-card, .stat-card, .finance-card,
+    .report-card, .report-panel, .settings-card, .challenge-card,
+    .module-form-card, .learning-section, .pm-card
+  ) {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 16px !important;
+  }
+}
+
+/* ---------- PAGE ENTRANCE: quick and soft ---------- */
+
+html body .normal-route-active > .main-content {
+  animation: pm-page-in 0.35s ease-out both !important;
+}
+
+@keyframes pm-page-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

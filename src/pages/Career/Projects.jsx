@@ -17,6 +17,7 @@ import {
 } from "../../firebase/firestore";
 
 import { createId } from "../../utils/calculations";
+import { FormField, StatCard } from "../../components/common/FormParts";
 const PROJECTS_COLLECTION = "careerProjects";
 
 const STATUS_OPTIONS = [
@@ -337,22 +338,22 @@ export default function Projects() {
 
       {/* STATS */}
       <div className="projects-stats-grid">
-        <StatCard
+        <StatCard prefix="projects"
           label="Total Projects"
           value={stats.total}
         />
 
-        <StatCard
+        <StatCard prefix="projects"
           label="Planned"
           value={stats.planned}
         />
 
-        <StatCard
+        <StatCard prefix="projects"
           label="In Progress"
           value={stats.inProgress}
         />
 
-        <StatCard
+        <StatCard prefix="projects"
           label="Completed"
           value={stats.completed}
         />
@@ -425,7 +426,7 @@ export default function Projects() {
           </div>
 
           <div className="projects-form-grid">
-            <FormField label="Project Name *">
+            <FormField prefix="projects" label="Project Name *">
               <input
                 type="text"
                 value={form.name}
@@ -440,7 +441,7 @@ export default function Projects() {
               />
             </FormField>
 
-            <FormField label="Status">
+            <FormField prefix="projects" label="Status">
               <select
                 value={form.status}
                 onChange={(e) =>
@@ -462,7 +463,7 @@ export default function Projects() {
               </select>
             </FormField>
 
-            <FormField label="Technologies">
+            <FormField prefix="projects" label="Technologies">
               <input
                 type="text"
                 value={form.technologies}
@@ -477,7 +478,7 @@ export default function Projects() {
               />
             </FormField>
 
-            <FormField label="GitHub Link">
+            <FormField prefix="projects" label="GitHub Link">
               <input
                 type="url"
                 value={form.githubLink}
@@ -492,7 +493,7 @@ export default function Projects() {
               />
             </FormField>
 
-            <FormField label="Live Demo Link">
+            <FormField prefix="projects" label="Live Demo Link">
               <input
                 type="url"
                 value={form.liveLink}
@@ -509,7 +510,7 @@ export default function Projects() {
           </div>
 
           <div>
-            <FormField label="Description">
+            <FormField prefix="projects" label="Description">
               <textarea
                 value={form.description}
                 onChange={(e) =>
@@ -525,7 +526,7 @@ export default function Projects() {
           </div>
 
           <div>
-            <FormField label="Notes">
+            <FormField prefix="projects" label="Notes">
               <textarea
                 value={form.notes}
                 onChange={(e) =>
@@ -756,26 +757,3 @@ function ProjectCard({
   );
 }
 
-function StatCard({ label, value }) {
-  return (
-    <div className="projects-stat-card">
-      <div className="projects-stat-label">
-        {label}
-      </div>
-
-      <strong className="projects-stat-value">
-        {value}
-      </strong>
-    </div>
-  );
-}
-
-function FormField({ label, children }) {
-  return (
-    <label className="projects-form-field">
-      <span>{label}</span>
-
-      {children}
-    </label>
-  );
-}
