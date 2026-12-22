@@ -8,6 +8,7 @@ import { cardLabel, cardUsage, daysUntil, nextDueDate, saveMoneyItem as saveItem
 import { CHALLENGE_COLLECTION, runStatus } from "../services/challenge21";
 import { confetti } from "../utils/confetti";
 import { dueFollowUps } from "../components/career/JobBoard";
+import { daysToBirthday } from "../services/healthReminders";
 import { processRecurringTasks } from "../services/recurringTaskService";
 import "../styles/Today.css";
 
@@ -82,6 +83,7 @@ export default function Today() {
   const [challenges] = useCollection(CHALLENGE_COLLECTION);
   const [countdowns] = useCollection(COUNTDOWN_COLLECTION);
   const [applications] = useCollection("applications");
+  const [birthdays] = useCollection("birthdays");
 
   const [name, setName] = useState("");
   const [now, setNow] = useState(() => new Date());
@@ -135,6 +137,10 @@ export default function Today() {
     .filter(({ status }) => !status.todayDone);
 
   const followUps = dueFollowUps(applications, today);
+  const soonBirthdays = birthdays
+    .map((b) => ({ ...b, days: daysToBirthday(b.monthDay, now) }))
+    .filter((b) => b.days <= 7)
+    .sort((a, b) => a.days - b.days);
 
   const sortedCountdowns = [...countdowns].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
@@ -269,7 +275,7 @@ export default function Today() {
               <CalendarClock size={18} /> Coming up
             </h2>
           </div>
-          {followUps.length + todayReminders.length + todayInterviews.length + soonTests.length + cardBills.length + challengeTodo.length === 0 ? (
+          {soonBirthdays.length + followUps.length + todayReminders.length + todayInterviews.length + soonTests.length + cardBills.length + challengeTodo.length === 0 ? (
             <p className="today-empty">Nothing else today.</p>
           ) : (
             <ul className="today-list today-links">
@@ -278,6 +284,13 @@ export default function Today() {
                   <Bell size={16} />
                   <Link to="/reminders">{r.title}</Link>
                   {r.time && <em className="today-tag">{r.time}</em>}
+                </li>
+              ))}
+              {soonBirthdays.map((b) => (
+                <li key={`b-${b.id}`}>
+                  <b className="today-emoji" aria-hidden="true">🎂</b>
+                  <Link to="/health">{b.name}'s birthday</Link>
+                  <em className={`today-tag ${b.days === 0 ? "is-late" : ""}`}>{daysLeftText(b.days)}</em>
                 </li>
               ))}
               {followUps.map((a) => (

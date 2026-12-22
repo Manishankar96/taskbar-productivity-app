@@ -331,3 +331,8 @@ html body .today-page .today-check[aria-pressed="true"] {
     grid-template-columns: 1fr;
   }
 }
+
+.today-emoji {
+  flex: none;
+  font-weight: 400;
+}

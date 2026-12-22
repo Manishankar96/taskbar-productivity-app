@@ -1,0 +1,242 @@
+/* HEALTH PAGE */
+
+.health-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: #f5f6fa;
+}
+
+.health-header p {
+  margin: 10px 0 0;
+  color: #a8aec0;
+}
+
+.health-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(10, 12, 20, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.health-card h2 {
+  margin: 0;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.health-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.health-card-head > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #a8aec0;
+}
+
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.health-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd0dc;
+}
+
+.health-mood {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.health-mood .health-label {
+  margin-right: 6px;
+}
+
+html body .health-mood button {
+  width: 48px;
+  height: 48px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border-radius: 14px !important;
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  filter: grayscale(0.6);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+html body .health-mood button:hover {
+  filter: none;
+  transform: translateY(-2px);
+}
+
+html body .health-mood button.is-on {
+  filter: none;
+  background: rgba(226, 35, 26, 0.22) !important;
+  border-color: #e2231a !important;
+  transform: scale(1.08);
+}
+
+.health-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.health-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.health-chart {
+  width: 100%;
+  min-height: 180px;
+}
+
+.health-mood-row {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.health-mood-row span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.health-mood-row b {
+  font-size: 22px;
+  line-height: 1.2;
+  color: #6f7689;
+}
+
+.health-mood-row small {
+  font-size: 11px;
+  color: #6f7689;
+}
+
+html body .health-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px !important;
+  min-height: 0 !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+}
+
+.health-empty {
+  margin: 0;
+  color: #a8aec0;
+  font-size: 14px;
+}
+
+.health-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.health-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.health-list li > span,
+.health-list li > label {
+  flex: 1;
+  min-width: 0;
+}
+
+.health-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.health-list input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #22c55e;
+}
+
+.health-list li.is-done span {
+  text-decoration: line-through;
+  color: #6f7689;
+}
+
+.health-list li.is-today {
+  border-color: rgba(250, 204, 21, 0.5);
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.health-list em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd0dc;
+  white-space: nowrap;
+}
+
+html body .health-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  color: #a8aec0 !important;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .health-mood-row {
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 10px;
+  }
+}

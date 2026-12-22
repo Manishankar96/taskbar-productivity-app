@@ -41,6 +41,7 @@ import {
   CreditCard,
   Sun,
   Search,
+  Stethoscope,
   PiggyBank,
 } from "lucide-react";
 
@@ -62,6 +63,7 @@ const StudySessions = lazy(() => import("./pages/Study/StudySessions"));
 
 // Wellness
 const Water = lazy(() => import("./pages/Wellness/Water"));
+const Health = lazy(() => import("./pages/Wellness/Health"));
 const Activities = lazy(() => import("./pages/Wellness/Activities"));
 const Challenges = lazy(() => import("./pages/Challenges"));
 
@@ -534,6 +536,11 @@ const navigation = [
     icon: HeartPulse,
     items: [
       {
+        label: "Health",
+        path: "/health",
+        icon: Stethoscope,
+      },
+      {
         label: "Water",
         path: "/water",
         icon: Droplets,
@@ -724,6 +731,11 @@ const mobileMoreNavigation = [
     label: "To-Do List",
     path: "/todo-list",
     icon: ListTodo,
+  },
+  {
+    label: "Health",
+    path: "/health",
+    icon: Stethoscope,
   },
   {
     label: "Water",
@@ -1364,6 +1376,7 @@ function AppHeader({
   const pageTitles = {
     "/": "Home",
     "/today": "Today",
+    "/health": "Health",
     "/learning": "Learning",
     "/calendar": "Calendar",
     "/assessments": "Assessments",
@@ -1947,6 +1960,11 @@ function AppLayout() {
             <Route
               path="/budget"
               element={<Budget />}
+            />
+
+            <Route
+              path="/health"
+              element={<Health />}
             />
 
             <Route
