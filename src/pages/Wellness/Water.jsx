@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import WaterReminders from "../../components/wellness/WaterReminders";
+import "../../styles/Health.css";
 import {
   Droplets,
   Plus,
@@ -507,7 +509,7 @@ const waterGlassStyles = `
 /* =========================================================
    DATE
 ========================================================= */
-
+
 
 /* =========================================================
    DEFAULT RECORD
@@ -1428,6 +1430,8 @@ function Water() {
         </div>
 
       </section>
+
+      <WaterReminders />
 
     </div>
   );

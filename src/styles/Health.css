@@ -240,3 +240,70 @@ html body .health-icon {
     row-gap: 10px;
   }
 }
+
+/* Water reminders (Water page) */
+html body .water-reminders {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.water-reminders-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.water-reminders-head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.water-reminders-head h2 svg {
+  color: #38bdf8;
+}
+
+.water-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.water-switch input {
+  width: 20px;
+  height: 20px;
+  accent-color: #38bdf8;
+}
+
+.water-reminders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.water-reminders-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.water-reminders-times {
+  margin: 0;
+  font-size: 13px;
+  color: #bae6fd;
+}
+
+.water-reminders-note {
+  margin: 0;
+  font-size: 12px;
+  color: #a8aec0;
+}
