@@ -1,6 +1,6 @@
 import { CHART, CHART_TOOLTIP } from "../../utils/chartTheme";
 import "../../styles/MobileFixes.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   BarChart3,
@@ -53,7 +53,7 @@ import {
 /* =========================================================
    HELPERS
 ========================================================= */
-
+
 
 
 function getDateDaysAgo(days) {
@@ -111,7 +111,7 @@ function weekday(dateString) {
   });
 }
 
-
+
 
 
 function formatMinutes(minutes) {
@@ -310,6 +310,7 @@ function isDateForItem(item, date) {
 ========================================================= */
 
 function Reports() {
+  const reportsLoadingRef = useRef(false);
   const location = useLocation();
   const isInsightsPage = location.pathname === "/insights";
 
@@ -480,8 +481,16 @@ function Reports() {
       }
     };
 
-    runCleanup();
-    const timer = setInterval(runCleanup, 5 * 60 * 1000);
+    // The 50-day cleanup reads 8 lists, so run it once a day, not on every visit.
+    const CLEANUP_KEY = "taskbar-history-cleanup-day";
+    const runOncePerDay = () => {
+      const dayKey = getToday();
+      if (localStorage.getItem(CLEANUP_KEY) === dayKey) return;
+      localStorage.setItem(CLEANUP_KEY, dayKey);
+      runCleanup();
+    };
+    runOncePerDay();
+    const timer = setInterval(runOncePerDay, 60 * 60 * 1000);
 
     return () => {
       mounted = false;
@@ -512,16 +521,17 @@ function Reports() {
 ======================================================= */
 
   async function loadReports(showRefresh = false) {
+    // One load at a time; a second request while loading is skipped.
+    if (reportsLoadingRef.current && !showRefresh) return;
+    reportsLoadingRef.current = true;
+
     try {
       if (showRefresh) {
         setRefreshing(true);
+        // The Refresh button also rebuilds older dates.
+        // Today's report is calculated live below.
+        await ensureDailyReportHistory({ force: true });
       }
-
-      /*
-        Historical reports are rebuilt for previous dates.
-        Today's report is intentionally calculated live below.
-      */
-      await ensureDailyReportHistory();
 
       const [
         topicData,
@@ -638,6 +648,7 @@ function Reports() {
     } catch (error) {
       console.error("Reports loading error:", error);
     } finally {
+      reportsLoadingRef.current = false;
       setLoading(false);
       setRefreshing(false);
     }
@@ -724,9 +735,25 @@ function Reports() {
 ======================================================= */
 
   useEffect(() => {
+    let alive = true;
+
+    // Show the page right away; older dates are rebuilt in the background.
+    loadReports();
+    ensureDailyReportHistory()
+      .then((reports) => {
+        if (alive && Array.isArray(reports)) setDailyReports(reports);
+      })
+      .catch((error) => console.error("Report history error:", error));
+
+    // Light refresh once a minute, only while the page is visible.
     const timer = setInterval(() => {
-      loadReports();
-    }, 5000);
+      if (document.visibilityState === "visible") loadReports();
+    }, 60 * 1000);
+
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") loadReports();
+    };
+    document.addEventListener("visibilitychange", refreshOnReturn);
 
     const refreshFinance = () => loadReports();
     const refreshCareer = () => loadReports();
@@ -739,7 +766,9 @@ function Reports() {
     window.addEventListener("storage", refreshFinance);
 
     return () => {
+      alive = false;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener(
         "taskbar-finance-updated",
         refreshFinance

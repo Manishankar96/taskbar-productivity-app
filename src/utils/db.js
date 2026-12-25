@@ -73,9 +73,9 @@ export async function getItems(storeName) {
 }
 
 export async function getItem(storeName, id) {
-  const snapshot = await getDocs(getCollection(storeName));
-  const found = snapshot.docs.find((item) => String(item.id) === String(id));
-  return found ? { ...found.data(), id: found.id } : null;
+  // Read just this one document (reading the whole list was slow).
+  const snapshot = await getDoc(getDocument(storeName, id));
+  return snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null;
 }
 
 export async function putItem(storeName, item) {
@@ -725,7 +725,8 @@ export async function deleteDailyReport(
 ========================================================= */
 
 export async function saveDailyReport(
-  report
+  report,
+  { trim = true } = {}
 ) {
   if (
     !report ||
@@ -758,6 +759,10 @@ export async function saveDailyReport(
     reportData
   );
 
+  if (!trim) {
+    return reportData;
+  }
+
   const reports =
     await getDailyReports();
 
@@ -784,7 +789,9 @@ export async function saveDailyReport(
 ========================================================= */
 
 export async function createDailyReportForDate(
-  targetDate
+  targetDate,
+  prefetched = null,
+  options = {}
 ) {
   const date =
     normalizeDate(
@@ -807,17 +814,29 @@ export async function createDailyReportForDate(
     assessments,
     streak,
     studySessions,
-  ] = await Promise.all([
-    getTopics(),
-    getGoals(),
-    getDiet(),
-    getWater(),
-    getScreenTime(),
-    getActivities(),
-    getAssessments(),
-    getStreak(),
-    getStudySessions(),
-  ]);
+  ] = prefetched
+    ? [
+        prefetched.topics,
+        prefetched.goals,
+        prefetched.diet,
+        prefetched.water,
+        prefetched.screenTime,
+        prefetched.activities,
+        prefetched.assessments,
+        prefetched.streak,
+        prefetched.studySessions,
+      ]
+    : await Promise.all([
+        getTopics(),
+        getGoals(),
+        getDiet(),
+        getWater(),
+        getScreenTime(),
+        getActivities(),
+        getAssessments(),
+        getStreak(),
+        getStudySessions(),
+      ]);
 
   /* -------------------------
      LEARNING
@@ -1312,9 +1331,22 @@ export async function createDailyReportForDate(
     },
   };
 
+  // Nothing changed since the last save: skip the write.
+  const existing = options.existing;
+  if (existing && sameReport(report, existing)) {
+    return existing;
+  }
+
   return saveDailyReport(
-    report
+    report,
+    { trim: options.trim !== false }
   );
+}
+
+function sameReport(a, b) {
+  const { createdAt: _a, ...restA } = a || {};
+  const { createdAt: _b, ...restB } = b || {};
+  return sameValue(restA, restB);
 }
 /* =========================================================
    DAILY HISTORY
@@ -1332,10 +1364,31 @@ export async function createDailyReportForDate(
   actual data.
 */
 
-export async function ensureDailyReportHistory() {
+let historyRun = null;
+let historyRunAt = 0;
+const HISTORY_MIN_GAP_MS = 10 * 60 * 1000;
+const HISTORY_KEEP = 50;
+
+// Rebuilding history is heavy. Share one run between callers (App start and
+// Reports) and do not repeat it more than once every 10 minutes.
+export function ensureDailyReportHistory({ force = false } = {}) {
+  if (historyRun) return historyRun;
+  if (!force && historyRunAt && Date.now() - historyRunAt < HISTORY_MIN_GAP_MS) {
+    return Promise.resolve(null);
+  }
+  historyRun = rebuildDailyReportHistory()
+    .finally(() => {
+      historyRunAt = Date.now();
+      historyRun = null;
+    });
+  return historyRun;
+}
+
+async function rebuildDailyReportHistory() {
   const today =
     getLocalDateString();
 
+  // Download everything once and reuse it for every date.
   const [
     topics,
     goals,
@@ -1345,6 +1398,8 @@ export async function ensureDailyReportHistory() {
     activities,
     assessments,
     studySessions,
+    streak,
+    savedReports,
   ] = await Promise.all([
     getTopics(),
     getGoals(),
@@ -1354,7 +1409,25 @@ export async function ensureDailyReportHistory() {
     getActivities(),
     getAssessments(),
     getStudySessions(),
+    getStreak(),
+    getDailyReports(),
   ]);
+
+  const prefetched = {
+    topics,
+    goals,
+    diet,
+    water,
+    screenTime,
+    activities,
+    assessments,
+    streak,
+    studySessions,
+  };
+
+  const savedByDate = new Map(
+    savedReports.map((report) => [report.date, report])
+  );
 
   const allItems = [
     ...topics,
@@ -1401,70 +1474,28 @@ export async function ensureDailyReportHistory() {
   });
 
   /*
-    Rebuild ALL dates.
+    Only the newest 50 reports are kept, so rebuild just the newest
+    50 dates (with data, or with a saved report). Older ones would be
+    deleted straight after.
   */
 
+  savedReports.forEach((report) => {
+    if (report?.date && report.date <= today) {
+      datesWithData.add(report.date);
+    }
+  });
+
   const datesToUpdate =
-    [...datesWithData].sort();
+    [...datesWithData].sort().slice(-HISTORY_KEEP);
 
   for (
     const date of datesToUpdate
   ) {
     await createDailyReportForDate(
-      date
+      date,
+      prefetched,
+      { existing: savedByDate.get(date), trim: false }
     );
-  }
-
-  /*
-    Also rebuild already existing
-    reports, even if their source
-    data is no longer detected.
-  */
-
-  const existingReports =
-    await getDailyReports();
-
-  for (
-    const report of existingReports
-  ) {
-    if (
-      report?.date &&
-      report.date <= today &&
-      !datesWithData.has(
-        report.date
-      )
-    ) {
-      /*
-        Only rebuild if the report
-        contains meaningful tracking
-        information.
-      */
-
-      const hasStoredData =
-        safeNumber(
-          report?.activities
-            ?.durationMinutes
-        ) > 0 ||
-        safeNumber(
-          report?.water
-            ?.consumedMl
-        ) > 0 ||
-        safeNumber(
-          report?.studySessions
-            ?.minutes
-        ) > 0 ||
-        safeNumber(
-          report?.learning
-            ?.completed
-        ) > 0 ||
-        true;
-
-      if (hasStoredData) {
-        await createDailyReportForDate(
-          report.date
-        );
-      }
-    }
   }
 
   /*
@@ -1475,19 +1506,13 @@ export async function ensureDailyReportHistory() {
     await getDailyReports();
 
   if (
-    reports.length > 50
+    reports.length > HISTORY_KEEP
   ) {
-    const oldReports =
-      reports.slice(50);
-
-    for (
-      const report of oldReports
-    ) {
-      await deleteItem(
-        STORES.dailyReports,
-        report.id
-      );
-    }
+    await Promise.all(
+      reports
+        .slice(HISTORY_KEEP)
+        .map((report) => deleteItem(STORES.dailyReports, report.id))
+    );
   }
 
   return getDailyReports();

@@ -75,6 +75,25 @@ const SAVED_JOBS_COLLECTION = "savedJobs";
 const INTERVIEWS_COLLECTION = "interviews";
 const REMINDERS_COLLECTION = "reminders";
 
+function LiveClock() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <span>
+      {now.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })}
+    </span>
+  );
+}
+
 function Home() {
   const [hiddenCards, setHiddenCards] = useHiddenHomeCards();
   const show = (key) => !hiddenCards.includes(key);
@@ -105,10 +124,13 @@ function Home() {
      CLOCK
   ===================================================== */
 
+  // The page only needs the minute (date, greeting). The ticking
+  // seconds live in <LiveClock />, so the whole page does not redraw
+  // every second.
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
-    }, 1000);
+    }, 60 * 1000);
 
     return () => clearInterval(timer);
   }, []);
@@ -297,15 +319,6 @@ function Home() {
       day: "numeric",
       month: "long",
       year: "numeric",
-    }
-  );
-
-  const time = currentTime.toLocaleTimeString(
-    "en-IN",
-    {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
     }
   );
 
@@ -1645,7 +1658,7 @@ function Home() {
 
         <div>
           <Clock3 size={22} />
-          <span>{time}</span>
+          <LiveClock />
         </div>
       </section>
       </>)}

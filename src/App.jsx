@@ -172,10 +172,12 @@ function DailyReportManager() {
       }
     }
 
-    updateDailyReports();
+    // Let the first page load before this background work starts.
+    const timer = setTimeout(updateDailyReports, 4000);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 
