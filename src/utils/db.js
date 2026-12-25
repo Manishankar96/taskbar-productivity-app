@@ -111,6 +111,21 @@ export async function deleteItem(storeName, id) {
   });
 }
 
+// True when every field of `item` already has the same value in `saved`.
+function sameFields(item, saved) {
+  if (!saved) return false;
+  return Object.keys(item).every((key) => sameValue(item[key], saved[key]));
+}
+
+function sameValue(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  return keys.every((key) => sameValue(a[key], b[key]));
+}
+
 export async function saveItems(storeName, items) {
   if (!Array.isArray(items)) throw new Error("saveItems expects an array");
 
@@ -130,11 +145,16 @@ export async function saveItems(storeName, items) {
         .map((item) => deleteDoc(item.ref))
     );
 
+    // Only write items that are new or changed. Pages save their whole list,
+    // so writing every item each time made big lists (like Learning) slow.
+    const existing = new Map(snapshot.docs.map((doc) => [String(doc.id), doc.data()]));
+
     await Promise.all(
       items.map((item) => {
         if (!item || item.id === undefined || item.id === null) {
           throw new Error(`A valid item.id is required for ${storeName}.`);
         }
+        if (sameFields(item, existing.get(String(item.id)))) return null;
         return setDoc(getDocument(storeName, item.id), item, { merge: true });
       })
     );

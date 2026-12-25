@@ -1122,3 +1122,26 @@ html body :is(.normal-route-active .main-content, .taskbar-modal-overlay) :is(
   border-color: var(--pm-accent) !important;
   color: #fff !important;
 }
+
+/* Learning header: roadmap + add buttons */
+.learning-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+html body .normal-route-active .main-content .learning-roadmap-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px !important;
+  font-weight: 700 !important;
+}
+
+html body .normal-route-active .main-content .learning-roadmap-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

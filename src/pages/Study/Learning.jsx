@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getTopics, saveTopics } from "../../utils/db";
 import Modal from "../../components/common/Modal";
+import { ROADMAP_KEY, ROADMAP_TOPIC_COUNT, buildRoadmapTopics } from "../../data/pythonFullStackRoadmap";
 
 import {
   BookOpen,
@@ -12,6 +13,7 @@ import {
   X,
   Pencil,
   Trash2,
+  Route,
 } from "lucide-react";
 
 import {
@@ -194,6 +196,7 @@ function Learning() {
   const [skillQuery, setSkillQuery] = useState("");
 
   const [showForm, setShowForm] = useState(false);
+  const [addingRoadmap, setAddingRoadmap] = useState(false);
   const [editingTopic, setEditingTopic] =
     useState(null);
 
@@ -863,6 +866,39 @@ function Learning() {
   }
 
   // ========================================
+  // PYTHON FULL STACK ROADMAP
+  // ========================================
+
+  const missingRoadmapTopics = useMemo(
+    () => (loading ? [] : buildRoadmapTopics(topics)),
+    [topics, loading]
+  );
+
+  async function addRoadmap() {
+    const added = buildRoadmapTopics(topics);
+    if (added.length === 0 || addingRoadmap) return;
+
+    const ok = window.confirm(
+      `Add ${added.length} Python Full Stack topics to Learning?\n\nThey start as "Remaining". Topics you already have are skipped.`
+    );
+    if (!ok) return;
+
+    setAddingRoadmap(true);
+    const updatedTopics = [...topics, ...added];
+
+    try {
+      await saveTopics(updatedTopics);
+      setTopics(updatedTopics);
+      localStorage.setItem(LEARNING_INITIALIZED_KEY, "true");
+    } catch (error) {
+      console.error("Failed to add roadmap:", error);
+      alert(`Failed to add the roadmap.\n\n${error?.message || "Please try again."}`);
+    } finally {
+      setAddingRoadmap(false);
+    }
+  }
+
+  // ========================================
   // LOADING
   // ========================================
 
@@ -919,6 +955,24 @@ function Learning() {
             ADD TOPIC BUTTON
         ================================== */}
 
+        <div className="learning-header-actions">
+        {missingRoadmapTopics.length > 0 && (
+          <button
+            type="button"
+            className="secondary-button learning-roadmap-button"
+            onClick={addRoadmap}
+            disabled={addingRoadmap}
+            title={`Adds ${missingRoadmapTopics.length} of ${ROADMAP_TOPIC_COUNT} topics`}
+          >
+            <Route size={18} />
+            {addingRoadmap
+              ? "Adding…"
+              : !topics.some((topic) => topic.roadmap === ROADMAP_KEY)
+                ? "Add Python Full Stack roadmap"
+                : `Add ${missingRoadmapTopics.length} missing roadmap topics`}
+          </button>
+        )}
+
         <button
           type="button"
           className="add-topic-button"
@@ -939,6 +993,7 @@ function Learning() {
           Add Topic
 
         </button>
+        </div>
 
       </div>
 
