@@ -529,7 +529,7 @@ html body :focus-visible {
 /* ---------- PAGE ENTRANCE: quick and soft ---------- */
 
 html body .normal-route-active > .main-content {
-  animation: pm-page-in 0.35s ease-out both !important;
+  animation: pm-page-in 0.35s ease-out backwards !important; /* backwards: leaves no transform after, so pop-ups cover the whole screen */
 }
 
 @keyframes pm-page-in {
@@ -1144,4 +1144,80 @@ html body .normal-route-active .main-content .learning-roadmap-button {
 html body .normal-route-active .main-content .learning-roadmap-button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+/* ---------- PHONES: easier to tap ---------- */
+@media (max-width: 767px) {
+  /* Text links ("Open calendar →", "My Cards →") get a taller tap area */
+  html body .normal-route-active .main-content a:not([class]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+  }
+
+  /* Small round tick buttons: same look, bigger invisible tap area */
+  html body .normal-route-active .main-content :is(.today-check, .job-preparation-check-button) {
+    position: relative;
+  }
+
+  html body .normal-route-active .main-content :is(.today-check, .job-preparation-check-button)::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}
+
+/* ---------- TABLETS (701px and up): side menu stays a normal list ---------- */
+@media (min-width: 701px) {
+  html body .sidebar nav,
+  html body .sidebar .sidebar-nav {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+  }
+}
+
+/* Top bar: the TASKBAR name never gets squeezed under the search button */
+html body .taskbar-header-left {
+  flex-shrink: 0;
+}
+
+/* Tablets: show just the profile photo (no name) to leave room */
+@media (min-width: 701px) and (max-width: 1100px) {
+  html body .taskbar-header-profile-copy {
+    display: none !important;
+  }
+
+  html body .taskbar-header-profile {
+    width: auto !important;
+    min-width: 0 !important;
+    padding-right: 8px !important;
+  }
+}
+
+/* ---------- TABLETS: the page area is narrow next to the side menu,
+   so boxes that sit side by side on desktop stack instead ---------- */
+@media (min-width: 701px) and (max-width: 1100px) {
+  /* Learning: topic name on top, buttons below (names no longer squeezed) */
+  html body .learning-page .topic-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  html body .learning-page .topic-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+  }
+
+  /* Home Focus card: task list and timer stacked */
+  html body .focus-mode-card .focus-mode-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Profile: the Custom Shortcuts box uses the full width */
+  html body .profile-form .custom-shortcuts-editor,
+  html body .profile-form .profile-photo-row {
+    grid-column: 1 / -1 !important;
+  }
 }

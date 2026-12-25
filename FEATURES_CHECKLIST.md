@@ -116,6 +116,9 @@ Story steps: kept all 6 (Idea, Started, In Progress, Completed, Ready to Publish
 - [x] Daily quote (stored in the app)
 - [x] Backup: download all data as a file
 - [x] Android home-screen widget "Taskbar Today" (tasks, water, 21-day challenge; tap opens the app)
+- [x] Learning: one-tap Python Full Stack roadmap (287 topics in 21 skills)
+- [x] Speed: Reports opens at once; far fewer Firebase reads
+- [x] Phone, tablet and desktop layouts checked on every page
 
 **Not adding:** AI summary or any AI API.
 
